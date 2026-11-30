@@ -23,6 +23,8 @@ O primeiro boot do SQL Server leva de 30 a 60 s. A API cria o banco, aplica as m
 | Swagger | http://localhost:3000/docs (ligado em dev; em prod só com `DOCS_ENABLED=true`) |
 | SQL Server | `localhost:1433` (dev apenas) |
 
+No dev as portas são publicadas só em loopback (`127.0.0.1`), então não ficam acessíveis pela rede.
+
 Entre com `ADMIN_USERNAME`/`ADMIN_PASSWORD` do `.env`. **O seed só cria o admin se ele não existir; nunca sobrescreve a senha.** Para trocar a senha de um admin existente, altere-a no banco ou apague o volume (`docker compose down -v`, apaga todos os dados).
 
 Hot reload: `apps/api/src`, `apps/api/prisma`, `apps/web/src`, `apps/web/index.html` e `packages/shared/src` são montados no container, com polling ligado (bind mounts do Windows não propagam inotify). O `node_modules` fica na imagem e nunca é montado; ao mudar dependências, rode `docker compose up --build`.
@@ -34,9 +36,9 @@ docker compose logs -f api                      # logs da API
 docker compose down                             # para tudo, mantém os dados
 docker compose down -v                          # para tudo e apaga o banco
 
-docker compose exec api pnpm test               # testes da API (precisam do banco no ar)
-pnpm install && pnpm test                       # testes de todos os pacotes, fora do Docker
-pnpm lint && pnpm typecheck
+docker compose exec api pnpm test               # testes da API, dentro do container (precisam do banco; ./apps/api/test é montado)
+pnpm install && pnpm --filter @cortex/shared test   # testes do shared, fora do Docker (sem banco)
+pnpm lint && pnpm -r typecheck
 
 # Nova migration (edite prisma/schema.prisma antes; nunca edite uma migration já aplicada)
 docker compose exec api pnpm exec prisma migrate dev --name minha_mudanca
@@ -49,9 +51,20 @@ docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml down
 ```
 
-Sobe imagens finais (API como usuário `node`, web em Nginx sem root) e publica só a porta 80 (http://localhost). O banco não expõe porta. O Nginx faz proxy de `/api` para a API.
+Sobe imagens finais (API como usuário `node`, web em Nginx sem root) e publica só a porta do web (padrão 80, http://localhost). O banco não expõe porta. O Nginx faz proxy de `/api` para a API. A API recusa subir em produção com o `SESSION_SECRET` do `.env.example` (ou com menos de 32 caracteres), e o seed recusa o `ADMIN_PASSWORD` do exemplo (ou com menos de 12 caracteres).
 
-**Cookie de sessão e HTTPS.** Em produção `COOKIE_SECURE` é `true` por padrão e o navegador só envia cookies `Secure` por HTTPS. `http://localhost` é exceção nos navegadores, mas `http://192.168.x.x` não é: o login "funciona" e a sessão não persiste. Sem HTTPS fora do localhost, defina `COOKIE_SECURE=false` no `.env` (apenas em rede confiável) ou coloque um proxy com TLS na frente.
+Porta e interface do web: `WEB_PORT` (padrão `80`) e `WEB_BIND` (padrão `0.0.0.0`). Atrás de um proxy de borda no mesmo host, use `WEB_BIND=127.0.0.1`.
+
+**Cookie de sessão e HTTPS.** Em produção `COOKIE_SECURE` é `true` por padrão e o navegador só envia cookies `Secure` por HTTPS. `http://localhost` é exceção nos navegadores, mas `http://192.168.x.x` não é: o login "funciona" e a sessão não persiste. Sem HTTPS, só `localhost` funciona; para outros acessos, coloque um proxy com TLS na frente.
+
+## Antes de publicar
+
+- Troque `SESSION_SECRET` (`openssl rand -hex 32`) e `ADMIN_PASSWORD` (12+ caracteres); a API e o seed recusam os valores do exemplo em produção.
+- Use um login SQL dedicado com permissões mínimas no lugar de `sa` (adiado: hoje a API usa `sa`).
+- Termine HTTPS na borda (proxy com TLS) e mantenha `COOKIE_SECURE=true`.
+- `TRUST_PROXY` = número de proxies confiáveis entre o cliente e a API (os composes usam `1`, o nginx do web). Valor maior que o real deixa o cliente forjar o IP e burlar o rate limit do login.
+- Com proxy de borda no mesmo host, `WEB_BIND=127.0.0.1`. Nesse caso são 2 proxies até a API: a borda precisa sobrescrever o `X-Forwarded-For` e `TRUST_PROXY` deve ser `2`.
+- `SESSION_SECRET` aceita lista separada por vírgula para rotação (o primeiro assina, todos verificam).
 
 ## Estrutura
 

@@ -28,7 +28,10 @@ export async function buildApp(
       level: config.LOG_LEVEL,
       redact: ['req.headers.cookie', 'req.body.password', 'password'],
     },
-    trustProxy: config.TRUST_PROXY,
+    // Confia nos n saltos mais próximos (0 = nenhum; ignora X-Forwarded-For). Equivale a `trustProxy: n`,
+    // que o Fastify aceita em runtime mas os tipos não declaram.
+    trustProxy:
+      config.TRUST_PROXY > 0 ? (_addr: string, hop: number) => hop < config.TRUST_PROXY : false,
   }).withTypeProvider<ZodTypeProvider>();
 
   app.setValidatorCompiler(validatorCompiler);

@@ -16,6 +16,8 @@ export default defineConfig({
       '/api': {
         target: process.env.VITE_API_PROXY_TARGET ?? 'http://localhost:3000',
         changeOrigin: true,
+        // Anexa o IP do cliente ao X-Forwarded-For (a API confia em 1 salto).
+        xfwd: true,
       },
     },
   },

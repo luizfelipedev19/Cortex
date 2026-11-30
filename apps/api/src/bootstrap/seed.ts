@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { loadConfig } from '../config.js';
+import { EXAMPLE_ADMIN_PASSWORD, loadConfig } from '../config.js';
 import { createPrisma } from '../plugins/db.js';
 import { hashPassword } from '../lib/password.js';
 
@@ -10,6 +10,17 @@ const adminSchema = z.object({
 
 const config = loadConfig();
 const admin = adminSchema.parse(process.env);
+
+if (config.NODE_ENV === 'production') {
+  if (admin.ADMIN_PASSWORD === EXAMPLE_ADMIN_PASSWORD || admin.ADMIN_PASSWORD.length < 12) {
+    console.error(
+      'ADMIN_PASSWORD inválida para produção: use no mínimo 12 caracteres e não o valor do .env.example.',
+    );
+    process.exit(1);
+  }
+} else if (admin.ADMIN_PASSWORD === EXAMPLE_ADMIN_PASSWORD) {
+  console.warn('AVISO: ADMIN_PASSWORD usa o valor do .env.example; troque antes de publicar.');
+}
 const prisma = createPrisma(config);
 
 try {

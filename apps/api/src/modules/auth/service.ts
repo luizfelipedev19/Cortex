@@ -48,7 +48,7 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
     async resolveSession(value: string): Promise<SessionUser | null> {
       const s = parseSession(value);
       if (!s || s.exp <= Math.floor(Date.now() / 1000)) return null;
-      const user = await repo.findById(s.userId);
+      const user = await repo.findSessionById(s.userId);
       if (!user || user.sessionVersion !== s.version) return null;
       return { id: user.id, username: user.username };
     },

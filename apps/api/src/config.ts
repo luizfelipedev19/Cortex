@@ -2,6 +2,29 @@ import { z } from 'zod';
 
 const boolFlag = z.enum(['true', 'false']).transform((v) => v === 'true');
 
+// Valores do .env.example: servem só para dev; em produção a API e o seed se recusam a usá-los.
+export const EXAMPLE_SESSION_SECRET = 'troque-este-segredo-antes-de-publicar-0000';
+export const EXAMPLE_ADMIN_PASSWORD = 'troque-esta-senha-antes-de-publicar';
+
+// Nº de saltos de proxy confiáveis (0 = nenhum). 'false' vale 0 por compatibilidade; 'true' é rejeitado
+// porque confiar em todos os saltos deixa o cliente forjar o IP via X-Forwarded-For.
+const trustProxyHops = z
+  .string()
+  .regex(/^(false|\d+)$/, 'use o número de proxies confiáveis (inteiro >= 0), ex.: 1')
+  .transform((v) => (v === 'false' ? 0 : Number(v)))
+  .default(0);
+
+// Lista separada por vírgula (rotação): o primeiro assina, todos verificam.
+const sessionSecrets = z
+  .string()
+  .transform((v) =>
+    v
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.string().min(32, 'cada segredo precisa ter no mínimo 32 caracteres')).min(1));
+
 export const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']),
@@ -13,7 +36,7 @@ export const envSchema = z
     DB_USER: z.string().min(1),
     DB_PASSWORD: z.string().min(1),
     DB_TRUST_SERVER_CERT: boolFlag.default(false),
-    SESSION_SECRET: z.string().min(32),
+    SESSION_SECRET: sessionSecrets,
     SESSION_TTL_HOURS: z.coerce.number().int().positive().default(168),
     COOKIE_SECURE: boolFlag.optional(),
     CORS_ORIGIN: z
@@ -28,8 +51,18 @@ export const envSchema = z
     LOG_LEVEL: z
       .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
       .default('info'),
-    TRUST_PROXY: boolFlag.default(false),
+    TRUST_PROXY: trustProxyHops,
     DOCS_ENABLED: boolFlag.optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.SESSION_SECRET.includes(EXAMPLE_SESSION_SECRET)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SESSION_SECRET'],
+        message:
+          'em produção não use o valor do .env.example; gere um segredo com: openssl rand -hex 32',
+      });
+    }
   })
   .transform((env) => ({
     ...env,
@@ -43,6 +76,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const result = envSchema.safeParse(env);
   if (!result.success) {
     throw new Error(`Configuração inválida:\n${z.prettifyError(result.error)}`);
+  }
+  if (
+    result.data.SESSION_SECRET.includes(EXAMPLE_SESSION_SECRET) &&
+    result.data.NODE_ENV !== 'test'
+  ) {
+    console.warn('AVISO: SESSION_SECRET usa o valor do .env.example; troque antes de publicar.');
   }
   return result.data;
 }

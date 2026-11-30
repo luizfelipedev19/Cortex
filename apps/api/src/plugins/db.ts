@@ -17,6 +17,8 @@ export function createPrisma(config: Config): PrismaClient {
     database: config.DB_NAME,
     user: config.DB_USER,
     password: config.DB_PASSWORD,
+    connectionTimeout: 15_000,
+    pool: { min: 1, max: 5 },
     options: { encrypt: true, trustServerCertificate: config.DB_TRUST_SERVER_CERT },
   });
   return new PrismaClient({ adapter });

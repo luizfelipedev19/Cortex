@@ -23,8 +23,9 @@ COPY packages/shared packages/shared
 COPY apps/api apps/api
 WORKDIR /repo/apps/api
 EXPOSE 3000
+# O generate roda aqui (o bind mount de src esconde o client gerado no build); dev:run não repete.
 # Mesmo fluxo do runtime, mas via tsx/nodemon (polling por causa do bind mount no Windows).
-CMD ["sh", "-c", "pnpm prisma:generate && pnpm db:ensure && pnpm db:deploy && pnpm db:seed && exec pnpm dev"]
+CMD ["sh", "-c", "pnpm prisma:generate && pnpm db:ensure && pnpm db:deploy && pnpm db:seed && exec pnpm dev:run"]
 
 FROM deps AS build
 COPY tsconfig.base.json ./

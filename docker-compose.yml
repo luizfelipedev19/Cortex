@@ -8,7 +8,7 @@ services:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?defina MSSQL_SA_PASSWORD no .env}
       # Sem TZ de propósito: o SQL Server deve ficar em UTC.
     ports:
-      - '1433:1433'
+      - '127.0.0.1:1433:1433'
     volumes:
       - mssql-data:/var/opt/mssql
     healthcheck:
@@ -33,13 +33,15 @@ services:
       DB_PASSWORD: ${MSSQL_SA_PASSWORD}
       DB_TRUST_SERVER_CERT: 'true' # certificado autoassinado do container
       COOKIE_SECURE: 'false'
-      TRUST_PROXY: 'true' # atrás do proxy do Vite
+      TRUST_PROXY: '1' # 1 salto: o proxy do Vite (xfwd)
+      DOCS_ENABLED: 'true'
       CHOKIDAR_USEPOLLING: 'true'
     ports:
-      - '3000:3000'
+      - '127.0.0.1:3000:3000'
     volumes:
       - ./apps/api/src:/repo/apps/api/src
       - ./apps/api/prisma:/repo/apps/api/prisma
+      - ./apps/api/test:/repo/apps/api/test
       - ./packages/shared/src:/repo/packages/shared/src
     depends_on:
       db:
@@ -66,7 +68,7 @@ services:
       VITE_USE_POLLING: 'true'
       CHOKIDAR_USEPOLLING: 'true'
     ports:
-      - '5173:5173'
+      - '127.0.0.1:5173:5173'
     volumes:
       - ./apps/web/src:/repo/apps/web/src
       - ./apps/web/index.html:/repo/apps/web/index.html
