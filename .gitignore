@@ -5,3 +5,5 @@ dist/
 coverage/
 .orquestrar/
 .vite/
+apps/api/src/generated/
+*.tsbuildinfo
