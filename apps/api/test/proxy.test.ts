@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import type { FastifyInstance } from 'fastify';
 import { buildApp } from '../src/app.js';
-import { EXAMPLE_SESSION_SECRET, loadConfig } from '../src/config.js';
+import { EXAMPLE_SESSION_SECRETS, loadConfig } from '../src/config.js';
 import { createPrisma } from '../src/plugins/db.js';
 
 const baseEnv = {
@@ -71,14 +71,15 @@ describe('TRUST_PROXY e rate limit do login', () => {
 describe('loadConfig: segredos e TRUST_PROXY', () => {
   const prod = { ...baseEnv, NODE_ENV: 'production' };
 
-  it('produção recusa o SESSION_SECRET do .env.example, mesmo numa lista', () => {
-    expect(() => loadConfig({ ...prod, SESSION_SECRET: EXAMPLE_SESSION_SECRET })).toThrow(
-      /\.env\.example/,
-    );
-    expect(() =>
-      loadConfig({ ...prod, SESSION_SECRET: `${'b'.repeat(32)},${EXAMPLE_SESSION_SECRET}` }),
-    ).toThrow(/\.env\.example/);
-  });
+  it.each(EXAMPLE_SESSION_SECRETS)(
+    'produção recusa o SESSION_SECRET de exemplo (atual e antigo), mesmo numa lista: %s',
+    (example) => {
+      expect(() => loadConfig({ ...prod, SESSION_SECRET: example })).toThrow(/\.env\.example/);
+      expect(() =>
+        loadConfig({ ...prod, SESSION_SECRET: `${'b'.repeat(32)},${example}` }),
+      ).toThrow(/\.env\.example/);
+    },
+  );
 
   it('recusa segredo com menos de 32 caracteres (qualquer item da lista)', () => {
     expect(() => loadConfig({ ...prod, SESSION_SECRET: 'curto' })).toThrow(/32/);

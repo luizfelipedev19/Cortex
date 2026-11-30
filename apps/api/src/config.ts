@@ -3,8 +3,15 @@ import { z } from 'zod';
 const boolFlag = z.enum(['true', 'false']).transform((v) => v === 'true');
 
 // Valores do .env.example: servem só para dev; em produção a API e o seed se recusam a usá-los.
-export const EXAMPLE_SESSION_SECRET = 'troque-este-segredo-antes-de-publicar-0000';
-export const EXAMPLE_ADMIN_PASSWORD = 'troque-esta-senha-antes-de-publicar';
+// Inclui os valores de exemplo antigos, que ainda podem estar em .env copiados de versões anteriores.
+export const EXAMPLE_SESSION_SECRETS: readonly string[] = [
+  'troque-este-segredo-antes-de-publicar-0000',
+  'troque-por-um-segredo-com-no-minimo-32-caracteres',
+];
+export const EXAMPLE_ADMIN_PASSWORDS: readonly string[] = [
+  'troque-esta-senha-antes-de-publicar',
+  'troque-esta-senha',
+];
 
 // Nº de saltos de proxy confiáveis (0 = nenhum). 'false' vale 0 por compatibilidade; 'true' é rejeitado
 // porque confiar em todos os saltos deixa o cliente forjar o IP via X-Forwarded-For.
@@ -55,7 +62,7 @@ export const envSchema = z
     DOCS_ENABLED: boolFlag.optional(),
   })
   .superRefine((env, ctx) => {
-    if (env.NODE_ENV === 'production' && env.SESSION_SECRET.includes(EXAMPLE_SESSION_SECRET)) {
+    if (env.NODE_ENV === 'production' && env.SESSION_SECRET.some((x) => EXAMPLE_SESSION_SECRETS.includes(x))) {
       ctx.addIssue({
         code: 'custom',
         path: ['SESSION_SECRET'],
@@ -78,7 +85,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     throw new Error(`Configuração inválida:\n${z.prettifyError(result.error)}`);
   }
   if (
-    result.data.SESSION_SECRET.includes(EXAMPLE_SESSION_SECRET) &&
+    result.data.SESSION_SECRET.some((x) => EXAMPLE_SESSION_SECRETS.includes(x)) &&
     result.data.NODE_ENV !== 'test'
   ) {
     console.warn('AVISO: SESSION_SECRET usa o valor do .env.example; troque antes de publicar.');

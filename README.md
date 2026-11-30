@@ -63,7 +63,15 @@ Porta e interface do web: `WEB_PORT` (padrão `80`) e `WEB_BIND` (padrão `0.0.0
 - Use um login SQL dedicado com permissões mínimas no lugar de `sa` (adiado: hoje a API usa `sa`).
 - Termine HTTPS na borda (proxy com TLS) e mantenha `COOKIE_SECURE=true`.
 - `TRUST_PROXY` = número de proxies confiáveis entre o cliente e a API (os composes usam `1`, o nginx do web). Valor maior que o real deixa o cliente forjar o IP e burlar o rate limit do login.
-- Com proxy de borda no mesmo host, `WEB_BIND=127.0.0.1`. Nesse caso são 2 proxies até a API: a borda precisa sobrescrever o `X-Forwarded-For` e `TRUST_PROXY` deve ser `2`.
+- Com proxy de borda no mesmo host, `WEB_BIND=127.0.0.1`. Mantenha `TRUST_PROXY=1`: o nginx do web sobrescreve o `X-Forwarded-For` com `$remote_addr`, que seria o IP da borda (todos os clientes cairiam num único balde de rate limit). Para recuperar o IP real, configure no `server` de `apps/web/nginx.conf` (o módulo realip existe na imagem `nginxinc/nginx-unprivileged:alpine`):
+
+  ```nginx
+  set_real_ip_from <rede/IP da borda>;
+  real_ip_header X-Forwarded-For;
+  real_ip_recursive on;
+  ```
+
+  A borda deve sobrescrever (não anexar) o `X-Forwarded-For` ou, ao menos, ser a única origem confiável em `set_real_ip_from`. O `nginx.conf` padrão não traz isso (sem borda).
 - `SESSION_SECRET` aceita lista separada por vírgula para rotação (o primeiro assina, todos verificam).
 
 ## Estrutura
