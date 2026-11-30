@@ -7,3 +7,4 @@ coverage/
 .vite/
 apps/api/src/generated/
 *.tsbuildinfo
+.claude/worktrees/
