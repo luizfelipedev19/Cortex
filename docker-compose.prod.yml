@@ -1,5 +1,6 @@
 # Produção local (imagens finais, sem bind mounts). Uso:
 #   docker compose -f docker-compose.prod.yml up -d --build
+name: cortex-prod
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest

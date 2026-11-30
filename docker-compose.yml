@@ -1,4 +1,5 @@
 # Desenvolvimento. Requer .env (cp .env.example .env).
+name: cortex
 services:
   db:
     image: mcr.microsoft.com/mssql/server:2022-latest
