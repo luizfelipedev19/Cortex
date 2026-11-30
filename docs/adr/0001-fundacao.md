@@ -27,7 +27,7 @@ CMD em forma JSON (`sh -c`), sem arquivo `.sh`, para evitar problema de CRLF:
 - `ensure-db` conecta no `master` via `mssql` e executa `IF DB_ID(@name) IS NULL CREATE DATABASE` (idempotente).
 - O seed cria o admin a partir de `ADMIN_USERNAME`/`ADMIN_PASSWORD` **somente se ele não existir**. Nunca sobrescreve.
 - O dev faz o mesmo via `tsx`, mais `prisma generate` antes do nodemon.
-- Migration inicial gerada sem banco: `prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > prisma/migrations/0001_init/migration.sql`, mais `migration_lock.toml` com `provider = "sqlserver"`.
+- Migration inicial gerada sem banco: `prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > prisma/migrations/0001_init/migration.sql`, mais `migration_lock.toml` com `provider = "mssql"` (Prisma 7 rejeita "sqlserver").
 
 ### Prisma 7
 - Generator `prisma-client` com output em `apps/api/src/generated/prisma` (vai no gitignore e no ignore do eslint).
