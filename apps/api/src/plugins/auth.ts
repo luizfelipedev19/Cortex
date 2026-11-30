@@ -34,9 +34,11 @@ export const authPlugin = fp<{ config: Config }>(
 
     // Hook no escopo raiz (plugin fp): vale também para rotas registradas depois do buildApp.
     app.addHook('onRequest', async (request, reply) => {
-      const path = request.url.split('?')[0] ?? '';
-      if (path !== API_PREFIX && !path.startsWith(`${API_PREFIX}/`)) return;
-      if (request.routeOptions.config.public) return;
+      // Decide pela rota casada pelo router (não pela URL crua): sem divergência de parsing.
+      // Sem rota casada (404), routeOptions.url não é /api/v1*: cai no 404 padrão, igual para anônimos e logados.
+      const route = request.routeOptions.url;
+      if (route !== API_PREFIX && !route?.startsWith(`${API_PREFIX}/`)) return;
+      if (request.routeOptions.config.public === true) return;
       const user = await app.getSessionUser(request);
       if (!user) return reply.code(401).send({ error: 'unauthorized' });
       request.user = user;

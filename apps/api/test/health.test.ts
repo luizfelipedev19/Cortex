@@ -12,6 +12,7 @@ const env = {
   DB_NAME: process.env.DB_NAME ?? 'cortex',
   DB_USER: process.env.DB_USER ?? 'sa',
   DB_PASSWORD: process.env.DB_PASSWORD ?? 'x',
+  DB_TRUST_SERVER_CERT: process.env.DB_TRUST_SERVER_CERT ?? 'false',
   SESSION_SECRET: 'a'.repeat(32),
 };
 

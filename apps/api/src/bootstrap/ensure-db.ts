@@ -9,7 +9,7 @@ const pool = await sql.connect({
   database: 'master',
   user: config.DB_USER,
   password: config.DB_PASSWORD,
-  options: { encrypt: true, trustServerCertificate: true },
+  options: { encrypt: true, trustServerCertificate: config.DB_TRUST_SERVER_CERT },
 });
 
 try {

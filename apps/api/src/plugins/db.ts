@@ -17,7 +17,7 @@ export function createPrisma(config: Config): PrismaClient {
     database: config.DB_NAME,
     user: config.DB_USER,
     password: config.DB_PASSWORD,
-    options: { encrypt: true, trustServerCertificate: true },
+    options: { encrypt: true, trustServerCertificate: config.DB_TRUST_SERVER_CERT },
   });
   return new PrismaClient({ adapter });
 }

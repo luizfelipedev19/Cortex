@@ -12,6 +12,7 @@ export const envSchema = z
     DB_NAME: z.string().min(1).default('cortex'),
     DB_USER: z.string().min(1),
     DB_PASSWORD: z.string().min(1),
+    DB_TRUST_SERVER_CERT: boolFlag.default(false),
     SESSION_SECRET: z.string().min(32),
     SESSION_TTL_HOURS: z.coerce.number().int().positive().default(168),
     COOKIE_SECURE: boolFlag.optional(),
