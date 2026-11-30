@@ -275,8 +275,8 @@ describe('GET /api/v1/auth/me', () => {
 
     it.each([
       ['exp não numérico', (v: number) => `${userId}.${v}.abc`],
-      ['version não numérica', (_v: number) => `${userId}.x.${future()}`],
-      ['campos faltando', (_v: number) => `${userId}`],
+      ['version não numérica', () => `${userId}.x.${future()}`],
+      ['campos faltando', () => `${userId}`],
       ['id não-uuid', (v: number) => `not-a-uuid.${v}.${future()}`],
     ])('401 com payload malformado: %s', async (_label, build) => {
       const u = await prisma.user.findUniqueOrThrow({ where: { id: userId } });

@@ -18,7 +18,10 @@ try {
     console.log(`admin "${admin.ADMIN_USERNAME}" já existe; nada a fazer`);
   } else {
     await prisma.user.create({
-      data: { username: admin.ADMIN_USERNAME, passwordHash: await hashPassword(admin.ADMIN_PASSWORD) },
+      data: {
+        username: admin.ADMIN_USERNAME,
+        passwordHash: await hashPassword(admin.ADMIN_PASSWORD),
+      },
     });
     console.log(`admin "${admin.ADMIN_USERNAME}" criado`);
   }
