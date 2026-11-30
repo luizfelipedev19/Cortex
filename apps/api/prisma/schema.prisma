@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlserver"
+}
+
+model User {
+  id             String   @id @default(uuid()) @db.UniqueIdentifier
+  username       String   @unique @db.NVarChar(64)
+  passwordHash   String   @map("password_hash") @db.NVarChar(255)
+  sessionVersion Int      @default(0) @map("session_version")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Card {
+  id           String       @id @default(uuid()) @db.UniqueIdentifier
+  type         String       @default("basic") @db.NVarChar(16)
+  frontMd      String       @map("front_md") @db.NVarChar(Max)
+  backMd       String       @map("back_md") @db.NVarChar(Max)
+  state        String       @default("new") @db.NVarChar(16)
+  ease         Float        @default(2.5)
+  intervalDays Int          @default(0) @map("interval_days")
+  repetitions  Int          @default(0)
+  nextReview   DateTime?    @map("next_review")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+  deletedAt    DateTime?    @map("deleted_at")
+  reviews      CardReview[]
+
+  @@index([state, nextReview])
+  @@map("cards")
+}
+
+model CardReview {
+  id             String   @id @default(uuid()) @db.UniqueIdentifier
+  cardId         String   @map("card_id") @db.UniqueIdentifier
+  card           Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  rating         Int
+  responseMs     Int?     @map("response_ms")
+  reviewedAt     DateTime @default(now()) @map("reviewed_at")
+  intervalBefore Int      @map("interval_before")
+  intervalAfter  Int      @map("interval_after")
+
+  @@index([cardId, reviewedAt])
+  @@map("card_reviews")
+}
