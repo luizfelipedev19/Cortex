@@ -9,6 +9,8 @@ import type { Config } from './config.js';
 import { dbPlugin } from './plugins/db.js';
 import { securityPlugin } from './plugins/security.js';
 import { swaggerPlugin } from './plugins/swagger.js';
+import { authPlugin } from './plugins/auth.js';
+import { authRoutes } from './modules/auth/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
 
 declare module 'fastify' {
@@ -37,8 +39,10 @@ export async function buildApp(
   await app.register(securityPlugin, { config });
   await app.register(dbPlugin, { config, prisma: deps.prisma });
 
+  await app.register(authPlugin, { config });
+
   await app.register(healthRoutes);
-  await app.register(async () => {}, { prefix: '/api/v1' });
+  await app.register(authRoutes, { prefix: '/api/v1', config });
 
   return app;
 }

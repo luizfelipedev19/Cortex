@@ -1,0 +1,46 @@
+import fp from 'fastify-plugin';
+import type { FastifyRequest } from 'fastify';
+import type { Config } from '../config.js';
+import {
+  SESSION_COOKIE,
+  createAuthService,
+  type AuthService,
+  type SessionUser,
+} from '../modules/auth/service.js';
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    user: SessionUser | null;
+  }
+  interface FastifyInstance {
+    authService: AuthService;
+    getSessionUser(request: FastifyRequest): Promise<SessionUser | null>;
+  }
+}
+
+const API_PREFIX = '/api/v1';
+
+export const authPlugin = fp<{ config: Config }>(
+  async (app, { config }) => {
+    const service = createAuthService(app.prisma, config);
+    app.decorate('authService', service);
+    app.decorate('getSessionUser', async (request: FastifyRequest) => {
+      const raw = request.cookies[SESSION_COOKIE];
+      if (!raw) return null;
+      const unsigned = request.unsignCookie(raw);
+      return unsigned.valid && unsigned.value ? service.resolveSession(unsigned.value) : null;
+    });
+    app.decorateRequest('user', null);
+
+    // Hook no escopo raiz (plugin fp): vale também para rotas registradas depois do buildApp.
+    app.addHook('onRequest', async (request, reply) => {
+      const path = request.url.split('?')[0] ?? '';
+      if (path !== API_PREFIX && !path.startsWith(`${API_PREFIX}/`)) return;
+      if (request.routeOptions.config.public) return;
+      const user = await app.getSessionUser(request);
+      if (!user) return reply.code(401).send({ error: 'unauthorized' });
+      request.user = user;
+    });
+  },
+  { name: 'auth', dependencies: ['db', 'security'] },
+);

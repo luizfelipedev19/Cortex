@@ -1,7 +1,7 @@
-import { hash } from '@node-rs/argon2';
 import { z } from 'zod';
 import { loadConfig } from '../config.js';
 import { createPrisma } from '../plugins/db.js';
+import { hashPassword } from '../lib/password.js';
 
 const adminSchema = z.object({
   ADMIN_USERNAME: z.string().trim().min(1).max(64),
@@ -18,7 +18,7 @@ try {
     console.log(`admin "${admin.ADMIN_USERNAME}" já existe; nada a fazer`);
   } else {
     await prisma.user.create({
-      data: { username: admin.ADMIN_USERNAME, passwordHash: await hash(admin.ADMIN_PASSWORD) },
+      data: { username: admin.ADMIN_USERNAME, passwordHash: await hashPassword(admin.ADMIN_PASSWORD) },
     });
     console.log(`admin "${admin.ADMIN_USERNAME}" criado`);
   }
