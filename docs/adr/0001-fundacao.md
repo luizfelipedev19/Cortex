@@ -13,7 +13,7 @@ Status: aceito. Contexto: [especificacao.md](../especificacao.md).
 **Web:** `react-router` 7 e `fetch` simples, sem lib de estado.
 
 ### Sessão
-- Cookie `cortex_session`, assinado (HMAC) via `@fastify/cookie` com secret = `SESSION_SECRET` (mínimo 32 caracteres; aceita array para rotação).
+- Cookie `cortex_session`, assinado (HMAC) via `@fastify/cookie` com secret = `SESSION_SECRET` (lista separada por vírgula para rotação; cada item ≥ 32 caracteres; o primeiro assina. Em produção, o valor do `.env.example` é recusado).
 - Valor: `${userId}.${sessionVersion}.${expEpochSec}`.
 - Flags: `httpOnly`, `sameSite=lax`, `path=/`, `secure` vindo de `COOKIE_SECURE` (padrão true em prod), `maxAge` = `SESSION_TTL_HOURS` (padrão 168).
 - Hook `onRequest` global no plugin `auth`: faz unsign, confere o `exp`, carrega o usuário pela PK e valida se o `session_version` bate.
@@ -76,7 +76,7 @@ Bind mount NTFS não propaga inotify, então tem que usar polling.
 
 ### Config
 - `z.coerce.boolean()` converte "false" em true. Usar `z.enum(['true','false']).transform(v => v === 'true')`.
-- `TRUST_PROXY` = true só atrás de nginx ou do proxy do Vite.
+- `TRUST_PROXY` = **número de saltos** confiáveis (0 = ignora XFF). Dev e prod usam 1 (Vite/nginx). O nginx sobrescreve o XFF com `$remote_addr`; o Vite usa `xfwd: true`. Com proxy de borda no deploy, usar `real_ip` no nginx para preservar o IP do cliente.
 - A CSP do helmet quebra o swagger-ui: usar `staticCSP: true` e expor `/docs` só se `DOCS_ENABLED` (padrão false em prod).
 
 ### Nginx em prod
@@ -143,7 +143,7 @@ export function loadConfig(env?: NodeJS.ProcessEnv): Config; // fail-fast
 export function buildApp(config: Config, deps?: { prisma?: PrismaClient }): Promise<FastifyInstance>;
 ```
 
-**Env:** NODE_ENV, HOST, PORT (3000), DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, SESSION_SECRET (≥ 32), SESSION_TTL_HOURS, COOKIE_SECURE, CORS_ORIGIN (lista separada por vírgula), LOG_LEVEL, TRUST_PROXY, DOCS_ENABLED. Os `ADMIN_*` são validados só no seed.
+**Env:** NODE_ENV, HOST, PORT (3000), DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD, SESSION_SECRET (lista, cada ≥ 32), SESSION_TTL_HOURS, COOKIE_SECURE, CORS_ORIGIN (lista separada por vírgula), LOG_LEVEL, TRUST_PROXY (nº de saltos), DB_TRUST_SERVER_CERT, DOCS_ENABLED. Os `ADMIN_*` são validados só no seed.
 
 **Comportamento:**
 - `GET /health` → `200 {status:'ok', db:'up'}` ou `503 {status:'error', db:'down'}`, via `$queryRaw\`SELECT 1\``.
