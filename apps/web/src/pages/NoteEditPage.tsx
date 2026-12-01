@@ -1,0 +1,130 @@
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useNavigate, useParams } from 'react-router';
+import type { Note } from '@cortex/shared';
+import { createNote, getNote, updateNote } from '../api/notes';
+import { MarkdownEditor } from '../components/MarkdownEditor';
+import type { TextSelection } from '../components/MarkdownEditor';
+import { TagInput } from '../components/TagInput';
+import { TopicPicker } from '../components/TopicPicker';
+import { errorText, useLoad } from '../hooks/useLoad';
+
+export function NoteEditPage() {
+  const { id } = useParams();
+  const { data, error, loading } = useLoad(
+    (s) => (id ? getNote(id, s) : Promise.resolve(undefined)),
+    [id],
+  );
+
+  if (id && loading && !data) {
+    return (
+      <p className="status" role="status">
+        Carregando…
+      </p>
+    );
+  }
+  if (id && error !== null) {
+    return (
+      <p className="error" role="alert">
+        {errorText(error)}
+      </p>
+    );
+  }
+  return <NoteForm key={id ?? 'new'} note={data} />;
+}
+
+function NoteForm({ note }: { note?: Note }) {
+  const navigate = useNavigate();
+  const [title, setTitle] = useState(note?.title ?? '');
+  const [bodyMd, setBodyMd] = useState(note?.bodyMd ?? '');
+  const [topicIds, setTopicIds] = useState<string[]>(note?.topicIds ?? []);
+  const [tags, setTags] = useState<string[]>(note?.tags ?? []);
+  const [sel, setSel] = useState<TextSelection>({ start: 0, end: 0 });
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const selected = bodyMd.slice(sel.start, sel.end);
+  const hasSelection = selected.trim().length > 0;
+
+  async function save() {
+    if (saving) return;
+    if (!title.trim()) {
+      setError('Informe um título.');
+      return;
+    }
+    setSaving(true);
+    setError(null);
+    try {
+      const body = { title, bodyMd, topicIds, tags };
+      const saved = note ? await updateNote(note.id, body) : await createNote(body);
+      void navigate(`/notes/${saved.id}`);
+    } catch (err) {
+      setError(errorText(err));
+      setSaving(false);
+    }
+  }
+
+  // Ctrl+S precisa ver o estado atual sem religar o listener a cada tecla.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void saveRef.current();
+      }
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    void save();
+  }
+
+  function createCard() {
+    void navigate('/cards/new', {
+      state: { frontMd: selected, noteId: note?.id, topicId: topicIds[0] },
+    });
+  }
+
+  return (
+    <form className="page stack" onSubmit={onSubmit}>
+      <h1>{note ? 'Editar nota' : 'Nova nota'}</h1>
+      <label htmlFor="note-title">Título</label>
+      <input
+        id="note-title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        maxLength={200}
+        required
+      />
+      <MarkdownEditor
+        id="note-body"
+        label="Conteúdo (Markdown)"
+        value={bodyMd}
+        onChange={setBodyMd}
+        onSelectionChange={setSel}
+      />
+      <TopicPicker idPrefix="note" value={topicIds} onChange={setTopicIds} />
+      <TagInput id="note-tags" label="Tags" value={tags} onChange={setTags} />
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="actions">
+        <button type="submit" className="primary" disabled={saving}>
+          {saving ? 'Salvando…' : 'Salvar (Ctrl+S)'}
+        </button>
+        <button type="button" disabled={!hasSelection} onClick={createCard}>
+          Criar card da seleção
+        </button>
+        <button type="button" onClick={() => void navigate(note ? `/notes/${note.id}` : '/notes')}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  );
+}

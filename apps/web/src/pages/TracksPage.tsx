@@ -1,0 +1,505 @@
+import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Domain, Topic, Track } from '@cortex/shared';
+import {
+  createDomain,
+  createTrack,
+  deleteDomain,
+  deleteTrack,
+  listTracks,
+  updateDomain,
+  updateTrack,
+} from '../api/tracks';
+import { createTopic, deleteTopic, listTopics, updateTopic } from '../api/topics';
+import { descendantIds, flattenTopics } from '../components/topicTree';
+import { errorText, useLoad } from '../hooks/useLoad';
+
+export function TracksPage() {
+  const { data, error, loading, reload } = useLoad(listTracks, []);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const tracks = data?.items ?? [];
+  const selected = tracks.find((t) => t.id === selectedId) ?? tracks[0] ?? null;
+
+  async function onCreate(e: FormEvent) {
+    e.preventDefault();
+    if (!name.trim()) return;
+    setBusy(true);
+    setFormError(null);
+    try {
+      const t = await createTrack({ name });
+      setName('');
+      setSelectedId(t.id);
+      reload();
+    } catch (err) {
+      setFormError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="page">
+      <h1>Trilhas</h1>
+      <form className="inline-form" onSubmit={(e) => void onCreate(e)}>
+        <div className="grow">
+          <label htmlFor="new-track">Nova trilha</label>
+          <input
+            id="new-track"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={200}
+            required
+          />
+        </div>
+        <button type="submit" className="primary" disabled={busy}>
+          Criar
+        </button>
+      </form>
+      {formError && (
+        <p className="error" role="alert">
+          {formError}
+        </p>
+      )}
+      {loading && !data && (
+        <p className="status" role="status">
+          Carregando…
+        </p>
+      )}
+      {error !== null && (
+        <p className="error" role="alert">
+          {errorText(error)}
+        </p>
+      )}
+      {data && tracks.length === 0 && (
+        <p className="muted">Nenhuma trilha ainda. Crie a primeira acima.</p>
+      )}
+      {selected && (
+        <div className="split">
+          <nav aria-label="Trilhas">
+            <ul className="list">
+              {tracks.map((t) => (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    className={t.id === selected.id ? 'list-item active' : 'list-item'}
+                    aria-current={t.id === selected.id}
+                    onClick={() => setSelectedId(t.id)}
+                  >
+                    {t.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <TrackDetail key={selected.id} track={selected} onChanged={reload} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TrackDetail({ track, onChanged }: { track: Track; onChanged: () => void }) {
+  const [name, setName] = useState(track.name);
+  const [description, setDescription] = useState(track.description ?? '');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function run(fn: () => Promise<unknown>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+      onChanged();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onSave(e: FormEvent) {
+    e.preventDefault();
+    void run(() => updateTrack(track.id, { name, description: description.trim() || null }));
+  }
+
+  function onDelete() {
+    if (!window.confirm(`Excluir a trilha "${track.name}" e todos os seus temas?`)) return;
+    void run(() => deleteTrack(track.id));
+  }
+
+  return (
+    <section className="panel" aria-label={`Trilha ${track.name}`}>
+      <form onSubmit={onSave} className="stack">
+        <label htmlFor="track-name">Nome</label>
+        <input
+          id="track-name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={200}
+          required
+        />
+        <label htmlFor="track-desc">Descrição</label>
+        <textarea
+          id="track-desc"
+          rows={2}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          maxLength={2000}
+        />
+        <div className="actions">
+          <button type="submit" className="primary" disabled={busy}>
+            Salvar
+          </button>
+          <button type="button" className="danger" onClick={onDelete} disabled={busy}>
+            Excluir trilha
+          </button>
+        </div>
+      </form>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <DomainsSection track={track} onChanged={onChanged} />
+      <TopicsSection track={track} />
+    </section>
+  );
+}
+
+function DomainsSection({ track, onChanged }: { track: Track; onChanged: () => void }) {
+  const [name, setName] = useState('');
+  const [weight, setWeight] = useState('0');
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(fn: () => Promise<unknown>): Promise<boolean> {
+    setError(null);
+    try {
+      await fn();
+      onChanged();
+      return true;
+    } catch (err) {
+      setError(errorText(err));
+      return false;
+    }
+  }
+
+  async function onAdd(e: FormEvent) {
+    e.preventDefault();
+    const ok = await run(() => createDomain(track.id, { name, weightPercent: Number(weight) }));
+    if (ok) {
+      setName('');
+      setWeight('0');
+    }
+  }
+
+  return (
+    <section className="subsection" aria-labelledby="domains-h">
+      <h2 id="domains-h">Domínios</h2>
+      {track.domains.length > 0 && track.weightTotal !== 100 && (
+        <p className="warning" role="status">
+          A soma dos pesos é {track.weightTotal}%, e não 100%.
+        </p>
+      )}
+      {track.domains.length === 0 && <p className="muted">Nenhum domínio.</p>}
+      <ul className="rows">
+        {track.domains.map((d) => (
+          <DomainRow key={`${d.id}:${d.name}:${d.weightPercent}`} domain={d} run={run} />
+        ))}
+      </ul>
+      <form className="inline-form" onSubmit={(e) => void onAdd(e)}>
+        <div className="grow">
+          <label htmlFor="dom-name">Novo domínio</label>
+          <input
+            id="dom-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={200}
+            required
+          />
+        </div>
+        <div className="narrow">
+          <label htmlFor="dom-weight">Peso %</label>
+          <input
+            id="dom-weight"
+            type="number"
+            min={0}
+            max={100}
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+            required
+          />
+        </div>
+        <button type="submit">Adicionar</button>
+      </form>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}
+
+function DomainRow({
+  domain,
+  run,
+}: {
+  domain: Domain;
+  run: (fn: () => Promise<unknown>) => Promise<boolean>;
+}) {
+  const [name, setName] = useState(domain.name);
+  const [weight, setWeight] = useState(String(domain.weightPercent));
+  return (
+    <li className="row">
+      <input
+        aria-label={`Nome do domínio ${domain.name}`}
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        maxLength={200}
+      />
+      <input
+        className="narrow"
+        aria-label={`Peso % do domínio ${domain.name}`}
+        type="number"
+        min={0}
+        max={100}
+        value={weight}
+        onChange={(e) => setWeight(e.target.value)}
+      />
+      <button
+        type="button"
+        onClick={() =>
+          void run(() => updateDomain(domain.id, { name, weightPercent: Number(weight) }))
+        }
+      >
+        Salvar
+      </button>
+      <button
+        type="button"
+        className="danger"
+        onClick={() => {
+          if (window.confirm(`Excluir o domínio "${domain.name}"?`))
+            void run(() => deleteDomain(domain.id));
+        }}
+      >
+        Excluir
+      </button>
+    </li>
+  );
+}
+
+function TopicsSection({ track }: { track: Track }) {
+  const { data, error, loading, reload } = useLoad((s) => listTopics(track.id, s), [track.id]);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [name, setName] = useState('');
+  const [domainId, setDomainId] = useState('');
+
+  const topics = useMemo(() => data?.items ?? [], [data]);
+  const rows = useMemo(() => flattenTopics(topics), [topics]);
+
+  async function run(fn: () => Promise<unknown>): Promise<boolean> {
+    setActionError(null);
+    try {
+      await fn();
+      reload();
+      return true;
+    } catch (err) {
+      setActionError(errorText(err));
+      return false;
+    }
+  }
+
+  async function onAddRoot(e: FormEvent) {
+    e.preventDefault();
+    const ok = await run(() =>
+      createTopic({ trackId: track.id, name, domainId: domainId || null }),
+    );
+    if (ok) setName('');
+  }
+
+  return (
+    <section className="subsection" aria-labelledby="topics-h">
+      <h2 id="topics-h">Temas</h2>
+      {loading && !data && (
+        <p className="status" role="status">
+          Carregando temas…
+        </p>
+      )}
+      {error !== null && (
+        <p className="error" role="alert">
+          {errorText(error)}
+        </p>
+      )}
+      {data && rows.length === 0 && <p className="muted">Nenhum tema nesta trilha.</p>}
+      <ul className="rows tree">
+        {rows.map(({ topic, depth }) => (
+          <TopicItem
+            key={`${topic.id}:${topic.name}:${topic.parentId}`}
+            topic={topic}
+            depth={depth}
+            topics={topics}
+            track={track}
+            run={run}
+          />
+        ))}
+      </ul>
+      <form className="inline-form" onSubmit={(e) => void onAddRoot(e)}>
+        <div className="grow">
+          <label htmlFor="topic-name">Novo tema (raiz)</label>
+          <input
+            id="topic-name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={200}
+            required
+          />
+        </div>
+        <div className="grow">
+          <label htmlFor="topic-domain">Domínio</label>
+          <select id="topic-domain" value={domainId} onChange={(e) => setDomainId(e.target.value)}>
+            <option value="">Sem domínio</option>
+            {track.domains.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button type="submit">Adicionar</button>
+      </form>
+      {actionError && (
+        <p className="error" role="alert">
+          {actionError}
+        </p>
+      )}
+    </section>
+  );
+}
+
+type Mode = 'view' | 'rename' | 'move' | 'add';
+
+function TopicItem({
+  topic,
+  depth,
+  topics,
+  track,
+  run,
+}: {
+  topic: Topic;
+  depth: number;
+  topics: Topic[];
+  track: Track;
+  run: (fn: () => Promise<unknown>) => Promise<boolean>;
+}) {
+  const [mode, setMode] = useState<Mode>('view');
+  const [text, setText] = useState(topic.name);
+  const [parent, setParent] = useState(topic.parentId ?? '');
+
+  const movable = useMemo(() => {
+    const blocked = descendantIds(topics, topic.id);
+    return flattenTopics(topics).filter((r) => !blocked.has(r.topic.id));
+  }, [topics, topic.id]);
+
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    let ok = false;
+    if (mode === 'rename') ok = await run(() => updateTopic(topic.id, { name: text }));
+    else if (mode === 'move')
+      ok = await run(() => updateTopic(topic.id, { parentId: parent || null }));
+    else if (mode === 'add')
+      ok = await run(() =>
+        createTopic({
+          trackId: track.id,
+          parentId: topic.id,
+          domainId: topic.domainId,
+          name: text,
+        }),
+      );
+    if (ok) setMode('view');
+  }
+
+  return (
+    <li style={{ paddingLeft: `${depth * 1.25}rem` }} className="tree-item">
+      {mode === 'view' ? (
+        <div className="row">
+          <span className="grow">{topic.name}</span>
+          <button
+            type="button"
+            aria-label={`Adicionar subtema em ${topic.name}`}
+            onClick={() => {
+              setText('');
+              setMode('add');
+            }}
+          >
+            + Subtema
+          </button>
+          <button
+            type="button"
+            aria-label={`Renomear ${topic.name}`}
+            onClick={() => {
+              setText(topic.name);
+              setMode('rename');
+            }}
+          >
+            Renomear
+          </button>
+          <button type="button" aria-label={`Mover ${topic.name}`} onClick={() => setMode('move')}>
+            Mover
+          </button>
+          <button
+            type="button"
+            className="danger"
+            aria-label={`Excluir ${topic.name}`}
+            onClick={() => {
+              if (window.confirm(`Excluir o tema "${topic.name}"?`))
+                void run(() => deleteTopic(topic.id));
+            }}
+          >
+            Excluir
+          </button>
+        </div>
+      ) : (
+        <form className="row" onSubmit={(e) => void submit(e)}>
+          {mode === 'move' ? (
+            <select
+              aria-label={`Novo pai de ${topic.name}`}
+              className="grow"
+              value={parent}
+              onChange={(e) => setParent(e.target.value)}
+            >
+              <option value="">(raiz)</option>
+              {movable.map((r) => (
+                <option key={r.topic.id} value={r.topic.id}>
+                  {'— '.repeat(r.depth)}
+                  {r.topic.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              aria-label={
+                mode === 'add' ? `Nome do subtema de ${topic.name}` : `Novo nome de ${topic.name}`
+              }
+              className="grow"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={200}
+              required
+              autoFocus
+            />
+          )}
+          <button type="submit" className="primary">
+            {mode === 'add' ? 'Adicionar' : 'Salvar'}
+          </button>
+          <button type="button" onClick={() => setMode('view')}>
+            Cancelar
+          </button>
+        </form>
+      )}
+    </li>
+  );
+}

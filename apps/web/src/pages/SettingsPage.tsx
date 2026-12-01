@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import type { Settings } from '@cortex/shared';
+import { getSettings, updateSettings } from '../api/settings';
+import { errorText, useLoad } from '../hooks/useLoad';
+
+function timezones(current: string): string[] {
+  const list =
+    typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  return list.includes(current) ? list : [current, ...list];
+}
+
+export function SettingsPage() {
+  const { data, error, loading } = useLoad(getSettings, []);
+  if (loading && !data) {
+    return (
+      <p className="status" role="status">
+        Carregando…
+      </p>
+    );
+  }
+  if (error !== null || !data) {
+    return (
+      <p className="error" role="alert">
+        {errorText(error)}
+      </p>
+    );
+  }
+  return <SettingsForm initial={data} />;
+}
+
+function SettingsForm({ initial }: { initial: Settings }) {
+  const [newLimit, setNewLimit] = useState(String(initial.dailyNewLimit));
+  const [reviewLimit, setReviewLimit] = useState(String(initial.dailyReviewLimit));
+  const [tz, setTz] = useState(initial.timezone);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const zones = timezones(initial.timezone);
+  const hasList = zones.length > 1;
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+    setSaved(false);
+    try {
+      const s = await updateSettings({
+        dailyNewLimit: Number(newLimit),
+        dailyReviewLimit: Number(reviewLimit),
+        timezone: tz,
+      });
+      setNewLimit(String(s.dailyNewLimit));
+      setReviewLimit(String(s.dailyReviewLimit));
+      setTz(s.timezone);
+      setSaved(true);
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <form className="page stack narrow-form" onSubmit={(e) => void onSubmit(e)}>
+      <h1>Configurações</h1>
+      <label htmlFor="s-new">Novos cards por dia</label>
+      <input
+        id="s-new"
+        type="number"
+        min={0}
+        max={9999}
+        value={newLimit}
+        onChange={(e) => setNewLimit(e.target.value)}
+        required
+      />
+      <label htmlFor="s-review">Revisões por dia</label>
+      <input
+        id="s-review"
+        type="number"
+        min={0}
+        max={99999}
+        value={reviewLimit}
+        onChange={(e) => setReviewLimit(e.target.value)}
+        required
+      />
+      <label htmlFor="s-tz">Fuso horário</label>
+      {hasList ? (
+        <select id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)}>
+          {zones.map((z) => (
+            <option key={z} value={z}>
+              {z}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <input id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)} required />
+      )}
+      <p className="muted">
+        O fuso define o início do dia de estudo. Trocar afeta só revisões futuras.
+      </p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {saved && (
+        <p className="success" role="status">
+          Configurações salvas.
+        </p>
+      )}
+      <button type="submit" className="primary" disabled={saving}>
+        {saving ? 'Salvando…' : 'Salvar'}
+      </button>
+    </form>
+  );
+}
