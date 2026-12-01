@@ -12,6 +12,12 @@ import { swaggerPlugin } from './plugins/swagger.js';
 import { authPlugin } from './plugins/auth.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
+import { tracksRoutes } from './modules/tracks/routes.js';
+import { topicsRoutes } from './modules/topics/routes.js';
+import { tagsRoutes } from './modules/tags/routes.js';
+import { notesRoutes } from './modules/notes/routes.js';
+import { settingsRoutes } from './modules/settings/routes.js';
+import { errorsPlugin } from './lib/errors.js';
 
 declare module 'fastify' {
   interface FastifyContextConfig {
@@ -42,10 +48,21 @@ export async function buildApp(
   await app.register(securityPlugin, { config });
   await app.register(dbPlugin, { config, prisma: deps.prisma });
 
+  await app.register(errorsPlugin);
   await app.register(authPlugin, { config });
 
   await app.register(healthRoutes);
   await app.register(authRoutes, { prefix: '/api/v1', config });
+  await app.register(
+    async (api) => {
+      await api.register(tracksRoutes);
+      await api.register(topicsRoutes);
+      await api.register(tagsRoutes);
+      await api.register(notesRoutes);
+      await api.register(settingsRoutes);
+    },
+    { prefix: '/api/v1' },
+  );
 
   return app;
 }
