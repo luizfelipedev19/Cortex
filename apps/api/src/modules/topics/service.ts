@@ -1,26 +1,36 @@
 import type { CreateTopic, Topic, UpdateTopic } from '@cortex/shared';
-import type { PrismaClient } from '../../generated/prisma/client.js';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { createTopicsRepository } from './repository.js';
+
+type Repo = ReturnType<typeof createTopicsRepository>;
 
 export function createTopicsService(prisma: PrismaClient) {
   const repo = createTopicsRepository(prisma);
 
-  async function assertDomain(domainId: string, trackId: string): Promise<void> {
-    const domain = await repo.findDomain(domainId);
+  async function assertDomain(r: Repo, domainId: string, trackId: string): Promise<void> {
+    const domain = await r.findDomain(domainId);
     if (!domain || domain.trackId !== trackId) throw new AppError(400, 'invalid_domain');
   }
 
   // O pai precisa ser da mesma trilha e não pode ser o próprio tópico nem um descendente dele.
-  async function assertParent(parentId: string, trackId: string, selfId?: string): Promise<void> {
-    const parent = await repo.findById(parentId);
+  async function assertParent(r: Repo, parentId: string, trackId: string, selfId?: string): Promise<void> {
+    const parent = await r.findById(parentId);
     if (!parent || parent.trackId !== trackId) throw new AppError(400, 'invalid_parent');
     if (!selfId) return;
-    const parentOf = new Map((await repo.edges(trackId)).map((e) => [e.id, e.parentId]));
-    for (let cur: string | null | undefined = parentId; cur; cur = parentOf.get(cur)) {
+    const parentOf = new Map((await r.edges(trackId)).map((e) => [e.id, e.parentId]));
+    // visited: termina mesmo se já existir um ciclo nos dados.
+    const visited = new Set<string>();
+    for (let cur: string | null | undefined = parentId; cur && !visited.has(cur); cur = parentOf.get(cur)) {
       if (cur === selfId) throw new AppError(400, 'invalid_parent');
+      visited.add(cur);
     }
   }
+
+  // Deadlock/falha de serialização do SQL Server (1205) viram 409 em vez de 500.
+  const isConflict = (e: unknown): boolean =>
+    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034') ||
+    /deadlock|serializ|1205/i.test(e instanceof Error ? e.message : '');
 
   return {
     async listByTrack(trackId: string): Promise<{ items: Topic[] }> {
@@ -31,8 +41,8 @@ export function createTopicsService(prisma: PrismaClient) {
     async create(input: CreateTopic): Promise<Topic> {
       if (!(await repo.trackExists(input.trackId))) throw notFound();
       const parentId = input.parentId ?? null;
-      if (input.domainId) await assertDomain(input.domainId, input.trackId);
-      if (parentId) await assertParent(parentId, input.trackId);
+      if (input.domainId) await assertDomain(repo, input.domainId, input.trackId);
+      if (parentId) await assertParent(repo, parentId, input.trackId);
       return repo.create({
         trackId: input.trackId,
         domainId: input.domainId ?? null,
@@ -42,12 +52,25 @@ export function createTopicsService(prisma: PrismaClient) {
       });
     },
 
+    // Checagem de ciclo + update na mesma transação Serializable: dois PATCH concorrentes (A→B e B→A)
+    // travam um no outro (deadlock) em vez de ambos gravarem; o perdedor vira 409.
     async update(id: string, input: UpdateTopic): Promise<Topic> {
-      const topic = await repo.findById(id);
-      if (!topic) throw notFound();
-      if (input.domainId) await assertDomain(input.domainId, topic.trackId);
-      if (input.parentId) await assertParent(input.parentId, topic.trackId, id);
-      return repo.update(id, input);
+      try {
+        return await prisma.$transaction(
+          async (tx) => {
+            const r = createTopicsRepository(tx);
+            const topic = await r.findById(id);
+            if (!topic) throw notFound();
+            if (input.domainId) await assertDomain(r, input.domainId, topic.trackId);
+            if (input.parentId) await assertParent(r, input.parentId, topic.trackId, id);
+            return r.update(id, input);
+          },
+          { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        );
+      } catch (e) {
+        if (!(e instanceof AppError) && isConflict(e)) throw new AppError(409, 'topic_conflict');
+        throw e;
+      }
     },
 
     async remove(id: string): Promise<void> {

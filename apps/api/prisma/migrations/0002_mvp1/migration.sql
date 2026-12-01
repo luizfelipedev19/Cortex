@@ -179,9 +179,13 @@ ALTER TABLE [dbo].[cards] ADD CONSTRAINT [cards_topic_id_fkey] FOREIGN KEY ([top
 -- Backfill (EXEC: o batch não compila referências a colunas criadas no próprio batch)
 EXEC('UPDATE [dbo].[cards] SET [preview] = LEFT([front_md], 160);');
 
-EXEC('INSERT INTO [dbo].[review_items] ([id], [card_id], [variant], [state], [ease], [interval_days], [repetitions], [next_review], [updated_at])
-SELECT NEWID(), [id], N''fwd'', [state], [ease], [interval_days], [repetitions], COALESCE([next_review], [created_at]), CURRENT_TIMESTAMP
-FROM [dbo].[cards];');
+-- updated_at do item = o do card em DATETIME2(3): o Prisma lê/escreve ms, e a trava otimista do answer
+-- (where updatedAt = lido) nunca casaria com a precisão de 1/300 s do CURRENT_TIMESTAMP.
+EXEC('INSERT INTO [dbo].[review_items] ([id], [card_id], [variant], [state], [ease], [interval_days], [repetitions], [next_review], [last_reviewed_at], [updated_at], [deleted_at])
+SELECT NEWID(), c.[id], N''fwd'', c.[state], c.[ease], c.[interval_days], c.[repetitions], COALESCE(c.[next_review], c.[created_at]),
+  (SELECT MAX(cr.[reviewed_at]) FROM [dbo].[card_reviews] cr WHERE cr.[card_id] = c.[id]),
+  CAST(c.[updated_at] AS DATETIME2(3)), c.[deleted_at]
+FROM [dbo].[cards] c;');
 
 -- AlterTable
 ALTER TABLE [dbo].[cards] ALTER COLUMN [preview] NVARCHAR(200) NOT NULL;
@@ -192,6 +196,7 @@ ALTER TABLE [dbo].[card_reviews] ADD [review_item_id] UNIQUEIDENTIFIER,
 [study_day] DATE,
 [was_new] BIT;
 
+-- study_day: aproximação com o fuso padrão (America/Sao_Paulo, UTC-3 fixo); o histórico não guarda o fuso.
 EXEC('UPDATE cr SET cr.[review_item_id] = ri.[id], cr.[was_new] = 0, cr.[study_day] = CAST(DATEADD(hour, -3, cr.[reviewed_at]) AS date)
 FROM [dbo].[card_reviews] cr
 JOIN [dbo].[review_items] ri ON ri.[card_id] = cr.[card_id] AND ri.[variant] = N''fwd'';');

@@ -29,10 +29,21 @@ export async function resolveTopicIdSets(
       });
       for (const e of edges) {
         if (!e.parentId) continue;
-        children.set(e.parentId, [...(children.get(e.parentId) ?? []), e.id]);
+        const list = children.get(e.parentId);
+        if (list) list.push(e.id);
+        else children.set(e.parentId, [e.id]);
       }
+      // Set de visitados: termina mesmo se houver ciclo pré-existente nos dados.
+      const seen = new Set([filters.topicId]);
       const result = [filters.topicId];
-      for (let i = 0; i < result.length; i++) result.push(...(children.get(result[i]!) ?? []));
+      for (let i = 0; i < result.length; i++) {
+        for (const c of children.get(result[i]!) ?? []) {
+          if (!seen.has(c)) {
+            seen.add(c);
+            result.push(c);
+          }
+        }
+      }
       sets.push(result);
     }
   }

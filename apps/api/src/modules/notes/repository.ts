@@ -40,14 +40,6 @@ export function createNotesRepository(prisma: PrismaClient) {
     cardCount: (noteId: string) => prisma.card.count({ where: { noteId, deletedAt: null } }),
     existingTopicCount: (ids: string[]) => prisma.topic.count({ where: { id: { in: ids } } }),
 
-    // Base para resolver os temas de uma trilha e a subárvore de um tema.
-    topicTrackId: async (id: string) =>
-      (await prisma.topic.findUnique({ where: { id }, select: { trackId: true } }))?.trackId ?? null,
-    trackEdges: (trackId: string) =>
-      prisma.topic.findMany({ where: { trackId }, select: { id: true, parentId: true } }),
-    trackTopicIds: async (trackId: string) =>
-      (await prisma.topic.findMany({ where: { trackId }, select: { id: true } })).map((t) => t.id),
-
     create: (data: { title: string; bodyMd: string; topicIds: string[]; tags: string[] }) =>
       prisma.$transaction(async (tx) => {
         const note = await tx.note.create({ data: { title: data.title, bodyMd: data.bodyMd } });

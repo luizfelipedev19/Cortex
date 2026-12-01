@@ -42,10 +42,11 @@ export function createTagsRepository(prisma: PrismaClient) {
       }
       // Prisma não escapa % e _ em contains; aqui são literais (ESCAPE).
       const pattern = `%${escapeLike(normalizeTagName(q))}%`;
+      // $queryRaw devolve uniqueidentifier em maiúsculas; normaliza como a busca faz.
       return prisma.$queryRaw<{ id: string; name: string }[]>`
         SELECT TOP 20 id, name FROM tags
         WHERE name LIKE ${pattern} ESCAPE '\\'
-        ORDER BY name ASC`;
+        ORDER BY name ASC`.then((rows) => rows.map((r) => ({ ...r, id: r.id.toLowerCase() })));
     },
     async remove(id: string): Promise<boolean> {
       const { count } = await prisma.tag.deleteMany({ where: { id } });

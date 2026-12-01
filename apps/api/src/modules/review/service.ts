@@ -107,8 +107,6 @@ export function createReviewService(prisma: PrismaClient) {
 
     async answer(itemId: string, body: AnswerBody): Promise<AnswerResponse> {
       const now = new Date();
-      const { timezone } = await getSettings(prisma);
-      const studyDay = studyDayDate(localDayKey(now, timezone));
 
       return prisma.$transaction(async (tx) => {
         const item = await repo.findItem(tx, itemId);
@@ -117,8 +115,9 @@ export function createReviewService(prisma: PrismaClient) {
           throw new AppError(409, 'item_not_reviewable');
         }
         // Só itens na fila de hoje (mesmo critério da fila); barra reenvio serializado.
-        const settings = await getSettings(tx);
-        const dayEnd = localDayRangeUtc(localDayKey(now, settings.timezone), settings.timezone).end;
+        const { timezone } = await getSettings(tx);
+        const dayKey = localDayKey(now, timezone);
+        const dayEnd = localDayRangeUtc(dayKey, timezone).end;
         if (item.nextReview >= dayEnd) throw new AppError(409, 'item_not_due');
 
         const next = sm2(
@@ -151,7 +150,7 @@ export function createReviewService(prisma: PrismaClient) {
             intervalBefore: item.intervalDays,
             intervalAfter: next.intervalDays,
             wasNew: item.state === 'new',
-            studyDay,
+            studyDay: studyDayDate(dayKey),
           },
         });
 

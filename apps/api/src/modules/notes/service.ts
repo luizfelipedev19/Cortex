@@ -1,6 +1,7 @@
 import type { CreateNote, Note, NoteSummary, NotesPage, NotesQuery, UpdateNote } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
+import { resolveTopicIdSets } from '../../lib/topic-scope.js';
 import { normalizeTagName } from '../tags/repository.js';
 import { createNotesRepository } from './repository.js';
 
@@ -26,19 +27,6 @@ export function createNotesService(prisma: PrismaClient) {
     }
   }
 
-  async function subtreeIds(topicId: string): Promise<string[]> {
-    const trackId = await repo.topicTrackId(topicId);
-    if (!trackId) return [];
-    const children = new Map<string, string[]>();
-    for (const e of await repo.trackEdges(trackId)) {
-      if (!e.parentId) continue;
-      children.set(e.parentId, [...(children.get(e.parentId) ?? []), e.id]);
-    }
-    const result = [topicId];
-    for (let i = 0; i < result.length; i++) result.push(...(children.get(result[i]!) ?? []));
-    return result;
-  }
-
   async function getNote(id: string): Promise<Note> {
     const n = await repo.findById(id);
     if (!n) throw notFound();
@@ -52,11 +40,11 @@ export function createNotesService(prisma: PrismaClient) {
 
   return {
     async list(q: NotesQuery): Promise<NotesPage> {
-      const topicIdSets: string[][] = [];
-      if (q.trackId) topicIdSets.push(await repo.trackTopicIds(q.trackId));
-      if (q.topicId) topicIdSets.push(await subtreeIds(q.topicId));
       const { items, total } = await repo.list(
-        { topicIdSets, tag: q.tag ? normalizeTagName(q.tag) : undefined },
+        {
+          topicIdSets: await resolveTopicIdSets(prisma, q),
+          tag: q.tag ? normalizeTagName(q.tag) : undefined,
+        },
         (q.page - 1) * q.pageSize,
         q.pageSize,
       );
