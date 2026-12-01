@@ -1,16 +1,15 @@
 import { z } from 'zod';
-import { clozeNumbers } from '../lib/cloze.js';
+import { clozeNumbers, MAX_CLOZE_DELETIONS } from '../lib/cloze.js';
 import { isoDate, paginated, paginationQuerySchema, tagsInputSchema } from './common.js';
 
 export const cardStateSchema = z.enum(['new', 'review', 'suspended', 'archived']);
 export const cardTypeSchema = z.enum(['basic', 'cloze', 'reversible']);
-export const reviewVariantSchema = z.string().regex(/^(fwd|rev|c[1-9]\d*)$/);
+export const reviewVariantSchema = z.string().regex(/^(fwd|rev|c[1-9]\d{0,2})$/);
 
 export type CardState = z.infer<typeof cardStateSchema>;
 export type CardType = z.infer<typeof cardTypeSchema>;
 export type ReviewVariant = z.infer<typeof reviewVariantSchema>;
 
-// Limite baixo: a regex do cloze é quadrática com muitos "{{c1::" sem fechar (ReDoS).
 const mdSchema = z.string().max(20_000);
 
 export const createCardSchema = z
@@ -24,8 +23,11 @@ export const createCardSchema = z
   })
   .superRefine((c, ctx) => {
     if (c.type === 'cloze') {
-      if (clozeNumbers(c.frontMd).length === 0) {
+      const count = clozeNumbers(c.frontMd).length;
+      if (count === 0) {
         ctx.addIssue({ code: 'custom', path: ['frontMd'], message: 'cloze_without_deletions' });
+      } else if (count > MAX_CLOZE_DELETIONS) {
+        ctx.addIssue({ code: 'custom', path: ['frontMd'], message: 'too_many_cloze_deletions' });
       }
       return;
     }
@@ -39,14 +41,20 @@ export const createCardSchema = z
 
 // O tipo é imutável: se vier no PATCH, o service responde 400 type_immutable.
 // O conteúdo é revalidado no service contra o tipo do card existente.
-export const updateCardSchema = z.object({
-  type: cardTypeSchema.optional(),
-  frontMd: mdSchema.optional(),
-  backMd: mdSchema.optional(),
-  noteId: z.uuid().nullish(),
-  topicId: z.uuid().nullish(),
-  tags: tagsInputSchema.optional(),
-});
+export const updateCardSchema = z
+  .object({
+    type: cardTypeSchema.optional(),
+    frontMd: mdSchema.optional(),
+    backMd: mdSchema.optional(),
+    noteId: z.uuid().nullish(),
+    topicId: z.uuid().nullish(),
+    tags: tagsInputSchema.optional(),
+  })
+  .superRefine((c, ctx) => {
+    if (c.type === 'cloze' && c.frontMd !== undefined && clozeNumbers(c.frontMd).length > MAX_CLOZE_DELETIONS) {
+      ctx.addIssue({ code: 'custom', path: ['frontMd'], message: 'too_many_cloze_deletions' });
+    }
+  });
 
 export const cardItemSchema = z.object({
   id: z.uuid(),

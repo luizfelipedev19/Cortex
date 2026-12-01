@@ -1,6 +1,7 @@
 import {
   clozeFront,
   clozeNumbers,
+  MAX_CLOZE_DELETIONS,
   type CardAction,
   type CardDetail,
   type CardReviewsPage,
@@ -38,19 +39,18 @@ export function buildPreview(frontMd: string, type: string): string {
     .slice(0, PREVIEW_LEN);
 }
 
-// Variantes de revisão do conteúdo. Cloze: c1..cN (c0 não é uma variante válida).
+// Variantes de revisão do conteúdo. Cloze: c1..c999 (clozeNumbers já só devolve N válidos).
 function variantsFor(type: string, frontMd: string): string[] {
   if (type === 'basic') return ['fwd'];
   if (type === 'reversible') return ['fwd', 'rev'];
-  return clozeNumbers(frontMd)
-    .filter((n) => n >= 1)
-    .map((n) => `c${n}`);
+  return clozeNumbers(frontMd).map((n) => `c${n}`);
 }
 
 function assertContent(type: string, frontMd: string, backMd: string): string[] {
   const variants = variantsFor(type, frontMd);
   if (type === 'cloze') {
     if (variants.length === 0) throw new AppError(400, 'cloze_without_deletions');
+    if (variants.length > MAX_CLOZE_DELETIONS) throw new AppError(400, 'too_many_cloze_deletions');
     return variants;
   }
   if (frontMd.trim() === '') throw new AppError(400, 'empty_side');
@@ -147,12 +147,7 @@ export function createCardsService(prisma: PrismaClient) {
       const variants = assertContent(card.type, frontMd, backMd);
       await assertLinks(input.noteId, input.topicId);
 
-      // Se todos os itens ativos estão suspensos/arquivados, variantes novas ou reativadas herdam o estado.
-      const states = new Set(await repo.activeItemStates(id));
-      const only = states.size === 1 ? [...states][0]! : null;
-      const lockedState = only === 'suspended' || only === 'archived' ? only : null;
-
-      await repo.update(
+      const updated = await repo.update(
         id,
         {
           frontMd,
@@ -162,8 +157,9 @@ export function createCardsService(prisma: PrismaClient) {
           topicId: input.topicId,
         },
         input.tags,
-        variants.map((variant) => ({ variant, lockedState })),
+        variants,
       );
+      if (!updated) throw notFound();
       return getCard(id);
     },
 

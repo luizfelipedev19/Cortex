@@ -1,8 +1,8 @@
-import type { PrismaClient } from '../../generated/prisma/client.js';
+import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
 const topicSelect = { id: true, parentId: true, domainId: true, name: true, position: true } as const;
 
-export function createTopicsRepository(prisma: PrismaClient) {
+export function createTopicsRepository(prisma: PrismaClient | Prisma.TransactionClient) {
   return {
     trackExists: async (id: string) => (await prisma.track.count({ where: { id } })) > 0,
     listByTrack: (trackId: string) =>

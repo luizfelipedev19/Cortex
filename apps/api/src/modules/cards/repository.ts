@@ -32,12 +32,6 @@ export interface CardData {
   topicId?: string | null;
 }
 
-export interface ItemPlan {
-  variant: string;
-  // Estado a aplicar em itens novos ou reativados (card inteiro suspenso/arquivado).
-  lockedState: string | null;
-}
-
 export type CardAction = 'suspend' | 'unsuspend' | 'archive' | 'unarchive' | 'reset';
 
 export function createCardsRepository(prisma: PrismaClient) {
@@ -103,32 +97,33 @@ export function createCardsRepository(prisma: PrismaClient) {
         return card.id;
       }),
 
-    // Estados dos itens ativos, para decidir se um item novo herda suspended/archived.
-    activeItemStates: async (cardId: string) =>
-      (
-        await prisma.reviewItem.findMany({
-          where: { cardId, deletedAt: null },
-          select: { state: true },
-        })
-      ).map((i) => i.state),
-
+    // Retorna false se o card sumiu (DELETE concorrente). Estado e itens são lidos dentro da tx.
     update: (
       id: string,
       data: Partial<Omit<CardData, 'type'>>,
       tags: string[] | undefined,
-      plan: ItemPlan[],
+      variants: string[],
     ) =>
       prisma.$transaction(async (tx) => {
         const now = new Date();
-        await tx.card.update({ where: { id }, data: { ...data, updatedAt: now } });
+        const { count } = await tx.card.updateMany({
+          where: { id, deletedAt: null },
+          data: { ...data, updatedAt: now },
+        });
+        if (count === 0) return false;
         if (tags) await replaceTags(tx, id, tags);
 
         const existing = await tx.reviewItem.findMany({
           where: { cardId: id },
-          select: { id: true, variant: true, deletedAt: true, lastReviewedAt: true },
+          select: { id: true, variant: true, deletedAt: true, lastReviewedAt: true, state: true },
         });
+        // Se todos os itens ativos estão suspensos/arquivados, variantes novas ou reativadas herdam o estado.
+        const states = new Set(existing.filter((i) => i.deletedAt === null).map((i) => i.state));
+        const only = states.size === 1 ? [...states][0]! : null;
+        const lockedState = only === 'suspended' || only === 'archived' ? only : null;
+
         const byVariant = new Map(existing.map((i) => [i.variant, i]));
-        const wanted = new Set(plan.map((p) => p.variant));
+        const wanted = new Set(variants);
 
         const removed = existing.filter((i) => !wanted.has(i.variant) && i.deletedAt === null);
         if (removed.length) {
@@ -137,27 +132,32 @@ export function createCardsRepository(prisma: PrismaClient) {
             data: { deletedAt: now },
           });
         }
-        for (const p of plan) {
-          const cur = byVariant.get(p.variant);
+        const created: string[] = [];
+        for (const variant of variants) {
+          const cur = byVariant.get(variant);
           if (!cur) {
-            await tx.reviewItem.create({
-              data: {
-                cardId: id,
-                variant: p.variant,
-                state: p.lockedState ?? 'new',
-                nextReview: now,
-              },
-            });
+            created.push(variant);
           } else if (cur.deletedAt !== null) {
             await tx.reviewItem.update({
               where: { id: cur.id },
               data: {
                 deletedAt: null,
-                state: p.lockedState ?? (cur.lastReviewedAt ? 'review' : 'new'),
+                state: lockedState ?? (cur.lastReviewedAt ? 'review' : 'new'),
               },
             });
           }
         }
+        if (created.length) {
+          await tx.reviewItem.createMany({
+            data: created.map((variant) => ({
+              cardId: id,
+              variant,
+              state: lockedState ?? 'new',
+              nextReview: now,
+            })),
+          });
+        }
+        return true;
       }),
 
     applyAction: (id: string, action: CardAction) =>
