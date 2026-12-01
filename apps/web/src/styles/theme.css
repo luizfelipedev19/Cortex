@@ -537,3 +537,128 @@ button.danger {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- Cards, revisão, dashboard, busca (U6) ---- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.counters > div {
+  padding: 0.6rem 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.counters dt {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.counters dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.big-number {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.card-face .face + .face {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--border);
+}
+
+.review-card {
+  min-height: 12rem;
+  font-size: 1.15rem;
+}
+
+kbd {
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
+  font-family: inherit;
+  border: 1px solid currentcolor;
+  border-radius: 0.3rem;
+  opacity: 0.8;
+}
+
+.rate-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+}
+
+.rate-buttons button,
+.flip-button {
+  min-height: 3.5rem;
+  font-size: 1.05rem;
+}
+
+.flip-button {
+  width: 100%;
+}
+
+.rate-again {
+  border-color: var(--danger-text);
+}
+
+.rate-good,
+.rate-easy {
+  border-color: var(--accent);
+}
+
+.card-preview {
+  overflow-wrap: anywhere;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .rate-buttons {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .rate-buttons button {
+    min-height: 4.5rem;
+    font-size: 1.15rem;
+  }
+}
