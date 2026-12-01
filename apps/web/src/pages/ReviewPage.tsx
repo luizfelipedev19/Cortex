@@ -33,13 +33,23 @@ export function ReviewPage() {
   const shownAt = useRef(Date.now());
   const pending = useRef<{ rating: Rating; responseMs: number } | null>(null);
   const busy = useRef(false);
+  const ratingGroup = useRef<HTMLDivElement>(null);
+
+  // O botão "Mostrar resposta" some ao virar; leva o foco ao grupo de notas. Não vai num botão:
+  // o keyup do Espaço que virou o card ativaria a nota "Errei".
+  useEffect(() => {
+    if (flipped) ratingGroup.current?.focus();
+  }, [flipped]);
 
   // Novo lote: recomeça do primeiro item e zera os ajustes locais dos contadores.
-  useEffect(() => {
+  // Feito durante o render (não em useEffect) para não haver um frame com `pos` antigo sobre itens novos.
+  const [batch, setBatch] = useState(queue.data);
+  if (batch !== queue.data) {
+    setBatch(queue.data);
     setPos(0);
     setFlipped(false);
     setDelta({ due: 0, new: 0, done: 0 });
-  }, [queue.data]);
+  }
 
   const current = items[pos];
   const currentId = current?.itemId;
@@ -70,7 +80,8 @@ export function ReviewPage() {
       }));
       advance();
     } catch (err) {
-      if (err instanceof ApiError && err.status === 409) advance();
+      // 409 (já respondido / não vence hoje) e 404 (card excluído em outra aba): repetir não adianta.
+      if (err instanceof ApiError && (err.status === 409 || err.status === 404)) advance();
       else setAnswerError(err);
     } finally {
       busy.current = false;
@@ -192,11 +203,14 @@ export function ReviewPage() {
             onClick={() => pending.current && void submit(pending.current.rating, pending.current.responseMs)}
           >
             Tentar de novo
+          </button>{' '}
+          <button type="button" onClick={advance}>
+            Pular este card
           </button>
         </div>
       )}
       {flipped ? (
-        <div className="rate-buttons" role="group" aria-label="Como foi?">
+        <div className="rate-buttons" role="group" aria-label="Como foi?" tabIndex={-1} ref={ratingGroup}>
           {BUTTONS.map((b) => (
             <button
               key={b.key}

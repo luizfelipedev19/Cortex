@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { SearchResult } from '@cortex/shared';
 import { search } from '../api/search';
@@ -22,12 +22,18 @@ export function SearchPage() {
   const [text, setText] = useState(params.get('q') ?? '');
 
   function update(changes: Record<string, string>) {
-    const next = new URLSearchParams(params);
-    for (const [k, v] of Object.entries(changes)) {
-      if (v) next.set(k, v);
-      else next.delete(k);
-    }
-    setParams(next, { replace: true });
+    // Forma funcional: o timer do debounce não pode aplicar sobre params antigos.
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        for (const [k, v] of Object.entries(changes)) {
+          if (v) next.set(k, v);
+          else next.delete(k);
+        }
+        return next;
+      },
+      { replace: true },
+    );
   }
 
   // Debounce: só grava ?q= depois de parar de digitar.
@@ -51,6 +57,7 @@ export function SearchPage() {
   const [error, setError] = useState<unknown>(null);
   const [searched, setSearched] = useState(false);
   const valid = q.length >= 2 && q.length <= 100;
+  const ctrlRef = useRef<AbortController | null>(null);
 
   function run(targetPage: number, signal: AbortSignal) {
     setLoading(true);
@@ -88,15 +95,18 @@ export function SearchPage() {
       setHasMore(false);
       setSearched(false);
       setError(null);
+      setLoading(false);
       return;
     }
     const ctrl = new AbortController();
+    ctrlRef.current = ctrl;
     run(1, ctrl.signal);
     return () => ctrl.abort();
   }, [q, type, trackId, topicId, tag, valid]);
 
   function loadMore() {
-    run(page + 1, new AbortController().signal);
+    // Mesmo controller da busca: o cleanup do efeito aborta o "carregar mais" pendente.
+    if (ctrlRef.current) run(page + 1, ctrlRef.current.signal);
   }
 
   return (

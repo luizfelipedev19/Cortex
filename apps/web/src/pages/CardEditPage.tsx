@@ -9,7 +9,9 @@ import { MarkdownEditor } from '../components/MarkdownEditor';
 import type { TextSelection } from '../components/MarkdownEditor';
 import { TagInput } from '../components/TagInput';
 import { TopicPicker } from '../components/TopicPicker';
+import { ApiError } from '../api/client';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { validateNewCard } from './cardValidation';
 
 const TYPE_LABEL: Record<CardType, string> = {
   basic: 'Básico (frente e verso)',
@@ -77,6 +79,13 @@ function CardForm({ card, initial }: { card?: CardDetail; initial: NewCardState 
 
   async function save() {
     if (saving) return;
+    if (!card) {
+      const invalid = validateNewCard(type, frontMd, backMd);
+      if (invalid) {
+        setError(errorText(new ApiError(400, invalid)));
+        return;
+      }
+    }
     setSaving(true);
     setError(null);
     setSaved(false);

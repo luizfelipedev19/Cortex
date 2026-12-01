@@ -127,7 +127,12 @@ function TrackDetail({ track, onChanged }: { track: Track; onChanged: () => void
   }
 
   function onDelete() {
-    if (!window.confirm(`Excluir a trilha "${track.name}" e todos os seus temas?`)) return;
+    if (
+      !window.confirm(
+        `Excluir a trilha "${track.name}"? Isso remove a trilha e seus temas. Notas e cards continuam existindo, mas perdem o vínculo com esses temas. Não dá para desfazer.`,
+      )
+    )
+      return;
     void run(() => deleteTrack(track.id));
   }
 
@@ -455,7 +460,11 @@ function TopicItem({
             className="danger"
             aria-label={`Excluir ${topic.name}`}
             onClick={() => {
-              if (window.confirm(`Excluir o tema "${topic.name}"?`))
+              if (
+                window.confirm(
+                  `Excluir o tema "${topic.name}"? Notas e cards continuam existindo, mas perdem o vínculo com este tema. Não dá para desfazer.`,
+                )
+              )
                 void run(() => deleteTopic(topic.id));
             }}
           >
