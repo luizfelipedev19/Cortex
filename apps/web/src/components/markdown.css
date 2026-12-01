@@ -1,0 +1,150 @@
+/* Realce: regras mínimas equivalentes a highlight.js github / github-dark, via variáveis. */
+.markdown {
+  --hl-fg: #24292e;
+  --hl-bg: #f6f8fa;
+  --hl-comment: #6a737d;
+  --hl-keyword: #d73a49;
+  --hl-string: #032f62;
+  --hl-number: #005cc5;
+  --hl-title: #6f42c1;
+  --hl-tag: #22863a;
+  --hl-attr: #e36209;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .markdown {
+    --hl-fg: #c9d1d9;
+    --hl-bg: #161b22;
+    --hl-comment: #8b949e;
+    --hl-keyword: #ff7b72;
+    --hl-string: #a5d6ff;
+    --hl-number: #79c0ff;
+    --hl-title: #d2a8ff;
+    --hl-tag: #7ee787;
+    --hl-attr: #ffa657;
+  }
+}
+
+:root[data-theme='dark'] .markdown {
+  --hl-fg: #c9d1d9;
+  --hl-bg: #161b22;
+  --hl-comment: #8b949e;
+  --hl-keyword: #ff7b72;
+  --hl-string: #a5d6ff;
+  --hl-number: #79c0ff;
+  --hl-title: #d2a8ff;
+  --hl-tag: #7ee787;
+  --hl-attr: #ffa657;
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  overflow-x: auto;
+  background: var(--hl-bg);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+}
+
+.markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.markdown :not(pre) > code {
+  padding: 0.1rem 0.3rem;
+  background: var(--hl-bg);
+  border-radius: 0.25rem;
+}
+
+.markdown pre code.hljs {
+  color: var(--hl-fg);
+}
+
+.markdown table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdown th,
+.markdown td {
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--border);
+}
+
+.markdown img {
+  max-width: 100%;
+}
+
+.markdown blockquote {
+  margin: 0.75rem 0;
+  padding-left: 0.75rem;
+  color: var(--muted);
+  border-left: 3px solid var(--border);
+}
+
+.markdown a {
+  color: var(--accent);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--hl-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-literal,
+.hljs-type {
+  color: var(--hl-keyword);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string {
+  color: var(--hl-string);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-built_in {
+  color: var(--hl-number);
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-title.class_,
+.hljs-title.function_ {
+  color: var(--hl-title);
+}
+
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--hl-tag);
+}
+
+.hljs-attr,
+.hljs-attribute,
+.hljs-params {
+  color: var(--hl-attr);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
