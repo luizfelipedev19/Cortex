@@ -559,7 +559,7 @@ describe('POST /review/items/:itemId/answer', () => {
     const codes = results.map((r) => r.statusCode).sort();
     expect(codes).toEqual([200, 409]);
     const loser = results.find((r) => r.statusCode === 409)!;
-    expect(['stale_item', 'item_not_reviewable']).toContain(
+    expect(['stale_item', 'item_not_reviewable', 'item_not_due']).toContain(
       (loser.json() as { error: string }).error,
     );
     expect(await h.prisma.cardReview.count({ where: { reviewItemId: itemId } })).toBe(1);
@@ -582,7 +582,7 @@ describe('POST /review/items/:itemId/answer', () => {
     expect(ok).toHaveLength(1);
     for (const r of results.filter((x) => x.statusCode !== 200)) {
       expect(r.statusCode).toBe(409);
-      expect(['stale_item', 'item_not_reviewable']).toContain(
+      expect(['stale_item', 'item_not_reviewable', 'item_not_due']).toContain(
         (r.json() as { error: string }).error,
       );
     }

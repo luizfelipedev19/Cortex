@@ -10,6 +10,7 @@ const MESSAGES: Record<string, string> = {
   empty_side: 'Preencha a frente (e o verso, em cards reversíveis).',
   type_immutable: 'O tipo do card não pode ser alterado depois de criado.',
   item_not_reviewable: 'Este card não está mais disponível para revisão.',
+  item_not_due: 'Este card já foi respondido hoje.',
   stale_item: 'Este card já foi respondido em outro lugar.',
   not_found: 'Item não encontrado.',
   network_error: 'Sem conexão com o servidor. Tente novamente.',

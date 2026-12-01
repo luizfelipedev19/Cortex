@@ -69,7 +69,12 @@ export function createReviewService(prisma: PrismaClient) {
         Math.min(s.remNew, limit - due.length),
       );
       const batch = [...due, ...fresh];
-      const cards = new Map((await repo.cardsByIds(prisma, [...new Set(batch.map((i) => i.cardId))])).map((c) => [c.id, c]));
+      const cards = new Map(
+        (await repo.cardsByIds(prisma, [...new Set(batch.map((i) => i.cardId))])).map((c) => [
+          c.id,
+          c,
+        ]),
+      );
 
       const items: QueueResponse['items'] = [];
       for (const i of batch) {
@@ -111,6 +116,10 @@ export function createReviewService(prisma: PrismaClient) {
         if (item.deletedAt !== null || (item.state !== 'new' && item.state !== 'review')) {
           throw new AppError(409, 'item_not_reviewable');
         }
+        // Só itens na fila de hoje (mesmo critério da fila); barra reenvio serializado.
+        const settings = await getSettings(tx);
+        const dayEnd = localDayRangeUtc(localDayKey(now, settings.timezone), settings.timezone).end;
+        if (item.nextReview >= dayEnd) throw new AppError(409, 'item_not_due');
 
         const next = sm2(
           { ease: item.ease, intervalDays: item.intervalDays, repetitions: item.repetitions },
