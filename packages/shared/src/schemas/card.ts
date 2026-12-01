@@ -10,7 +10,8 @@ export type CardState = z.infer<typeof cardStateSchema>;
 export type CardType = z.infer<typeof cardTypeSchema>;
 export type ReviewVariant = z.infer<typeof reviewVariantSchema>;
 
-const mdSchema = z.string().max(100_000);
+// Limite baixo: a regex do cloze é quadrática com muitos "{{c1::" sem fechar (ReDoS).
+const mdSchema = z.string().max(20_000);
 
 export const createCardSchema = z
   .object({

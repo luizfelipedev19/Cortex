@@ -2,6 +2,9 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
+// Escapa os curingas do LIKE do SQL Server (% _ [) e a própria barra.
+export const escapeLike = (s: string): string => s.replace(/[\\%_[]/g, (c) => `\\${c}`);
+
 export const normalizeTagName = (name: string): string => name.trim().toLowerCase();
 
 export async function upsertTagIds(tx: Db, names: string[]): Promise<string[]> {
@@ -29,13 +32,21 @@ export async function upsertTagIds(tx: Db, names: string[]): Promise<string[]> {
 
 export function createTagsRepository(prisma: PrismaClient) {
   return {
-    search: (q: string | undefined) =>
-      prisma.tag.findMany({
-        where: q ? { name: { contains: normalizeTagName(q) } } : undefined,
-        orderBy: { name: 'asc' },
-        take: 20,
-        select: { id: true, name: true },
-      }),
+    search(q: string | undefined): Promise<{ id: string; name: string }[]> {
+      if (!q) {
+        return prisma.tag.findMany({
+          orderBy: { name: 'asc' },
+          take: 20,
+          select: { id: true, name: true },
+        });
+      }
+      // Prisma não escapa % e _ em contains; aqui são literais (ESCAPE).
+      const pattern = `%${escapeLike(normalizeTagName(q))}%`;
+      return prisma.$queryRaw<{ id: string; name: string }[]>`
+        SELECT TOP 20 id, name FROM tags
+        WHERE name LIKE ${pattern} ESCAPE '\\'
+        ORDER BY name ASC`;
+    },
     async remove(id: string): Promise<boolean> {
       const { count } = await prisma.tag.deleteMany({ where: { id } });
       return count > 0;

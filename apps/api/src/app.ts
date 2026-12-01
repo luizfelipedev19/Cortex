@@ -17,6 +17,10 @@ import { topicsRoutes } from './modules/topics/routes.js';
 import { tagsRoutes } from './modules/tags/routes.js';
 import { notesRoutes } from './modules/notes/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
+import { cardsRoutes } from './modules/cards/routes.js';
+import { reviewRoutes } from './modules/review/routes.js';
+import { dashboardRoutes } from './modules/dashboard/routes.js';
+import { searchRoutes } from './modules/search/routes.js';
 import { errorsPlugin } from './lib/errors.js';
 
 declare module 'fastify' {
@@ -60,6 +64,10 @@ export async function buildApp(
       await api.register(tagsRoutes);
       await api.register(notesRoutes);
       await api.register(settingsRoutes);
+      await api.register(cardsRoutes);
+      await api.register(reviewRoutes);
+      await api.register(dashboardRoutes);
+      await api.register(searchRoutes);
     },
     { prefix: '/api/v1' },
   );
