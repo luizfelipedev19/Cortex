@@ -18,35 +18,180 @@ model User {
   @@map("users")
 }
 
-model Card {
-  id           String       @id @default(uuid()) @db.UniqueIdentifier
-  type         String       @default("basic") @db.NVarChar(16)
-  frontMd      String       @map("front_md") @db.NVarChar(Max)
-  backMd       String       @map("back_md") @db.NVarChar(Max)
-  state        String       @default("new") @db.NVarChar(16)
-  ease         Float        @default(2.5)
-  intervalDays Int          @default(0) @map("interval_days")
-  repetitions  Int          @default(0)
-  nextReview   DateTime?    @map("next_review")
-  createdAt    DateTime     @default(now()) @map("created_at")
-  updatedAt    DateTime     @updatedAt @map("updated_at")
-  deletedAt    DateTime?    @map("deleted_at")
-  reviews      CardReview[]
+model Track {
+  id          String   @id @default(uuid()) @db.UniqueIdentifier
+  name        String   @db.NVarChar(200)
+  description String?  @db.NVarChar(2000)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  domains     Domain[]
+  topics      Topic[]
 
-  @@index([state, nextReview])
+  @@map("tracks")
+}
+
+model Domain {
+  id            String   @id @default(uuid()) @db.UniqueIdentifier
+  trackId       String   @map("track_id") @db.UniqueIdentifier
+  track         Track    @relation(fields: [trackId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  name          String   @db.NVarChar(200)
+  weightPercent Int      @map("weight_percent")
+  position      Int      @default(0)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  topics        Topic[]
+
+  @@index([trackId], map: "domains_track_id_idx")
+  @@map("domains")
+}
+
+model Topic {
+  id        String      @id @default(uuid()) @db.UniqueIdentifier
+  trackId   String      @map("track_id") @db.UniqueIdentifier
+  track     Track       @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  domainId  String?     @map("domain_id") @db.UniqueIdentifier
+  domain    Domain?     @relation(fields: [domainId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  parentId  String?     @map("parent_id") @db.UniqueIdentifier
+  parent    Topic?      @relation("TopicTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children  Topic[]     @relation("TopicTree")
+  name      String      @db.NVarChar(200)
+  position  Int         @default(0)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  notes     NoteTopic[]
+  cards     Card[]
+
+  @@index([trackId, parentId], map: "topics_track_id_parent_id_idx")
+  @@index([domainId], map: "topics_domain_id_idx")
+  @@index([parentId], map: "topics_parent_id_idx")
+  @@map("topics")
+}
+
+model Note {
+  id        String      @id @default(uuid()) @db.UniqueIdentifier
+  title     String      @db.NVarChar(200)
+  bodyMd    String      @map("body_md") @db.NVarChar(Max)
+  createdAt DateTime    @default(now()) @map("created_at")
+  updatedAt DateTime    @updatedAt @map("updated_at")
+  deletedAt DateTime?   @map("deleted_at")
+  topics    NoteTopic[]
+  tags      NoteTag[]
+  cards     Card[]
+
+  @@index([deletedAt, updatedAt], map: "notes_deleted_at_updated_at_idx")
+  @@map("notes")
+}
+
+model NoteTopic {
+  noteId  String @map("note_id") @db.UniqueIdentifier
+  note    Note   @relation(fields: [noteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  topicId String @map("topic_id") @db.UniqueIdentifier
+  topic   Topic  @relation(fields: [topicId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([noteId, topicId])
+  @@index([topicId], map: "note_topics_topic_id_idx")
+  @@map("note_topics")
+}
+
+model Tag {
+  id    String    @id @default(uuid()) @db.UniqueIdentifier
+  name  String    @unique(map: "tags_name_key") @db.NVarChar(64)
+  notes NoteTag[]
+  cards CardTag[]
+
+  @@map("tags")
+}
+
+model NoteTag {
+  noteId String @map("note_id") @db.UniqueIdentifier
+  note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tagId  String @map("tag_id") @db.UniqueIdentifier
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([noteId, tagId])
+  @@index([tagId], map: "note_tags_tag_id_idx")
+  @@map("note_tags")
+}
+
+model CardTag {
+  cardId String @map("card_id") @db.UniqueIdentifier
+  card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tagId  String @map("tag_id") @db.UniqueIdentifier
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([cardId, tagId])
+  @@index([tagId], map: "card_tags_tag_id_idx")
+  @@map("card_tags")
+}
+
+model Card {
+  id        String       @id @default(uuid()) @db.UniqueIdentifier
+  type      String       @default("basic") @db.NVarChar(16)
+  frontMd   String       @map("front_md") @db.NVarChar(Max)
+  backMd    String       @map("back_md") @db.NVarChar(Max)
+  preview   String       @db.NVarChar(200)
+  noteId    String?      @map("note_id") @db.UniqueIdentifier
+  note      Note?        @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  topicId   String?      @map("topic_id") @db.UniqueIdentifier
+  topic     Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  deletedAt DateTime?    @map("deleted_at")
+  items     ReviewItem[]
+  reviews   CardReview[]
+  tags      CardTag[]
+
+  @@index([deletedAt, createdAt], map: "cards_deleted_at_created_at_idx")
+  @@index([noteId], map: "cards_note_id_idx")
+  @@index([topicId], map: "cards_topic_id_idx")
   @@map("cards")
 }
 
+model ReviewItem {
+  id             String       @id @default(uuid()) @db.UniqueIdentifier
+  cardId         String       @map("card_id") @db.UniqueIdentifier
+  card           Card         @relation(fields: [cardId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  variant        String       @db.NVarChar(8)
+  state          String       @default("new") @db.NVarChar(16)
+  ease           Float        @default(2.5)
+  intervalDays   Int          @default(0) @map("interval_days")
+  repetitions    Int          @default(0)
+  nextReview     DateTime     @map("next_review")
+  lastReviewedAt DateTime?    @map("last_reviewed_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  deletedAt      DateTime?    @map("deleted_at")
+  reviews        CardReview[]
+
+  @@unique([cardId, variant], map: "review_items_card_id_variant_key")
+  @@index([state, deletedAt, nextReview], map: "review_items_state_deleted_at_next_review_idx")
+  @@map("review_items")
+}
+
 model CardReview {
-  id             String   @id @default(uuid()) @db.UniqueIdentifier
-  cardId         String   @map("card_id") @db.UniqueIdentifier
-  card           Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  id             String     @id @default(uuid()) @db.UniqueIdentifier
+  cardId         String     @map("card_id") @db.UniqueIdentifier
+  card           Card       @relation(fields: [cardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  reviewItemId   String     @map("review_item_id") @db.UniqueIdentifier
+  reviewItem     ReviewItem @relation(fields: [reviewItemId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   rating         Int
-  responseMs     Int?     @map("response_ms")
-  reviewedAt     DateTime @default(now()) @map("reviewed_at")
-  intervalBefore Int      @map("interval_before")
-  intervalAfter  Int      @map("interval_after")
+  responseMs     Int?       @map("response_ms")
+  reviewedAt     DateTime   @default(now()) @map("reviewed_at")
+  intervalBefore Int        @map("interval_before")
+  intervalAfter  Int        @map("interval_after")
+  wasNew         Boolean    @map("was_new")
+  studyDay       DateTime   @map("study_day") @db.Date
 
   @@index([cardId, reviewedAt])
+  @@index([reviewItemId], map: "card_reviews_review_item_id_idx")
+  @@index([studyDay, wasNew, responseMs], map: "card_reviews_study_day_was_new_response_ms_idx")
+  @@index([reviewedAt], map: "card_reviews_reviewed_at_idx")
   @@map("card_reviews")
+}
+
+model Setting {
+  key   String @id @db.NVarChar(64)
+  value String @db.NVarChar(4000)
+
+  @@map("settings")
 }
