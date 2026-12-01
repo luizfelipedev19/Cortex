@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { isFieldTarget } from '../pages/reviewKeys';
 import { useTheme } from '../theme';
 
 const LINKS = [
@@ -16,6 +18,19 @@ export function Layout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
+
+  // Atalho global "/" foca a busca, exceto quando se está digitando.
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || isFieldTarget(e.target)) return;
+      e.preventDefault();
+      const input = document.getElementById('search-q');
+      if (input) input.focus();
+      else void navigate('/search');
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [navigate]);
 
   async function onLogout() {
     await logout().catch(() => undefined);

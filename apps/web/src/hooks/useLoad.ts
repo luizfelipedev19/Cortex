@@ -6,6 +6,11 @@ const MESSAGES: Record<string, string> = {
   invalid_parent:
     'Pai inválido: precisa ser da mesma trilha e não pode ser o próprio tema nem um descendente.',
   invalid_timezone: 'Fuso horário inválido.',
+  cloze_without_deletions: 'Um card cloze precisa de ao menos uma lacuna, como {{c1::resposta}}.',
+  empty_side: 'Preencha a frente (e o verso, em cards reversíveis).',
+  type_immutable: 'O tipo do card não pode ser alterado depois de criado.',
+  item_not_reviewable: 'Este card não está mais disponível para revisão.',
+  stale_item: 'Este card já foi respondido em outro lugar.',
   not_found: 'Item não encontrado.',
   network_error: 'Sem conexão com o servidor. Tente novamente.',
 };

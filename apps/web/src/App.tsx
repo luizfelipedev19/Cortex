@@ -1,12 +1,15 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
+import { CardEditPage } from './pages/CardEditPage';
+import { CardsListPage } from './pages/CardsListPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NoteEditPage } from './pages/NoteEditPage';
 import { NotesListPage } from './pages/NotesListPage';
 import { NoteViewPage } from './pages/NoteViewPage';
-import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ReviewPage } from './pages/ReviewPage';
+import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TracksPage } from './pages/TracksPage';
 
@@ -28,10 +31,12 @@ export function App() {
         <Route path="notes/:id/edit" element={<NoteEditPage />} />
         <Route path="tracks" element={<TracksPage />} />
         <Route path="settings" element={<SettingsPage />} />
-        <Route path="cards" element={<PlaceholderPage title="Cards" />} />
-        <Route path="cards/new" element={<PlaceholderPage title="Novo card" />} />
-        <Route path="review" element={<PlaceholderPage title="Revisar" />} />
-        <Route path="search" element={<PlaceholderPage title="Buscar" />} />
+        <Route path="cards" element={<CardsListPage />} />
+        <Route path="cards/new" element={<CardEditPage />} />
+        <Route path="cards/:id" element={<CardEditPage />} />
+        <Route path="cards/:id/edit" element={<CardEditPage />} />
+        <Route path="review" element={<ReviewPage />} />
+        <Route path="search" element={<SearchPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
