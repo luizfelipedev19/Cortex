@@ -60,6 +60,7 @@ model Topic {
   updatedAt DateTime    @updatedAt @map("updated_at")
   notes     NoteTopic[]
   cards     Card[]
+  questions Question[]
 
   @@index([trackId, parentId], map: "topics_track_id_parent_id_idx")
   @@index([domainId], map: "topics_domain_id_idx")
@@ -77,6 +78,7 @@ model Note {
   topics    NoteTopic[]
   tags      NoteTag[]
   cards     Card[]
+  questions Question[]
 
   @@index([deletedAt, updatedAt], map: "notes_deleted_at_updated_at_idx")
   @@map("notes")
@@ -94,10 +96,11 @@ model NoteTopic {
 }
 
 model Tag {
-  id    String    @id @default(uuid()) @db.UniqueIdentifier
-  name  String    @unique(map: "tags_name_key") @db.NVarChar(64)
-  notes NoteTag[]
-  cards CardTag[]
+  id        String        @id @default(uuid()) @db.UniqueIdentifier
+  name      String        @unique(map: "tags_name_key") @db.NVarChar(64)
+  notes     NoteTag[]
+  cards     CardTag[]
+  questions QuestionTag[]
 
   @@map("tags")
 }
@@ -187,6 +190,82 @@ model CardReview {
   @@index([studyDay, wasNew, responseMs], map: "card_reviews_study_day_was_new_response_ms_idx")
   @@index([reviewedAt], map: "card_reviews_reviewed_at_idx")
   @@map("card_reviews")
+}
+
+model Question {
+  id            String            @id @default(uuid()) @db.UniqueIdentifier
+  type          String            @db.NVarChar(16)
+  statementMd   String            @map("statement_md") @db.NVarChar(Max)
+  explanationMd String            @default("") @map("explanation_md") @db.NVarChar(Max)
+  answerMd      String?           @map("answer_md") @db.NVarChar(Max)
+  preview       String            @db.NVarChar(200)
+  searchText    String            @map("search_text") @db.NVarChar(Max)
+  statementHash String            @map("statement_hash") @db.NVarChar(64)
+  difficulty    String            @default("medium") @db.NVarChar(8)
+  weight        Int               @default(1)
+  source        String?           @db.NVarChar(200)
+  year          Int?              @db.SmallInt
+  version       Int               @default(1)
+  topicId       String?           @map("topic_id") @db.UniqueIdentifier
+  topic         Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  noteId        String?           @map("note_id") @db.UniqueIdentifier
+  note          Note?             @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  deletedAt     DateTime?         @map("deleted_at")
+  options       QuestionOption[]
+  tags          QuestionTag[]
+  attempts      QuestionAttempt[]
+
+  @@index([deletedAt, createdAt], map: "questions_deleted_at_created_at_idx")
+  @@index([topicId], map: "questions_topic_id_idx")
+  @@index([noteId], map: "questions_note_id_idx")
+  @@index([statementHash], map: "questions_statement_hash_idx")
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         String    @id @default(uuid()) @db.UniqueIdentifier
+  questionId String    @map("question_id") @db.UniqueIdentifier
+  question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  position   Int
+  textMd     String    @map("text_md") @db.NVarChar(4000)
+  isCorrect  Boolean   @map("is_correct")
+  createdAt  DateTime  @default(now()) @map("created_at")
+  deletedAt  DateTime? @map("deleted_at")
+
+  @@index([questionId], map: "question_options_question_id_idx")
+  @@map("question_options")
+}
+
+model QuestionTag {
+  questionId String   @map("question_id") @db.UniqueIdentifier
+  question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tagId      String   @map("tag_id") @db.UniqueIdentifier
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([questionId, tagId])
+  @@index([tagId], map: "question_tags_tag_id_idx")
+  @@map("question_tags")
+}
+
+model QuestionAttempt {
+  id                String   @id @db.UniqueIdentifier
+  questionId        String   @map("question_id") @db.UniqueIdentifier
+  question          Question @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  source            String   @default("practice") @db.NVarChar(16)
+  questionVersion   Int      @map("question_version")
+  selectedOptionIds String?  @map("selected_option_ids") @db.NVarChar(1000)
+  textAnswer        String?  @map("text_answer") @db.NVarChar(Max)
+  isCorrect         Boolean  @map("is_correct")
+  responseMs        Int?     @map("response_ms")
+  answeredAt        DateTime @default(now()) @map("answered_at")
+  studyDay          DateTime @map("study_day") @db.Date
+
+  @@index([questionId, answeredAt], map: "question_attempts_question_id_answered_at_idx")
+  @@index([answeredAt], map: "question_attempts_answered_at_idx")
+  @@index([studyDay], map: "question_attempts_study_day_idx")
+  @@map("question_attempts")
 }
 
 model Setting {
