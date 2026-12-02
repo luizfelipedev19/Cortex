@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QuestionDetail } from '@cortex/shared';
 import {
   answerKeyChanged,
+  onlyOptionTextChanged,
   buildUpdateBody,
   initialFormState,
   validateQuestionForm,
@@ -124,5 +125,33 @@ describe('edição', () => {
     f.options[0]!.isCorrect = false;
     f.options[1]!.isCorrect = true;
     expect(answerKeyChanged(detail, f)).toBe(true);
+  });
+  it('texto, ordem e answerMd não mudam a versão', () => {
+    const f = initialFormState(detail);
+    f.options[0]!.textMd = 'outro';
+    expect(answerKeyChanged(detail, f)).toBe(false);
+    expect(onlyOptionTextChanged(detail, f)).toBe(true);
+    const g = initialFormState(detail);
+    g.options.reverse();
+    expect(answerKeyChanged(detail, g)).toBe(false);
+    const e = { ...detail, type: 'essay' as const, options: [], answerMd: 'x' };
+    const fe = initialFormState(e);
+    fe.answerMd = 'y';
+    expect(answerKeyChanged(e, fe)).toBe(false);
+  });
+  it('opção nova ou removida muda a versão', () => {
+    const f = initialFormState(detail);
+    f.options.push({ key: 'n', textMd: 'C', isCorrect: false });
+    expect(answerKeyChanged(detail, f)).toBe(true);
+    const g = initialFormState(detail);
+    g.options.pop();
+    expect(answerKeyChanged(detail, g)).toBe(true);
+  });
+  it('true_false muda só com correctAnswer', () => {
+    const tf = { ...detail, type: 'true_false' as const };
+    const f = initialFormState(tf);
+    expect(answerKeyChanged(tf, f)).toBe(false);
+    f.correctAnswer = !f.correctAnswer;
+    expect(answerKeyChanged(tf, f)).toBe(true);
   });
 });

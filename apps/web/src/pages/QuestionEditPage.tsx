@@ -16,6 +16,7 @@ import {
   buildUpdateBody,
   emptyOption,
   initialFormState,
+  onlyOptionTextChanged,
   validateQuestionForm,
 } from './questionValidation';
 import type { QuestionFormState, QuestionPrefill } from './questionValidation';
@@ -23,12 +24,14 @@ import type { QuestionFormState, QuestionPrefill } from './questionValidation';
 export function QuestionEditPage() {
   const { id } = useParams();
   const { state } = useLocation() as { state: QuestionPrefill | null };
-  const { data, error, loading } = useLoad(
+  const { data, error } = useLoad(
     (s) => (id ? getQuestion(id, s) : Promise.resolve(undefined)),
     [id],
   );
 
-  if (id && loading && !data) {
+  // `data` pode ser o da questão anterior enquanto o novo id carrega.
+  const current = data?.id === id ? data : undefined;
+  if (id && !current && error === null) {
     return (
       <p className="status" role="status">
         Carregando…
@@ -42,7 +45,7 @@ export function QuestionEditPage() {
       </p>
     );
   }
-  return <QuestionForm key={id ?? 'new'} question={data} prefill={id ? null : state} />;
+  return <QuestionForm key={id ?? 'new'} question={current} prefill={id ? null : state} />;
 }
 
 function QuestionForm({
@@ -66,6 +69,8 @@ function QuestionForm({
   const isChoice = form.type === 'single' || form.type === 'multiple';
   const staleWarning =
     !!saved && saved.stats.attempts > 0 && answerKeyChanged(saved, form);
+  const textOnlyNote =
+    !!saved && saved.stats.attempts > 0 && onlyOptionTextChanged(saved, form);
 
   useEffect(() => {
     if (error) errorRef.current?.focus();
@@ -279,8 +284,14 @@ function QuestionForm({
 
       {staleWarning && (
         <p className="error" role="status">
-          Esta questão já tem {saved.stats.attempts} tentativa(s). Alterar o gabarito ou as opções
-          marca as tentativas antigas como desatualizadas.
+          Esta questão já tem {saved.stats.attempts} tentativa(s). Mudar o conjunto de opções ou
+          qual está correta marca as tentativas antigas como desatualizadas.
+        </p>
+      )}
+      {textOnlyNote && (
+        <p className="muted" role="status">
+          Alterar só o texto de uma opção não marca as tentativas como desatualizadas, mesmo que
+          mude o sentido.
         </p>
       )}
 

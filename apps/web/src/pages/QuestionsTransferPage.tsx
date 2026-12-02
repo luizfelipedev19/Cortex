@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { QUESTION_CSV_HEADER } from '@cortex/shared';
 import type { ExportQuery, ImportReport, QuestionType } from '@cortex/shared';
@@ -8,6 +8,7 @@ import { listTracks } from '../api/tracks';
 import { flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { buildImportReportView } from './importReportView';
+import { createRequestGate } from './requestGate';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 
 const MAX_FILE_BYTES = 5_000_000;
@@ -86,8 +87,9 @@ function detectFormat(name: string): 'json' | 'csv' | null {
   return null;
 }
 
-function ImportSection() {
-  const tracks = useLoad(listTracks, []);
+type TracksLoad = ReturnType<typeof useLoad<Awaited<ReturnType<typeof listTracks>>>>;
+
+function ImportSection({ tracks }: { tracks: TracksLoad }) {
   const [trackId, setTrackId] = useState('');
   const [format, setFormat] = useState<'json' | 'csv'>('json');
   const [fileName, setFileName] = useState('');
@@ -98,10 +100,13 @@ function ImportSection() {
   const file = useRef<File | null>(null);
   const content = useRef<string | null>(null);
   const reportRef = useRef<HTMLDivElement>(null);
+  const gate = useRef(createRequestGate()).current;
+  useEffect(() => () => gate.invalidate(), [gate]);
 
   const view = useMemo(() => (report ? buildImportReportView(report) : null), [report]);
 
   function onFile(f: File | undefined) {
+    gate.invalidate();
     file.current = null;
     content.current = null;
     setReport(null);
@@ -123,17 +128,22 @@ function ImportSection() {
   }
 
   async function run(dryRun: boolean) {
-    if (!file.current || !trackId || busy) return;
+    const f = file.current;
+    if (!f || !trackId || busy) return;
+    const token = gate.next();
     setBusy(true);
     setError(null);
     try {
       // Na confirmação reenvia o mesmo texto lido na simulação (o servidor não guarda estado).
-      content.current ??= await file.current.text();
-      const r = await importQuestions({ format, trackId, content: content.current, dryRun });
+      const text = content.current ?? (await f.text());
+      if (!gate.isCurrent(token)) return;
+      content.current = text;
+      const r = await importQuestions({ format, trackId, content: text, dryRun });
+      if (!gate.isCurrent(token)) return;
       setReport(r);
       setTimeout(() => reportRef.current?.focus(), 0);
     } catch (err) {
-      setError(err);
+      if (gate.isCurrent(token)) setError(err);
     } finally {
       setBusy(false);
     }
@@ -159,7 +169,9 @@ function ImportSection() {
           <select
             id="imp-track"
             value={trackId}
+            disabled={busy}
             onChange={(e) => {
+              gate.invalidate();
               setTrackId(e.target.value);
               setReport(null);
             }}
@@ -179,6 +191,7 @@ function ImportSection() {
             id="imp-file"
             type="file"
             accept=".json,.csv,application/json,text/csv"
+            disabled={busy}
             aria-describedby={fileError ? 'imp-file-error' : undefined}
             onChange={(e) => onFile(e.target.files?.[0])}
           />
@@ -194,7 +207,9 @@ function ImportSection() {
           <select
             id="imp-format"
             value={format}
+            disabled={busy}
             onChange={(e) => {
+              gate.invalidate();
               setFormat(e.target.value as 'json' | 'csv');
               setReport(null);
             }}
@@ -332,8 +347,7 @@ function ImportSection() {
   );
 }
 
-function ExportSection() {
-  const tracks = useLoad(listTracks, []);
+function ExportSection({ tracks }: { tracks: TracksLoad }) {
   const [format, setFormat] = useState<'json' | 'csv'>('json');
   const [delimiter, setDelimiter] = useState<',' | ';'>(',');
   const [trackId, setTrackId] = useState('');
@@ -444,6 +458,7 @@ function ExportSection() {
 }
 
 export function QuestionsTransferPage() {
+  const tracks = useLoad(listTracks, []);
   return (
     <div className="page stack">
       <div className="page-head">
@@ -453,8 +468,8 @@ export function QuestionsTransferPage() {
         </Link>
       </div>
 
-      <ImportSection />
-      <ExportSection />
+      <ImportSection tracks={tracks} />
+      <ExportSection tracks={tracks} />
 
       <section className="panel stack" id="formato" aria-labelledby="format-title">
         <h2 id="format-title">Formato dos arquivos</h2>

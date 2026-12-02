@@ -81,3 +81,24 @@ export function formatMs(ms: number | null): string {
   const s = Math.round(ms / 1000);
   return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`;
 }
+
+/** Estado de idempotência do envio: o id da tentativa e a escolha ainda sem resposta definitiva. */
+export interface AttemptSlot {
+  attemptId: string;
+  pendingKey: string | null;
+}
+
+/**
+ * Antes de enviar: a mesma escolha de um envio pendente (retry de rede) reaproveita o id; outra
+ * escolha ganha id novo, senão o servidor devolveria 200 idempotente com a correção da anterior.
+ */
+export function prepareSend(slot: AttemptSlot, key: string, freshId: string): AttemptSlot {
+  if (slot.pendingKey !== null && slot.pendingKey !== key) return { attemptId: freshId, pendingKey: key };
+  return { attemptId: slot.attemptId, pendingKey: key };
+}
+
+/** Só 4xx é definitivo (nada foi gravado): zera o pendente e troca o id. Rede/5xx podem ter gravado. */
+export function afterFailure(slot: AttemptSlot, status: number, freshId: string): AttemptSlot {
+  if (status >= 400 && status < 500) return { attemptId: freshId, pendingKey: null };
+  return slot;
+}

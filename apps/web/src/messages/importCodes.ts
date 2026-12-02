@@ -1,0 +1,27 @@
+/** Códigos de erro/aviso da importação em pt-BR (só no relatório; não entram no errorText global). */
+export const IMPORT_CODE_MESSAGES: Record<string, string> = {
+  too_many_rows: 'O arquivo tem mais de 5000 questões.',
+  invalid_json: 'O arquivo não é um JSON válido (ou está truncado).',
+  unsupported_version: 'Versão do formato não suportada. Use "version": 1.',
+  unterminated_quote: 'Há uma aspa sem fechar no CSV.',
+  too_many_fields: 'Um registro do CSV tem campos demais.',
+  unknown_column: 'Coluna desconhecida no cabeçalho do CSV.',
+  missing_column: 'Falta uma coluna obrigatória no cabeçalho do CSV.',
+  options_gap: 'As opções precisam ser contíguas a partir de option1, sem buracos.',
+  topic_not_found: 'Tema não encontrado nesta trilha. Temas não são criados automaticamente.',
+  topic_ambiguous: 'Mais de um tema com esse nome na trilha. Use o caminho "Pai > Filho" ou o topic_id.',
+  duplicate_existing: 'Enunciado igual ao de uma questão que já existe.',
+  duplicate_in_file: 'Enunciado repetido dentro do próprio arquivo.',
+  // Validações por item (CSV e JSON)
+  invalid_options: 'Opções inválidas para o tipo (quantidade ou número de corretas).',
+  invalid_type: 'Tipo inválido. Use single, multiple, true_false ou essay.',
+  invalid_correct: 'Valor inválido em "correct".',
+  invalid_number: 'Número inválido.',
+  extra_cells: 'O registro tem mais células do que o cabeçalho.',
+  missing_correct_answer: 'Falta a resposta (verdadeiro/falso) da questão.',
+  missing_answer: 'Falta a resposta modelo da questão dissertativa.',
+  too_small: 'Valor curto demais ou vazio.',
+  too_big: 'Valor grande demais.',
+  invalid_value: 'Valor não permitido.',
+  invalid_format: 'Formato inválido.',
+};

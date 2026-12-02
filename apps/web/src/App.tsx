@@ -44,7 +44,7 @@ export function App() {
         <Route path="questions/transfer" element={<QuestionsTransferPage />} />
         <Route path="questions/:id/edit" element={<QuestionEditPage />} />
         <Route path="questions/:id/practice" element={<QuestionPracticePage />} />
-        <Route path="review"element={<ReviewPage />} />
+        <Route path="review" element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError } from '../api/client';
-import { IMPORT_CODE_MESSAGES } from '../pages/importReportView';
 
 const MESSAGES: Record<string, string> = {
   topic_has_children: 'Este tema tem subtemas. Remova ou mova os subtemas antes de excluí-lo.',
@@ -32,7 +31,6 @@ const MESSAGES: Record<string, string> = {
   invalid_selection: 'A seleção contém opções que não pertencem a esta questão.',
   empty_selection: 'Selecione ao menos uma opção.',
   self_assessment_required: 'Diga se você acertou ou errou.',
-  ...IMPORT_CODE_MESSAGES,
   not_found: 'Item não encontrado.',
   network_error: 'Sem conexão com o servidor. Tente novamente.',
 };

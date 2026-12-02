@@ -162,18 +162,24 @@ export function buildUpdateBody(f: QuestionFormState): UpdateQuestion {
   }
 }
 
-/** True se gabarito ou opções diferem do original (a API incrementa `version`). */
+/**
+ * Espelha quando a API incrementa `version`: muda o conjunto de ids das opções (nova ou removida),
+ * algum `isCorrect`, ou o `correctAnswer` do true_false. Texto, ordem e answerMd não contam.
+ */
 export function answerKeyChanged(original: QuestionDetail, f: QuestionFormState): boolean {
   if (original.type === 'single' || original.type === 'multiple') {
-    const before = original.options;
-    return (
-      before.length !== f.options.length ||
-      f.options.some((o, i) => {
-        const b = before[i];
-        return !b || o.id !== b.id || o.textMd !== b.textMd || o.isCorrect !== b.isCorrect;
-      })
-    );
+    const before = new Map(original.options.map((o) => [o.id, o.isCorrect]));
+    if (f.options.length !== before.size) return true;
+    return f.options.some((o) => o.id === undefined || before.get(o.id) !== o.isCorrect);
   }
   if (original.type === 'true_false') return (original.options[0]?.isCorrect ?? true) !== f.correctAnswer;
-  return (original.answerMd ?? '') !== f.answerMd;
+  return false;
+}
+
+/** Só o texto de alguma opção existente mudou: não marca tentativas como antigas, mesmo mudando o sentido. */
+export function onlyOptionTextChanged(original: QuestionDetail, f: QuestionFormState): boolean {
+  if (answerKeyChanged(original, f)) return false;
+  if (original.type !== 'single' && original.type !== 'multiple') return false;
+  const before = new Map(original.options.map((o) => [o.id, o.textMd]));
+  return f.options.some((o) => o.id !== undefined && before.get(o.id) !== o.textMd);
 }

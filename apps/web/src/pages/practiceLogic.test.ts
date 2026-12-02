@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  afterFailure,
   buildAttemptBody,
   canSubmitChoice,
   clampResponseMs,
   formatMs,
   keyToOptionIndex,
+  prepareSend,
   toggleSelection,
 } from './practiceLogic';
 
@@ -73,5 +75,37 @@ describe('formatMs', () => {
     expect(formatMs(450)).toBe('450 ms');
     expect(formatMs(12_400)).toBe('12 s');
     expect(formatMs(125_000)).toBe('2 min 5 s');
+  });
+});
+
+describe('prepareSend / afterFailure', () => {
+  const fresh = { attemptId: 'a1', pendingKey: null };
+
+  it('primeiro envio usa o id da exibição', () => {
+    expect(prepareSend(fresh, 'x', 'n')).toEqual({ attemptId: 'a1', pendingKey: 'x' });
+  });
+
+  it('erro de rede + mesma escolha reaproveita o id', () => {
+    const sent = prepareSend(fresh, 'x', 'n1');
+    const failed = afterFailure(sent, 0, 'n2');
+    expect(prepareSend(failed, 'x', 'n3').attemptId).toBe('a1');
+  });
+
+  it('erro de rede/5xx + escolha diferente gera id novo', () => {
+    const failed = afterFailure(prepareSend(fresh, 'x', 'n1'), 0, 'n2');
+    expect(prepareSend(failed, 'y', 'n3')).toEqual({ attemptId: 'n3', pendingKey: 'y' });
+    const failed5 = afterFailure(prepareSend(fresh, 'x', 'n1'), 503, 'n2');
+    expect(prepareSend(failed5, 'y', 'n3').attemptId).toBe('n3');
+  });
+
+  it('4xx zera o pendente e troca o id', () => {
+    const failed = afterFailure(prepareSend(fresh, 'x', 'n1'), 400, 'n2');
+    expect(failed).toEqual({ attemptId: 'n2', pendingKey: null });
+    expect(prepareSend(failed, 'x', 'n3').attemptId).toBe('n2');
+  });
+
+  it('após sucesso, "Tentar de novo" começa um slot novo (id novo, sem pendente)', () => {
+    const next = { attemptId: 'novo', pendingKey: null };
+    expect(prepareSend(next, 'x', 'n').attemptId).toBe('novo');
   });
 });

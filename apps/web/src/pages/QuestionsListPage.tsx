@@ -6,6 +6,7 @@ import { listTopics } from '../api/topics';
 import { listTracks } from '../api/tracks';
 import { flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { useTopicNames } from '../hooks/useTopicNames';
 import { DIFFICULTY_LABEL, QUESTION_TYPE_LABEL } from './questionLabels';
 
 const PAGE_SIZE = 20;
@@ -43,11 +44,7 @@ export function QuestionsListPage() {
     [trackId],
   );
   const rows = useMemo(() => flattenTopics(topics.data?.items ?? []), [topics.data]);
-  const topicNames = useLoad(async (s) => {
-    const { items } = await listTracks(s);
-    const lists = await Promise.all(items.map((t) => listTopics(t.id, s)));
-    return new Map(lists.flatMap((l) => l.items).map((t) => [t.id, t.name]));
-  }, []);
+  const topicNames = useTopicNames();
 
   const questions = useLoad(
     (s) =>
