@@ -9,12 +9,20 @@ import { errorText, useLoad } from '../hooks/useLoad';
 
 const PAGE_SIZE = 20;
 const DEBOUNCE_MS = 300;
-const KIND_LABEL = { note: 'Nota', card: 'Card' } as const;
+const KIND_LABEL = { note: 'Nota', card: 'Card', question: 'Questão' } as const;
+const TYPES = ['note', 'card', 'question'] as const;
+type SearchType = 'all' | (typeof TYPES)[number];
+
+function resultLink(kind: SearchResult['kind'], id: string): string {
+  if (kind === 'note') return `/notes/${id}`;
+  return kind === 'card' ? `/cards/${id}/edit` : `/questions/${id}/edit`;
+}
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams();
   const q = (params.get('q') ?? '').trim();
-  const type = params.get('type') === 'note' || params.get('type') === 'card' ? params.get('type')! : 'all';
+  const rawType = params.get('type');
+  const type: SearchType = TYPES.find((t) => t === rawType) ?? 'all';
   const trackId = params.get('trackId') ?? '';
   const topicId = params.get('topicId') ?? '';
   const tag = params.get('tag') ?? '';
@@ -65,7 +73,7 @@ export function SearchPage() {
     search(
       {
         q,
-        type: type as 'all' | 'note' | 'card',
+        type,
         trackId: trackId || undefined,
         topicId: topicId || undefined,
         tag: tag || undefined,
@@ -113,7 +121,7 @@ export function SearchPage() {
     <div className="page stack">
       <h1>Buscar</h1>
       <form className="stack" role="search" onSubmit={(e) => e.preventDefault()}>
-        <label htmlFor="search-q">Buscar em notas e cards (atalho: /)</label>
+        <label htmlFor="search-q">Buscar em notas, cards e questões (atalho: /)</label>
         <input
           id="search-q"
           type="search"
@@ -128,9 +136,10 @@ export function SearchPage() {
           <div>
             <label htmlFor="s-type">Tipo</label>
             <select id="s-type" value={type} onChange={(e) => update({ type: e.target.value === 'all' ? '' : e.target.value })}>
-              <option value="all">Notas e cards</option>
+              <option value="all">Tudo</option>
               <option value="note">Notas</option>
               <option value="card">Cards</option>
+              <option value="question">Questões</option>
             </select>
           </div>
           <div>
@@ -210,10 +219,7 @@ export function SearchPage() {
         <ul className="list notes" aria-busy={loading}>
           {results.map((r) => (
             <li key={`${r.kind}-${r.id}`}>
-              <Link
-                to={r.kind === 'note' ? `/notes/${r.id}` : `/cards/${r.id}/edit`}
-                className="note-link"
-              >
+              <Link to={resultLink(r.kind, r.id)} className="note-link">
                 <span className="chip">{KIND_LABEL[r.kind]}</span>
                 <strong>{r.title}</strong>
                 {/* Texto puro: o React escapa, nunca interpretar como HTML. */}

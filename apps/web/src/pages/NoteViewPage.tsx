@@ -98,6 +98,18 @@ export function NoteViewPage() {
         >
           Criar card da seleção
         </button>
+        <button
+          type="button"
+          disabled={!selection}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() =>
+            void navigate('/questions/new', {
+              state: { statementMd: selection, noteId: note.id, topicId: note.topicIds[0] },
+            })
+          }
+        >
+          Criar questão da seleção
+        </button>
         <button type="button" className="danger" onClick={() => void onDelete()}>
           Excluir
         </button>

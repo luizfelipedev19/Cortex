@@ -46,7 +46,7 @@ function NoteForm({ note }: { note?: Note }) {
   const selected = bodyMd.slice(sel.start, sel.end);
   const hasSelection = selected.trim().length > 0;
 
-  async function save(thenCreateCard = false) {
+  async function save(then: 'card' | 'question' | null = null) {
     if (saving) return;
     if (!title.trim()) {
       setError('Informe um título.');
@@ -57,9 +57,13 @@ function NoteForm({ note }: { note?: Note }) {
     try {
       const body = { title, bodyMd, topicIds, tags };
       const saved = note ? await updateNote(note.id, body) : await createNote(body);
-      if (thenCreateCard) {
+      if (then === 'card') {
         void navigate('/cards/new', {
           state: { frontMd: selected, noteId: saved.id, topicId: topicIds[0] },
+        });
+      } else if (then === 'question') {
+        void navigate('/questions/new', {
+          state: { statementMd: selected, noteId: saved.id, topicId: topicIds[0] },
         });
       } else {
         void navigate(`/notes/${saved.id}`);
@@ -118,8 +122,11 @@ function NoteForm({ note }: { note?: Note }) {
         <button type="submit" className="primary" disabled={saving}>
           {saving ? 'Salvando…' : 'Salvar (Ctrl+S)'}
         </button>
-        <button type="button" disabled={!hasSelection || saving} onClick={() => void save(true)}>
+        <button type="button" disabled={!hasSelection || saving} onClick={() => void save('card')}>
           Salvar e criar card da seleção
+        </button>
+        <button type="button" disabled={!hasSelection || saving} onClick={() => void save('question')}>
+          Salvar e criar questão da seleção
         </button>
         <button type="button" onClick={() => void navigate(note ? `/notes/${note.id}` : '/notes')}>
           Cancelar
