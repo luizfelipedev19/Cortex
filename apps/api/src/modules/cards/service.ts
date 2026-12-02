@@ -14,6 +14,7 @@ import {
 } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
+import { markdownPreview } from '../../lib/preview.js';
 import { resolveTopicIdSets } from '../../lib/topic-scope.js';
 import { normalizeTagName } from '../tags/repository.js';
 import { createCardsRepository } from './repository.js';
@@ -22,21 +23,9 @@ type Repo = ReturnType<typeof createCardsRepository>;
 type SummaryRow = Awaited<ReturnType<Repo['list']>>['items'][number];
 type DetailRow = NonNullable<Awaited<ReturnType<Repo['findById']>>>;
 
-const PREVIEW_LEN = 160;
-
 // Texto puro e curto do front, para listagens (sem markdown).
 export function buildPreview(frontMd: string, type: string): string {
-  const text = type === 'cloze' ? clozeFront(frontMd, 0) : frontMd;
-  return text
-    .replace(/```[^\n]*\n?/g, ' ')
-    .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/<[^>]+>/g, '')
-    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+[.)])\s+/gm, '')
-    .replace(/[*_`~]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, PREVIEW_LEN);
+  return markdownPreview(type === 'cloze' ? clozeFront(frontMd, 0) : frontMd);
 }
 
 // Variantes de revisão do conteúdo. Cloze: c1..c999 (clozeNumbers já só devolve N válidos).
