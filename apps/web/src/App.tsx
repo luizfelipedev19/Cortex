@@ -8,6 +8,8 @@ import { LoginPage } from './pages/LoginPage';
 import { NoteEditPage } from './pages/NoteEditPage';
 import { NotesListPage } from './pages/NotesListPage';
 import { NoteViewPage } from './pages/NoteViewPage';
+import { QuestionEditPage } from './pages/QuestionEditPage';
+import { QuestionsListPage } from './pages/QuestionsListPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -35,7 +37,10 @@ export function App() {
         <Route path="cards/new" element={<CardEditPage />} />
         <Route path="cards/:id" element={<CardEditPage />} />
         <Route path="cards/:id/edit" element={<CardEditPage />} />
-        <Route path="review" element={<ReviewPage />} />
+        <Route path="questions" element={<QuestionsListPage />} />
+        <Route path="questions/new" element={<QuestionEditPage />} />
+        <Route path="questions/:id/edit" element={<QuestionEditPage />} />
+        <Route path="review"element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

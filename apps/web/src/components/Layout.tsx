@@ -8,6 +8,7 @@ const LINKS = [
   { to: '/', label: 'Início', end: true },
   { to: '/notes', label: 'Notas' },
   { to: '/cards', label: 'Cards' },
+  { to: '/questions', label: 'Questões' },
   { to: '/review', label: 'Revisar' },
   { to: '/search', label: 'Buscar' },
   { to: '/tracks', label: 'Trilhas' },
