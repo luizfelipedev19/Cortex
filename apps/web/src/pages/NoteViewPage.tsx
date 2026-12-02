@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { deleteNote, getNote } from '../api/notes';
-import { listTopics } from '../api/topics';
-import { listTracks } from '../api/tracks';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { useTopicNames } from '../hooks/useTopicNames';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -12,11 +11,7 @@ export function NoteViewPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const { data: note, error, loading } = useLoad((s) => getNote(id, s), [id]);
-  const topicNames = useLoad(async (s) => {
-    const { items } = await listTracks(s);
-    const lists = await Promise.all(items.map((t) => listTopics(t.id, s)));
-    return new Map(lists.flatMap((l) => l.items).map((t) => [t.id, t.name]));
-  }, []);
+  const topicNames = useTopicNames();
   const previewRef = useRef<HTMLDivElement>(null);
   const [selection, setSelection] = useState('');
   const [actionError, setActionError] = useState<string | null>(null);

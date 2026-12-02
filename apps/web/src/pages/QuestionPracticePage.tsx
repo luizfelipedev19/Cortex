@@ -6,11 +6,13 @@ import { getPractice, getQuestion, listAttempts, postAttempt } from '../api/ques
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import {
+  afterFailure,
   buildAttemptBody,
   canSubmitChoice,
   formatMs,
   isTextTarget,
   keyToOptionIndex,
+  prepareSend,
   toggleSelection,
 } from './practiceLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
@@ -150,8 +152,13 @@ export function QuestionPracticePage() {
 
   async function send(key: string, build: () => CreateAttempt) {
     if (!q || busy.current) return;
-    // Reenvio idêntico (retry de rede) reaproveita corpo e attemptId; outra escolha ganha id novo.
-    if (pending.current && pending.current.key !== key) attemptId.current = crypto.randomUUID();
+    const slot = prepareSend(
+      { attemptId: attemptId.current, pendingKey: pending.current?.key ?? null },
+      key,
+      crypto.randomUUID(),
+    );
+    attemptId.current = slot.attemptId;
+    // Mesma escolha pendente (retry) reaproveita o corpo; outra escolha reconstrói com o id novo.
     if (!pending.current || pending.current.key !== key) pending.current = { key, body: build() };
     busy.current = true;
     setSubmitting(true);
@@ -160,13 +167,18 @@ export function QuestionPracticePage() {
       setResult(await postAttempt(q.id, pending.current.body));
       setNotice(null);
     } catch (err) {
-      pending.current = null;
+      const status = err instanceof ApiError ? err.status : 0;
+      const after = afterFailure(
+        { attemptId: attemptId.current, pendingKey: key },
+        status,
+        crypto.randomUUID(),
+      );
+      attemptId.current = after.attemptId;
+      if (after.pendingKey === null) pending.current = null;
       if (err instanceof ApiError && err.status === 409 && err.error === 'question_changed') {
         setNotice('A questão foi editada; recarregamos.');
         practice.reload();
       } else {
-        if (err instanceof ApiError && err.error === 'attempt_conflict')
-          attemptId.current = crypto.randomUUID();
         setError(err);
       }
     } finally {
@@ -308,7 +320,10 @@ export function QuestionPracticePage() {
               readOnly={!!revealed || !!result}
               onChange={(e) => {
                 setText(e.target.value);
-                pending.current = null;
+                if (pending.current) {
+                  pending.current = null;
+                  attemptId.current = crypto.randomUUID();
+                }
               }}
             />
           </div>
@@ -450,7 +465,7 @@ export function QuestionPracticePage() {
         </div>
       )}
 
-      <History id={q.id} refreshKey={result?.attempt.id ?? ''} />
+      <History key={q.id} id={q.id} refreshKey={result?.attempt.id ?? ''} />
     </div>
   );
 }
