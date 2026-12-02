@@ -15,7 +15,10 @@ export function parseCsv(
   let i = text.charCodeAt(0) === 0xfeff ? 1 : 0;
   const records: { line: number; cells: string[] }[] = [];
   let cells: string[] = [];
-  let cur = '';
+  // O texto da célula é montado por fatias de `text` (nada de `cur += c`: um ConsString por caractere custa ~30x a entrada).
+  // segStart = início da fatia pendente (-1 = nenhuma); parts = fatias já fechadas da célula atual.
+  let segStart = -1;
+  const parts: string[] = [];
   let line = 1;
   let recLine = 1;
   let inQuotes = false;
@@ -23,7 +26,19 @@ export function parseCsv(
   // Registro "vazio" = linha sem aspas nem delimitador; é ignorado.
   let hasContent = false;
 
-  const endRecord = (): 'too_many_records' | 'too_many_fields' | null => {
+  // Fecha a célula atual (fatia pendente vai até `end`, exclusivo) e devolve seu texto.
+  const takeCell = (end: number): string => {
+    if (segStart >= 0) {
+      if (end > segStart) parts.push(text.slice(segStart, end));
+      segStart = -1;
+    }
+    const v = parts.length === 0 ? '' : parts.length === 1 ? (parts[0] as string) : parts.join('');
+    parts.length = 0;
+    return v;
+  };
+
+  const endRecord = (end: number): 'too_many_records' | 'too_many_fields' | null => {
+    const cur = takeCell(end);
     cells.push(cur);
     if (cells.length > opts.maxFields) return 'too_many_fields';
     if (!(cells.length === 1 && cur === '' && !hasContent)) {
@@ -31,7 +46,6 @@ export function parseCsv(
       records.push({ line: recLine, cells });
     }
     cells = [];
-    cur = '';
     fieldStart = true;
     hasContent = false;
     return null;
@@ -42,15 +56,18 @@ export function parseCsv(
     if (inQuotes) {
       if (c === '"') {
         if (text[i + 1] === '"') {
-          cur += '"';
+          // Fatia até o primeiro `"` do par (inclusive): o par vira um só `"`.
+          parts.push(text.slice(segStart, i + 1));
+          segStart = i + 2;
           i += 2;
         } else {
+          if (i > segStart) parts.push(text.slice(segStart, i));
+          segStart = -1;
           inQuotes = false;
           i++;
         }
       } else {
         if (c === '\n') line++;
-        cur += c;
         i++;
       }
       continue;
@@ -60,30 +77,31 @@ export function parseCsv(
       fieldStart = false;
       hasContent = true;
       i++;
+      segStart = i;
     } else if (c === delimiter) {
-      cells.push(cur);
+      cells.push(takeCell(i));
       if (cells.length > opts.maxFields) return { ok: false, error: 'too_many_fields', line: recLine };
-      cur = '';
       fieldStart = true;
       hasContent = true;
       i++;
     } else if (c === '\n' || c === '\r') {
+      const end = i;
       if (c === '\r' && text[i + 1] === '\n') i++;
       i++;
-      const err = endRecord();
+      const err = endRecord(end);
       if (err) return { ok: false, error: err, line: recLine };
       line++;
       recLine = line;
     } else {
-      cur += c;
+      if (segStart < 0) segStart = i;
       fieldStart = false;
       i++;
     }
   }
 
   if (inQuotes) return { ok: false, error: 'unterminated_quote', line: recLine };
-  if (cur !== '' || cells.length > 0 || hasContent) {
-    const err = endRecord();
+  if (segStart >= 0 || parts.length > 0 || cells.length > 0 || hasContent) {
+    const err = endRecord(n);
     if (err) return { ok: false, error: err, line: recLine };
   }
   return { ok: true, records };
