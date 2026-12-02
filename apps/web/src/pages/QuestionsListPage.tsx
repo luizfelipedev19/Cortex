@@ -93,9 +93,14 @@ export function QuestionsListPage() {
     <div className="page">
       <div className="page-head">
         <h1>Questões</h1>
-        <Link to="/questions/new" className="button primary">
-          Nova questão
-        </Link>
+        <div className="row">
+          <Link to="/questions/transfer" className="button">
+            Importar/Exportar
+          </Link>
+          <Link to="/questions/new" className="button primary">
+            Nova questão
+          </Link>
+        </div>
       </div>
 
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtros">
@@ -217,6 +222,9 @@ export function QuestionsListPage() {
               </div>
               <p className="muted">Taxa de acerto: {accuracy(q)}</p>
               <div className="row">
+                <Link to={`/questions/${q.id}/practice`} className="button primary">
+                  Praticar
+                </Link>
                 <Link to={`/questions/${q.id}/edit`} className="button">
                   Editar
                 </Link>
