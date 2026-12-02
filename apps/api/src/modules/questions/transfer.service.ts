@@ -16,7 +16,7 @@ import {
   type QuestionTransferItem,
 } from '@cortex/shared';
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
-import { notFound } from '../../lib/errors.js';
+import { AppError, notFound } from '../../lib/errors.js';
 import { deriveQuestionFields } from '../../lib/question-derived.js';
 import { resolveTopicIdSets } from '../../lib/topic-scope.js';
 import { normalizeTagName, upsertTagIds } from '../tags/repository.js';
@@ -134,6 +134,17 @@ function parseCsvItems(
 
 type TopicRow = { id: string; name: string; parentId: string | null };
 
+// Nomes da raiz até o tema; `seen` protege contra ciclos nos dados.
+function topicPathParts(byId: Map<string, TopicRow>, row: TopicRow): string[] {
+  const parts = [row.name];
+  const seen = new Set([row.id]);
+  for (let p = row.parentId ? byId.get(row.parentId) : undefined; p && !seen.has(p.id); p = p.parentId ? byId.get(p.parentId) : undefined) {
+    seen.add(p.id);
+    parts.unshift(p.name);
+  }
+  return parts;
+}
+
 // Índice de uma trilha: ids, caminhos ancorados na raiz ("pai > filho") e nomes, tudo por normalizeSearch.
 function buildTopicIndex(rows: TopicRow[]) {
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -146,13 +157,7 @@ function buildTopicIndex(rows: TopicRow[]) {
     else m.set(key, [id]);
   };
   for (const r of rows) {
-    const parts = [r.name];
-    const seen = new Set([r.id]);
-    for (let p = r.parentId ? byId.get(r.parentId) : undefined; p && !seen.has(p.id); p = p.parentId ? byId.get(p.parentId) : undefined) {
-      seen.add(p.id);
-      parts.unshift(p.name);
-    }
-    add(paths, normalizeSearch(parts.join(' > ')), r.id);
+    add(paths, normalizeSearch(topicPathParts(byId, r).join(' > ')), r.id);
     add(names, normalizeSearch(r.name), r.id);
   }
   return { ids, paths, names };
@@ -163,11 +168,12 @@ type TopicIndex = ReturnType<typeof buildTopicIndex>;
 function resolveTopic(
   index: TopicIndex,
   item: QuestionTransferItem,
+  idField: 'topicId' | 'topic_id',
 ): { topicId: string | null } | { field: string; code: 'topic_not_found' | 'topic_ambiguous' } {
   const byId = item.topicId?.toLowerCase();
   if (byId && index.ids.has(byId)) return { topicId: byId };
   const name = item.topic?.trim();
-  if (!name) return byId ? { field: 'topic_id', code: 'topic_not_found' } : { topicId: null };
+  if (!name) return byId ? { field: idField, code: 'topic_not_found' } : { topicId: null };
   const keys = [normalizeSearch(name)];
   if (name.includes('>')) keys.push(normalizeSearch(name.split('>').map((s) => s.trim()).join(' > ')));
   let found: string[] | undefined;
@@ -182,13 +188,7 @@ function topicPaths(rows: TopicRow[]): Map<string, string> {
   const byId = new Map(rows.map((r) => [r.id, r]));
   const out = new Map<string, string>();
   for (const r of rows) {
-    const parts = [r.name];
-    const seen = new Set([r.id]);
-    for (let p = r.parentId ? byId.get(r.parentId) : undefined; p && !seen.has(p.id); p = p.parentId ? byId.get(p.parentId) : undefined) {
-      seen.add(p.id);
-      parts.unshift(p.name);
-    }
-    out.set(r.id, parts.join(' > '));
+    out.set(r.id, topicPathParts(byId, r).join(' > '));
   }
   return out;
 }
@@ -213,6 +213,10 @@ function toExportItem(q: ExportRow, paths: Map<string, string>): QuestionTransfe
     tags: q.tags.map((t) => t.tag.name).sort(),
   };
 }
+
+// Uma importação por vez no processo: cada uma segura até ~5 MB x cópias, uma conexão por até 120 s
+// e locks em tags (duas com a mesma tag nova disputariam o unique).
+let importRunning = false;
 
 export function createQuestionsTransferService(prisma: PrismaClient) {
   const repo = createQuestionsRepository(prisma);
@@ -278,115 +282,125 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
     );
   }
 
+  async function runImport(req: ImportRequest): Promise<ImportReport> {
+    const track = await prisma.track.findUnique({ where: { id: req.trackId }, select: { id: true } });
+    if (!track) throw notFound();
+
+    const errors: ReportError[] = [];
+    const content = stripBom(req.content);
+    let total: number;
+    let parsedItems: { row: number; item: QuestionTransferItem }[];
+    if (req.format === 'json') {
+      const j = parseJsonItems(content, errors);
+      total = j.total;
+      parsedItems = [];
+      for (const { row, raw } of j.items) {
+        const r = questionTransferItemSchema.safeParse(raw);
+        if (r.success) {
+          parsedItems.push({ row, item: r.data });
+          continue;
+        }
+        for (const is of r.error.issues) {
+          errors.push({
+            row,
+            field: is.path.length ? is.path.map(String).join('.') : null,
+            code: is.code === 'custom' ? is.message : is.code,
+            message: is.code === 'custom' ? null : is.message,
+          });
+        }
+      }
+    } else {
+      const c = parseCsvItems(content, errors);
+      total = c.total;
+      parsedItems = c.items;
+    }
+
+    const needsTopics = parsedItems.some(({ item }) => item.topicId || item.topic);
+    const index = needsTopics
+      ? buildTopicIndex(
+          await prisma.topic.findMany({
+            where: { trackId: req.trackId },
+            select: { id: true, name: true, parentId: true },
+          }),
+        )
+      : null;
+
+    const entries: Entry[] = [];
+    for (const { row, item } of parsedItems) {
+      let topicId: string | null = null;
+      if (index) {
+        const t = resolveTopic(index, item, req.format === 'json' ? 'topicId' : 'topic_id');
+        if ('code' in t) {
+          errors.push({ row, field: t.field, code: t.code, message: null });
+          continue;
+        }
+        topicId = t.topicId;
+      }
+      const options = optionsOf(item);
+      entries.push({
+        row,
+        item,
+        topicId,
+        options,
+        derived: deriveQuestionFields({
+          statementMd: item.statementMd,
+          optionsMd: options.map((o) => o.textMd),
+          answerMd: item.type === 'essay' ? item.answerMd : null,
+          explanationMd: item.explanationMd,
+          source: item.source,
+        }),
+      });
+    }
+
+    const warnings: ImportReport['warnings'] = [];
+    if (entries.length > 0) {
+      const existing = await findExistingHashes(entries.map((e) => e.derived.statementHash));
+      const inFile = new Set<string>();
+      for (const e of entries) {
+        const hash = e.derived.statementHash;
+        const existingId = existing.get(hash);
+        if (existingId) warnings.push({ row: e.row, code: 'duplicate_existing', questionId: existingId });
+        if (inFile.has(hash)) warnings.push({ row: e.row, code: 'duplicate_in_file', questionId: null });
+        inFile.add(hash);
+      }
+    }
+
+    errors.sort((a, b) => a.row - b.row);
+    const valid = errors.length === 0;
+    let created = 0;
+    if (valid && !req.dryRun && entries.length > 0) {
+      await commit(entries);
+      created = entries.length;
+    }
+
+    return {
+      dryRun: req.dryRun,
+      valid,
+      total,
+      created,
+      // Só os primeiros 200 erros vão no relatório.
+      truncated: errors.length > MAX_ERRORS,
+      errors: errors.slice(0, MAX_ERRORS),
+      warnings,
+      preview: entries.slice(0, MAX_PREVIEW).map((e) => ({
+        row: e.row,
+        type: e.item.type,
+        preview: e.derived.preview,
+        topicId: e.topicId,
+        tags: [...new Set(e.item.tags.map(normalizeTagName).filter((n) => n.length > 0))],
+      })),
+    };
+  }
+
   return {
     async importQuestions(req: ImportRequest): Promise<ImportReport> {
-      const track = await prisma.track.findUnique({ where: { id: req.trackId }, select: { id: true } });
-      if (!track) throw notFound();
-
-      const errors: ReportError[] = [];
-      const content = stripBom(req.content);
-      let total: number;
-      let parsedItems: { row: number; item: QuestionTransferItem }[];
-      if (req.format === 'json') {
-        const j = parseJsonItems(content, errors);
-        total = j.total;
-        parsedItems = [];
-        for (const { row, raw } of j.items) {
-          const r = questionTransferItemSchema.safeParse(raw);
-          if (r.success) {
-            parsedItems.push({ row, item: r.data });
-            continue;
-          }
-          for (const is of r.error.issues) {
-            errors.push({
-              row,
-              field: is.path.length ? is.path.map(String).join('.') : null,
-              code: is.code === 'custom' ? is.message : is.code,
-              message: is.code === 'custom' ? null : is.message,
-            });
-          }
-        }
-      } else {
-        const c = parseCsvItems(content, errors);
-        total = c.total;
-        parsedItems = c.items;
+      if (importRunning) throw new AppError(409, 'import_in_progress');
+      importRunning = true;
+      try {
+        return await runImport(req);
+      } finally {
+        importRunning = false;
       }
-
-      const needsTopics = parsedItems.some(({ item }) => item.topicId || item.topic);
-      const index = needsTopics
-        ? buildTopicIndex(
-            await prisma.topic.findMany({
-              where: { trackId: req.trackId },
-              select: { id: true, name: true, parentId: true },
-            }),
-          )
-        : null;
-
-      const entries: Entry[] = [];
-      for (const { row, item } of parsedItems) {
-        let topicId: string | null = null;
-        if (index) {
-          const t = resolveTopic(index, item);
-          if ('code' in t) {
-            errors.push({ row, field: t.field, code: t.code, message: null });
-            continue;
-          }
-          topicId = t.topicId;
-        }
-        const options = optionsOf(item);
-        entries.push({
-          row,
-          item,
-          topicId,
-          options,
-          derived: deriveQuestionFields({
-            statementMd: item.statementMd,
-            optionsMd: options.map((o) => o.textMd),
-            answerMd: item.type === 'essay' ? item.answerMd : null,
-            explanationMd: item.explanationMd,
-            source: item.source,
-          }),
-        });
-      }
-
-      const warnings: ImportReport['warnings'] = [];
-      if (entries.length > 0) {
-        const existing = await findExistingHashes(entries.map((e) => e.derived.statementHash));
-        const inFile = new Set<string>();
-        for (const e of entries) {
-          const hash = e.derived.statementHash;
-          const existingId = existing.get(hash);
-          if (existingId) warnings.push({ row: e.row, code: 'duplicate_existing', questionId: existingId });
-          if (inFile.has(hash)) warnings.push({ row: e.row, code: 'duplicate_in_file', questionId: null });
-          inFile.add(hash);
-        }
-      }
-
-      errors.sort((a, b) => a.row - b.row);
-      const valid = errors.length === 0;
-      let created = 0;
-      if (valid && !req.dryRun && entries.length > 0) {
-        await commit(entries);
-        created = entries.length;
-      }
-
-      return {
-        dryRun: req.dryRun,
-        valid,
-        total,
-        created,
-        // Só os primeiros 200 erros vão no relatório.
-        truncated: errors.length > MAX_ERRORS,
-        errors: errors.slice(0, MAX_ERRORS),
-        warnings,
-        preview: entries.slice(0, MAX_PREVIEW).map((e) => ({
-          row: e.row,
-          type: e.item.type,
-          preview: e.derived.preview,
-          topicId: e.topicId,
-          tags: e.item.tags,
-        })),
-      };
     },
 
     // O primeiro lote é lido antes de responder: falha de banco ainda vira 500 normal, não arquivo vazio.
@@ -408,7 +422,7 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
         try {
           yield isJson
             ? `{"version":1,"exportedAt":${JSON.stringify(new Date().toISOString())},"questions":[`
-            : '﻿' + serializeCsvRow([...QUESTION_CSV_HEADER], q.delimiter);
+            : '\ufeff' + serializeCsvRow([...QUESTION_CSV_HEADER], q.delimiter);
           let page = first;
           let n = 0;
           while (page.length > 0) {

@@ -1,7 +1,16 @@
-import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { AppError } from '../../lib/errors.js';
 import { upsertTagIds } from '../tags/repository.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
+
+// Deadlock/falha de serialização do SQL Server (1205) vira 409, não 500.
+function conflictTo409(e: unknown): never {
+  const conflict =
+    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034') ||
+    /deadlock|1205/i.test(e instanceof Error ? e.message : '');
+  throw conflict ? new AppError(409, 'question_conflict') : e;
+}
 
 // Listagens nunca trazem *_md nem search_text.
 const summarySelect = {
@@ -209,6 +218,8 @@ export function createQuestionsRepository(prisma: PrismaClient) {
       build: (current: DetailRow, tx: Prisma.TransactionClient) => Promise<UpdatePlan>,
     ) =>
       prisma.$transaction(async (tx) => {
+        // Serializa PATCHes da mesma questão: sem o lock, dois partem do mesmo estado de opções e o resultado mistura os dois.
+        await tx.$queryRaw`SELECT id FROM questions WITH (UPDLOCK, ROWLOCK) WHERE id = ${id}`;
         const current = await findDetail(tx, id);
         if (!current) return false;
         const plan = await build(current, tx);
@@ -245,7 +256,7 @@ export function createQuestionsRepository(prisma: PrismaClient) {
         }
         if (plan.tags) await replaceTags(tx, id, plan.tags);
         return true;
-      }),
+      }).catch(conflictTo409),
 
     softDelete: async (id: string) => {
       const { count } = await prisma.question.updateMany({

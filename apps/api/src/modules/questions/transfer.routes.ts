@@ -18,7 +18,7 @@ export const questionsTransferRoutes: FastifyPluginAsyncZod = async (app) => {
       config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
       schema: {
         body: importRequestSchema,
-        response: { 200: importReportSchema, 404: errorResponseSchema },
+        response: { 200: importReportSchema, 404: errorResponseSchema, 409: errorResponseSchema },
       },
     },
     async (req) => service.importQuestions(req.body),

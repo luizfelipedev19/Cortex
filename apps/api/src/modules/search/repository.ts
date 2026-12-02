@@ -113,6 +113,7 @@ export function createSearchRepository(prisma: PrismaClient) {
       if (p.kinds.note) parts.push(notesQuery(p));
       if (p.kinds.card) parts.push(cardsQuery(p));
       if (p.kinds.question) parts.push(questionsQuery(p));
+      if (parts.length === 0) return Promise.resolve([]);
       return prisma.$queryRaw<SearchRow[]>`
         SELECT kind, id, title, snippet, updated_at
         FROM (${Prisma.join(parts, ' UNION ALL ')}) r
