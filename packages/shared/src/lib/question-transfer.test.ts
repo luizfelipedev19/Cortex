@@ -313,9 +313,8 @@ describe('itemToCsvCells e ida e volta (sem ids)', () => {
   // vazio ou as 2 linhas fixas; só exigimos que todo o resto volte igual e que seja ponto fixo.
   it('true_false: item → cells → item preserva tudo (exceto a forma de options)', () => {
     const back = toItem(HEADER, itemToCsvCells(trueFalse));
-    const { options: _o1, ...restBack } = back;
-    const { options: _o2, ...restOrig } = trueFalse;
-    expect(restBack).toEqual(restOrig);
+    const semOptions = <T extends { options?: unknown }>(item: T) => ({ ...item, options: null });
+    expect(semOptions(back)).toEqual(semOptions(trueFalse));
     expect(toItem(HEADER, itemToCsvCells(back))).toEqual(back);
   });
 
