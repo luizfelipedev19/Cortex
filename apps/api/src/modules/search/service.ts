@@ -1,4 +1,4 @@
-import type { SearchQuery, SearchResponse } from '@cortex/shared';
+import { normalizeSearch, type SearchQuery, type SearchResponse } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { resolveTopicIdSets } from '../../lib/topic-scope.js';
 import { escapeLike, normalizeTagName } from '../tags/repository.js';
@@ -9,11 +9,18 @@ export function createSearchService(prisma: PrismaClient) {
 
   return {
     async search(q: SearchQuery): Promise<SearchResponse> {
+      const normalized = normalizeSearch(q.q);
       // Uma linha a mais só para saber se há próxima página.
       const rows = await repo.search({
         q: q.q,
         pattern: `%${escapeLike(q.q)}%`,
-        kinds: { note: q.type !== 'card', card: q.type !== 'note' },
+        questionPattern: `%${escapeLike(normalized)}%`,
+        kinds: {
+          note: q.type === 'all' || q.type === 'note',
+          card: q.type === 'all' || q.type === 'card',
+          // Termo que normaliza para vazio (ex.: só diacríticos) casaria tudo.
+          question: (q.type === 'all' || q.type === 'question') && normalized.length > 0,
+        },
         topicIdSets: await resolveTopicIdSets(prisma, q),
         tag: q.tag ? normalizeTagName(q.tag) : undefined,
         skip: (q.page - 1) * q.pageSize,

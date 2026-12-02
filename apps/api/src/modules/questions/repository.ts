@@ -40,6 +40,28 @@ export interface QuestionFilters {
   difficulty?: string;
 }
 
+const exportSelect = {
+  id: true,
+  createdAt: true,
+  type: true,
+  statementMd: true,
+  explanationMd: true,
+  answerMd: true,
+  difficulty: true,
+  weight: true,
+  topicId: true,
+  source: true,
+  year: true,
+  tags: { select: { tag: { select: { name: true } } } },
+  options: {
+    where: { deletedAt: null },
+    orderBy: { position: 'asc' },
+    select: { textMd: true, isCorrect: true },
+  },
+} satisfies Prisma.QuestionSelect;
+
+export type ExportRow = Prisma.QuestionGetPayload<{ select: typeof exportSelect }>;
+
 export interface QuestionData {
   statementMd: string;
   explanationMd: string;
@@ -77,6 +99,17 @@ export interface AttemptData {
 export type DetailRow = NonNullable<Awaited<ReturnType<typeof findDetail>>>;
 export type SummaryRow = Awaited<ReturnType<ReturnType<typeof createQuestionsRepository>['list']>>['items'][number];
 
+const filtersWhere = (filters: QuestionFilters): Prisma.QuestionWhereInput => ({
+  deletedAt: null,
+  noteId: filters.noteId,
+  type: filters.type,
+  difficulty: filters.difficulty,
+  AND: [
+    ...filters.topicIdSets.map((ids) => ({ topicId: { in: ids } })),
+    ...(filters.tag ? [{ tags: { some: { tag: { name: filters.tag } } } }] : []),
+  ],
+});
+
 const findDetail = (db: Db, id: string) =>
   db.question.findFirst({ where: { id, deletedAt: null }, select: detailSelect });
 
@@ -91,16 +124,7 @@ async function replaceTags(tx: Prisma.TransactionClient, questionId: string, tag
 export function createQuestionsRepository(prisma: PrismaClient) {
   return {
     async list(filters: QuestionFilters, skip: number, take: number) {
-      const where: Prisma.QuestionWhereInput = {
-        deletedAt: null,
-        noteId: filters.noteId,
-        type: filters.type,
-        difficulty: filters.difficulty,
-        AND: [
-          ...filters.topicIdSets.map((ids) => ({ topicId: { in: ids } })),
-          ...(filters.tag ? [{ tags: { some: { tag: { name: filters.tag } } } }] : []),
-        ],
-      };
+      const where = filtersWhere(filters);
       const [items, total] = await Promise.all([
         prisma.question.findMany({
           where,
@@ -135,6 +159,25 @@ export function createQuestionsRepository(prisma: PrismaClient) {
       }
       return out;
     },
+
+    // Keyset por (created_at, id) crescente: custo constante por página, sem OFFSET.
+    exportPage: (filters: QuestionFilters, after: { createdAt: Date; id: string } | null, take: number) =>
+      prisma.question.findMany({
+        where: {
+          ...filtersWhere(filters),
+          ...(after
+            ? {
+                OR: [
+                  { createdAt: { gt: after.createdAt } },
+                  { createdAt: after.createdAt, id: { gt: after.id } },
+                ],
+              }
+            : {}),
+        },
+        select: exportSelect,
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+        take,
+      }),
 
     findById: (id: string) => findDetail(prisma, id),
 

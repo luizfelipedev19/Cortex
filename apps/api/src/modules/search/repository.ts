@@ -4,7 +4,9 @@ export interface SearchParams {
   q: string;
   // LIKE já com %...% e curingas escapados.
   pattern: string;
-  kinds: { note: boolean; card: boolean };
+  // Padrão LIKE de questões: normalizeSearch(q) já com %...% e curingas escapados (search_text é normalizado).
+  questionPattern: string;
+  kinds: { note: boolean; card: boolean; question: boolean };
   topicIdSets: string[][];
   tag?: string;
   skip: number;
@@ -12,7 +14,7 @@ export interface SearchParams {
 }
 
 export interface SearchRow {
-  kind: 'note' | 'card';
+  kind: 'note' | 'card' | 'question';
   id: string;
   title: string;
   snippet: string;
@@ -84,11 +86,33 @@ export function createSearchRepository(prisma: PrismaClient) {
         ${filters.length ? Prisma.sql`AND ${Prisma.join(filters, ' AND ')}` : Prisma.empty}`;
   }
 
+  function questionsQuery(p: SearchParams): Prisma.Sql {
+    const filters = [
+      ...p.topicIdSets.map((ids) => topicFilter(ids, Prisma.sql`q.topic_id`)),
+      ...(p.tag
+        ? [
+            Prisma.sql`EXISTS (SELECT 1 FROM question_tags x JOIN tags t ON t.id = x.tag_id WHERE x.question_id = q.id AND t.name = ${p.tag})`,
+          ]
+        : []),
+    ];
+    // Sem match no enunciado (termo só em alternativa/explicação), pos = 0 e o snippet é o início do enunciado.
+    return Prisma.sql`
+      SELECT 'question' AS kind, q.id AS id, q.preview AS title,
+        ${snippetOf(Prisma.sql`q.statement_md`, Prisma.sql`ps.pos`)} AS snippet,
+        q.updated_at AS updated_at
+      FROM questions q
+      CROSS APPLY (SELECT ${posOf(Prisma.sql`q.statement_md`, p)} AS pos) ps
+      WHERE q.deleted_at IS NULL
+        AND q.search_text COLLATE Latin1_General_BIN2 LIKE ${p.questionPattern} ESCAPE '\\'
+        ${filters.length ? Prisma.sql`AND ${Prisma.join(filters, ' AND ')}` : Prisma.empty}`;
+  }
+
   return {
     search(p: SearchParams): Promise<SearchRow[]> {
       const parts: Prisma.Sql[] = [];
       if (p.kinds.note) parts.push(notesQuery(p));
       if (p.kinds.card) parts.push(cardsQuery(p));
+      if (p.kinds.question) parts.push(questionsQuery(p));
       return prisma.$queryRaw<SearchRow[]>`
         SELECT kind, id, title, snippet, updated_at
         FROM (${Prisma.join(parts, ' UNION ALL ')}) r

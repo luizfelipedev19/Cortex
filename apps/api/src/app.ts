@@ -21,6 +21,7 @@ import { cardsRoutes } from './modules/cards/routes.js';
 import { reviewRoutes } from './modules/review/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { questionsRoutes } from './modules/questions/routes.js';
+import { questionsTransferRoutes } from './modules/questions/transfer.routes.js';
 import { searchRoutes } from './modules/search/routes.js';
 import { errorsPlugin } from './lib/errors.js';
 
@@ -69,6 +70,7 @@ export async function buildApp(
       await api.register(reviewRoutes);
       await api.register(dashboardRoutes);
       await api.register(questionsRoutes);
+      await api.register(questionsTransferRoutes);
       await api.register(searchRoutes);
     },
     { prefix: '/api/v1' },
