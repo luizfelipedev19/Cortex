@@ -1,5 +1,12 @@
 import type {
+  AttemptResult,
+  AttemptsPage,
+  CreateAttempt,
   CreateQuestion,
+  ExportQuery,
+  ImportReport,
+  ImportRequest,
+  QuestionPractice,
   QuestionDetail,
   QuestionsPage,
   QuestionsQuery,
@@ -19,3 +26,16 @@ export const createQuestion = (body: CreateQuestion) =>
 export const updateQuestion = (id: string, body: UpdateQuestion) =>
   apiFetch<QuestionDetail>(`${base}/${id}`, json('PATCH', body));
 export const deleteQuestion = (id: string) => apiFetch<void>(`${base}/${id}`, { method: 'DELETE' });
+
+export const getPractice = (id: string, signal?: AbortSignal) =>
+  apiFetch<QuestionPractice>(`${base}/${id}/practice`, { signal });
+// Reenviar o mesmo attemptId é seguro: o servidor responde de forma idempotente.
+export const postAttempt = (id: string, body: CreateAttempt) =>
+  apiFetch<AttemptResult>(`${base}/${id}/attempts`, json('POST', body));
+export const listAttempts = (id: string, page: number, signal?: AbortSignal) =>
+  apiFetch<AttemptsPage>(`${base}/${id}/attempts${qs({ page, pageSize: 10 })}`, { signal });
+export const importQuestions = (body: ImportRequest) =>
+  apiFetch<ImportReport>(`${base}/import`, json('POST', body));
+
+/** URL do export para `<a href download>`: o cookie same-origin autentica, sem blob. */
+export const exportUrl = (params: Partial<ExportQuery>) => `${base}/export${qs(params)}`;

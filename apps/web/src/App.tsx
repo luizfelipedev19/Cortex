@@ -9,7 +9,9 @@ import { NoteEditPage } from './pages/NoteEditPage';
 import { NotesListPage } from './pages/NotesListPage';
 import { NoteViewPage } from './pages/NoteViewPage';
 import { QuestionEditPage } from './pages/QuestionEditPage';
+import { QuestionPracticePage } from './pages/QuestionPracticePage';
 import { QuestionsListPage } from './pages/QuestionsListPage';
+import { QuestionsTransferPage } from './pages/QuestionsTransferPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
@@ -39,7 +41,9 @@ export function App() {
         <Route path="cards/:id/edit" element={<CardEditPage />} />
         <Route path="questions" element={<QuestionsListPage />} />
         <Route path="questions/new" element={<QuestionEditPage />} />
+        <Route path="questions/transfer" element={<QuestionsTransferPage />} />
         <Route path="questions/:id/edit" element={<QuestionEditPage />} />
+        <Route path="questions/:id/practice" element={<QuestionPracticePage />} />
         <Route path="review"element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />
       </Route>
