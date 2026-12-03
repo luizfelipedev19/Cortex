@@ -10,6 +10,11 @@ export function createSearchService(prisma: PrismaClient) {
   return {
     async search(q: SearchQuery): Promise<SearchResponse> {
       const normalized = normalizeSearch(q.q);
+      // Termo que normaliza para vazio (ex.: só diacríticos) viraria `%%` e, na collation CI_AI
+      // (que ignora marcas combinantes), casaria tudo em notas/cards/questões.
+      if (normalized.length === 0) {
+        return { items: [], page: q.page, pageSize: q.pageSize, hasMore: false };
+      }
       // Uma linha a mais só para saber se há próxima página.
       const rows = await repo.search({
         q: q.q,
@@ -18,8 +23,7 @@ export function createSearchService(prisma: PrismaClient) {
         kinds: {
           note: q.type === 'all' || q.type === 'note',
           card: q.type === 'all' || q.type === 'card',
-          // Termo que normaliza para vazio (ex.: só diacríticos) casaria tudo.
-          question: (q.type === 'all' || q.type === 'question') && normalized.length > 0,
+          question: q.type === 'all' || q.type === 'question',
         },
         topicIdSets: await resolveTopicIdSets(prisma, q),
         tag: q.tag ? normalizeTagName(q.tag) : undefined,

@@ -24,8 +24,10 @@ COPY apps/api apps/api
 WORKDIR /repo/apps/api
 EXPOSE 3000
 # O generate roda aqui (o bind mount de src esconde o client gerado no build); dev:run não repete.
-# Mesmo fluxo do runtime, mas via tsx/nodemon (polling por causa do bind mount no Windows).
-CMD ["sh", "-c", "pnpm prisma:generate && pnpm db:ensure && pnpm db:deploy && pnpm db:seed && exec pnpm dev:run"]
+# Mesmo fluxo do runtime, mas via nodemon (polling por causa do bind mount no Windows).
+# O nodemon sai com 143/130 ao receber SIGTERM/SIGINT (fixo no código dele); o trap repassa o sinal,
+# espera o shutdown gracioso e sai 0, para `docker compose stop` não parecer falha.
+CMD ["sh", "-c", "pnpm prisma:generate && pnpm db:ensure && pnpm db:deploy && pnpm db:seed && { pnpm dev:run & p=$!; trap 'kill -TERM $p; wait $p; exit 0' TERM INT; wait $p; }"]
 
 FROM deps AS build
 COPY tsconfig.base.json ./
