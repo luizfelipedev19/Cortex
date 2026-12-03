@@ -212,7 +212,7 @@ export function createQuestionsRepository(prisma: PrismaClient) {
         return q.id;
       }),
 
-    // O estado é lido dentro da tx; `build` decide o que gravar (ou lança AppError). Retorna false se a questão sumiu.
+    // O estado é lido dentro da tx; `build` decide o que gravar (ou lança AppError). Retorna o detalhe pós-update, ou null/false se a questão sumiu.
     update: (
       id: string,
       build: (current: DetailRow, tx: Prisma.TransactionClient) => Promise<UpdatePlan>,
@@ -255,7 +255,8 @@ export function createQuestionsRepository(prisma: PrismaClient) {
           }
         }
         if (plan.tags) await replaceTags(tx, id, plan.tags);
-        return true;
+        // Relido sob o lock: a resposta é exatamente o estado que este PATCH gravou.
+        return findDetail(tx, id);
       }).catch(conflictTo409),
 
     softDelete: async (id: string) => {

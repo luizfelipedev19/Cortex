@@ -186,7 +186,7 @@ export function createQuestionsService(prisma: PrismaClient) {
     },
 
     async update(id: string, input: UpdateQuestion): Promise<QuestionDetail> {
-      const ok = await repo.update(id, async (cur, tx): Promise<UpdatePlan> => {
+      const updated = await repo.update(id, async (cur, tx): Promise<UpdatePlan> => {
         const type = cur.type as QuestionType;
         if (input.type !== undefined && input.type !== type) throw new AppError(400, 'type_immutable');
         const isChoice = type === 'single' || type === 'multiple';
@@ -262,8 +262,8 @@ export function createQuestionsService(prisma: PrismaClient) {
           },
         };
       });
-      if (!ok) throw notFound();
-      return getQuestion(id);
+      if (!updated) throw notFound();
+      return toDetail(updated, toStats((await repo.stats([id])).get(id)));
     },
 
     async remove(id: string): Promise<void> {
