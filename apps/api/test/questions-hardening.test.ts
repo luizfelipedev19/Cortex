@@ -327,8 +327,10 @@ describe('PATCH concorrente de opções', () => {
 
 describe('mutex da importação', () => {
   const BIG = 2000;
-  const bigDoc = (m: string, k: number): string =>
-    jsonDoc(Array.from({ length: BIG }, (_, i) => essay(`${m} imp${k} i${i}`)));
+  // Todas as importações criam a MESMA tag nova: sem o mutex, elas disputam o unique de `tags`
+  // dentro da transação e uma delas responde 500 (foi assim que o mutante sobreviveu antes).
+  const bigDoc = (m: string, k: number, tag: string): string =>
+    jsonDoc(Array.from({ length: BIG }, (_, i) => essay(`${m} imp${k} i${i}`, { tags: [tag] })));
 
   function expectImportStatus(res: LightMyRequestResponse, ctx: string): void {
     expect(res.statusCode, `${ctx}: ${res.body.slice(0, 500)}`).toBeLessThan(500);
@@ -340,7 +342,8 @@ describe('mutex da importação', () => {
     '3 imports concorrentes de 2.000 itens → 200 ou 409 import_in_progress; gravado = 2.000 × nº de 200; depois libera',
     async () => {
       const m = marker();
-      const docs = [0, 1, 2].map((k) => bigDoc(m, k));
+      const sharedTag = `mx-${m}`.toLowerCase();
+      const docs = [0, 1, 2].map((k) => bigDoc(m, k, sharedTag));
       const responses = await Promise.all(
         docs.map((content) => importRaw({ format: 'json', trackId: track, content, dryRun: false })),
       );
@@ -406,7 +409,7 @@ describe('mutex da importação', () => {
   it('dry-run concorrente a um import real → cada um 200 ou 409; dry-run nunca grava', async () => {
     const m = marker();
     const [real, dry] = await Promise.all([
-      importRaw({ format: 'json', trackId: track, content: bigDoc(m, 0), dryRun: false }),
+      importRaw({ format: 'json', trackId: track, content: bigDoc(m, 0, `mx-${m}`.toLowerCase()), dryRun: false }),
       importRaw({
         format: 'json',
         trackId: track,
