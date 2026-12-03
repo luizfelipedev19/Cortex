@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm prisma:generate && pnpm dev:run",
-    "dev:run": "nodemon -L --watch src --watch ../../packages/shared/src -e ts --exec \"tsx --conditions=@cortex/source src/server.ts\"",
+    "dev:run": "nodemon -L --signal SIGTERM --watch src --watch ../../packages/shared/src -e ts --exec \"node --conditions=@cortex/source --import tsx src/server.ts\"",
     "build": "prisma generate && tsc -p tsconfig.build.json",
     "typecheck": "prisma generate && tsc -p tsconfig.json --noEmit",
     "test": "vitest run --passWithNoTests",
