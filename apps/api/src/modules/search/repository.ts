@@ -26,10 +26,12 @@ const SNIPPET_BEFORE = Prisma.raw('40');
 const SNIPPET_LEN = Prisma.raw('160');
 
 // Trecho em volta da posição do termo; sem match, o início do texto. Quebras de linha viram espaço.
+// O CAST tira o tipo LOB (NVARCHAR(MAX)) do snippet: sem ele o Sort do ORDER BY do UNION carrega LOB
+// por linha casada e despeja em worktable (dezenas de milhares de lob reads com 5k+ questões).
 const snippetOf = (col: Prisma.Sql, pos: Prisma.Sql) => Prisma.sql`
-  REPLACE(REPLACE(CASE WHEN ${pos} > 0
+  CAST(REPLACE(REPLACE(CASE WHEN ${pos} > 0
     THEN SUBSTRING(${col}, CASE WHEN ${pos} > ${SNIPPET_BEFORE} THEN ${pos} - ${SNIPPET_BEFORE} ELSE 1 END, ${SNIPPET_LEN})
-    ELSE LEFT(${col}, ${SNIPPET_LEN}) END, CHAR(13), ' '), CHAR(10), ' ')`;
+    ELSE LEFT(${col}, ${SNIPPET_LEN}) END, CHAR(13), ' '), CHAR(10), ' ') AS NVARCHAR(200))`;
 
 const topicFilter = (ids: string[], column: Prisma.Sql) =>
   ids.length ? Prisma.sql`${column} IN (${Prisma.join(ids)})` : Prisma.sql`1 = 0`;
