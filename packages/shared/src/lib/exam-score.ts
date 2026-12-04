@@ -166,7 +166,7 @@ export function validateScale(s: {
   min: number;
   pass: number;
   max: number;
-  target: number | null | undefined;
+  target?: number | null;
 }): 'invalid_scale' | 'invalid_target_score' | null {
   if (!(s.min >= 0 && s.min < s.pass && s.pass <= s.max && s.max <= 100_000)) return 'invalid_scale';
   if (s.target != null && (s.target < s.min || s.target > s.max)) return 'invalid_target_score';

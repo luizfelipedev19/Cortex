@@ -213,8 +213,10 @@ export function createExamsRepository(prisma: PrismaClient) {
     liveQuestion: (db: Db, id: string) =>
       db.question.findUnique({
         where: { id },
-        select: { type: true, statementMd: true, explanationMd: true },
+        select: { type: true, statementMd: true, explanationMd: true, topicId: true },
       }),
+    setCardId: (db: Db, id: string, cardId: string) =>
+      db.examQuestion.update({ where: { id }, data: { cardId } }),
     liveOptions: (db: Db, ids: string[]) =>
       db.questionOption.findMany({ where: { id: { in: ids } }, select: { id: true, textMd: true } }),
   };
