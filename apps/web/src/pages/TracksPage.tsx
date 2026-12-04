@@ -10,9 +10,11 @@ import {
   updateDomain,
   updateTrack,
 } from '../api/tracks';
+import { ApiError } from '../api/client';
 import { createTopic, deleteTopic, listTopics, updateTopic } from '../api/topics';
 import { descendantIds, flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { toTimeLimitS, validateScale } from './examLogic';
 
 export function TracksPage() {
   const { data, error, loading, reload } = useLoad(listTracks, []);
@@ -129,7 +131,7 @@ function TrackDetail({ track, onChanged }: { track: Track; onChanged: () => void
   function onDelete() {
     if (
       !window.confirm(
-        `Excluir a trilha "${track.name}"? Isso remove a trilha e seus temas. Notas e cards continuam existindo, mas perdem o vínculo com esses temas. Não dá para desfazer.`,
+        `Excluir a trilha "${track.name}"? Isso remove a trilha e seus temas. Notas e cards continuam existindo, mas perdem o vínculo com esses temas. Isso também apaga o histórico de simulados e sessões de estudo desta trilha. Não dá para desfazer.`,
       )
     )
       return;
@@ -169,8 +171,134 @@ function TrackDetail({ track, onChanged }: { track: Track; onChanged: () => void
           {error}
         </p>
       )}
+      <ExamConfigSection key={track.updatedAt} track={track} onChanged={onChanged} />
       <DomainsSection track={track} onChanged={onChanged} />
       <TopicsSection track={track} />
+    </section>
+  );
+}
+
+const intOrNaN = (s: string) => (/^\d+$/.test(s.trim()) ? Number(s) : NaN);
+
+function ExamConfigSection({ track, onChanged }: { track: Track; onChanged: () => void }) {
+  const [examDate, setExamDate] = useState(track.examDate ?? '');
+  const [target, setTarget] = useState(track.targetScore?.toString() ?? '');
+  const [min, setMin] = useState(String(track.scoreMin));
+  const [pass, setPass] = useState(String(track.passScore));
+  const [max, setMax] = useState(String(track.scoreMax));
+  const [count, setCount] = useState(track.examQuestionCount?.toString() ?? '');
+  const [minutes, setMinutes] = useState(
+    track.examTimeLimitS != null ? String(Math.round(track.examTimeLimitS / 60)) : '',
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function onSave(e: FormEvent) {
+    e.preventDefault();
+    setSaved(false);
+    const minN = intOrNaN(min);
+    const passN = intOrNaN(pass);
+    const maxN = intOrNaN(max);
+    const targetN = target.trim() === '' ? null : intOrNaN(target);
+    const countN = count.trim() === '' ? null : intOrNaN(count);
+    const limit = toTimeLimitS(minutes);
+    if ([minN, passN, maxN].some(Number.isNaN) || (targetN !== null && Number.isNaN(targetN))) {
+      setError(
+        [minN, passN, maxN].some(Number.isNaN)
+          ? errorText(new ApiError(400, 'invalid_scale'))
+          : errorText(new ApiError(400, 'invalid_target_score')),
+      );
+      return;
+    }
+    const scaleError = validateScale({ min: minN, pass: passN, max: maxN, target: targetN });
+    if (scaleError) {
+      setError(errorText(new ApiError(400, scaleError)));
+      return;
+    }
+    if (countN !== null && (Number.isNaN(countN) || countN < 1 || countN > 200)) {
+      setError('O número padrão de questões deve ser de 1 a 200.');
+      return;
+    }
+    if (limit === 'invalid') {
+      setError('O tempo padrão deve ser um número inteiro de minutos entre 1 e 360.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      await updateTrack(track.id, {
+        examDate: examDate || null,
+        targetScore: targetN,
+        scoreMin: minN,
+        passScore: passN,
+        scoreMax: maxN,
+        examQuestionCount: countN,
+        examTimeLimitS: limit,
+      });
+      setSaved(true);
+      onChanged();
+    } catch (err) {
+      setError(errorText(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="subsection" aria-labelledby="exam-cfg-h">
+      <h2 id="exam-cfg-h">Prova e simulados</h2>
+      <form className="exam-config" onSubmit={(e) => void onSave(e)} noValidate>
+        <div>
+          <label htmlFor="cfg-date">Data da prova</label>
+          <input id="cfg-date" type="date" value={examDate} onChange={(e) => setExamDate(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="cfg-target">Meta de nota (opcional)</label>
+          <input id="cfg-target" inputMode="numeric" value={target} onChange={(e) => setTarget(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="cfg-min">Escala: mínimo</label>
+          <input id="cfg-min" inputMode="numeric" value={min} onChange={(e) => setMin(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="cfg-pass">Escala: aprovação</label>
+          <input id="cfg-pass" inputMode="numeric" value={pass} onChange={(e) => setPass(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="cfg-max">Escala: máximo</label>
+          <input id="cfg-max" inputMode="numeric" value={max} onChange={(e) => setMax(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="cfg-count">Questões por simulado (padrão)</label>
+          <input id="cfg-count" inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value)} />
+        </div>
+        <div>
+          <label htmlFor="cfg-minutes">Tempo padrão em minutos (vazio = sem limite)</label>
+          <input
+            id="cfg-minutes"
+            inputMode="numeric"
+            value={minutes}
+            onChange={(e) => setMinutes(e.target.value)}
+          />
+        </div>
+        <div className="actions">
+          <button type="submit" className="primary" disabled={busy}>
+            Salvar prova
+          </button>
+        </div>
+      </form>
+      <p className="muted">A escala é copiada para cada simulado ao criá-lo; mudar depois não altera notas antigas.</p>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      {saved && !error && (
+        <p className="success" role="status">
+          Configuração da prova salva.
+        </p>
+      )}
     </section>
   );
 }

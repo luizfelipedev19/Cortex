@@ -10,6 +10,7 @@ const LINKS = [
   { to: '/cards', label: 'Cards' },
   { to: '/questions', label: 'Questões' },
   { to: '/review', label: 'Revisar' },
+  { to: '/exams', label: 'Simulados' },
   { to: '/search', label: 'Buscar' },
   { to: '/tracks', label: 'Trilhas' },
   { to: '/settings', label: 'Configurações' },
