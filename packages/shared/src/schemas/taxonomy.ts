@@ -11,12 +11,23 @@ export const domainSchema = z.object({
   position: z.number().int(),
 });
 
+const scoreValue = z.number().int().min(0).max(100_000);
+const examQuestionCountSchema = z.number().int().min(1).max(200);
+const examTimeLimitSchema = z.number().int().min(60).max(21_600);
+
 export const trackSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   description: z.string().nullable(),
   domains: z.array(domainSchema),
   weightTotal: z.number().int(),
+  examDate: z.iso.date().nullable(),
+  targetScore: scoreValue.nullable(),
+  passScore: scoreValue,
+  scoreMin: scoreValue,
+  scoreMax: scoreValue,
+  examQuestionCount: examQuestionCountSchema.nullable(),
+  examTimeLimitS: examTimeLimitSchema.nullable(),
   createdAt: isoDate,
   updatedAt: isoDate,
 });
@@ -27,7 +38,17 @@ export const createTrackSchema = z.object({
   name: nameSchema,
   description: z.string().trim().max(2000).nullish(),
 });
-export const updateTrackSchema = createTrackSchema.partial();
+// A validação cruzada da escala (0 ≤ min < pass ≤ max, target em [min, max]) é do service,
+// sobre o valor mesclado com o atual (ver validateScale em lib/exam-score).
+export const updateTrackSchema = createTrackSchema.partial().extend({
+  examDate: z.iso.date().nullable().optional(),
+  targetScore: scoreValue.nullable().optional(),
+  passScore: scoreValue.optional(),
+  scoreMin: scoreValue.optional(),
+  scoreMax: scoreValue.optional(),
+  examQuestionCount: examQuestionCountSchema.nullable().optional(),
+  examTimeLimitS: examTimeLimitSchema.nullable().optional(),
+});
 
 export const createDomainSchema = z.object({
   name: nameSchema,
@@ -50,7 +71,10 @@ export const createTopicSchema = z.object({
   parentId: z.uuid().nullish(),
   name: nameSchema,
 });
+export const topicStatusSchema = z.enum(['not_started', 'studying', 'reviewing', 'mastered']);
+
 export const updateTopicSchema = z.object({
+  statusOverride: topicStatusSchema.nullable().optional(),
   domainId: z.uuid().nullish(),
   parentId: z.uuid().nullish(),
   name: nameSchema.optional(),
@@ -72,6 +96,7 @@ export type Topic = z.infer<typeof topicSchema>;
 export type TopicsResponse = z.infer<typeof topicsResponseSchema>;
 export type CreateTopic = z.infer<typeof createTopicSchema>;
 export type UpdateTopic = z.infer<typeof updateTopicSchema>;
-export type Tag = z.infer<typeof tagSchema>;
+export type TopicStatus = z.infer<typeof topicStatusSchema>;
+export type Tag =z.infer<typeof tagSchema>;
 export type TagsQuery = z.infer<typeof tagsQuerySchema>;
 export type TagsResponse = z.infer<typeof tagsResponseSchema>;
