@@ -1,8 +1,20 @@
+import {
+  ChevronRight,
+  CircleCheck,
+  Flame,
+  NotebookText,
+  Plus,
+  Timer,
+  Hourglass,
+} from 'lucide-react';
 import { Link } from 'react-router';
 import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { formatDuration, goalProgress } from './progressLogic';
+
+const RING_R = 54;
+const RING_LEN = 2 * Math.PI * RING_R;
 
 function formatStudied(ms: number): string {
   const totalSec = Math.floor(ms / 1000);
@@ -13,20 +25,46 @@ function formatStudied(ms: number): string {
   return `${Math.floor(totalSec / 3600)} h ${Math.floor((totalSec % 3600) / 60)} min`;
 }
 
-function GoalPanel({ goal }: { goal: { targetMin: number; doneMs: number } }) {
+/** Anel do dia; o preenchimento anima uma vez ao montar (CSS, respeita reduced-motion). */
+function Ring({ pct, number, caption }: { pct: number; number: string; caption: string }) {
+  const clamped = Math.max(0, Math.min(100, pct));
+  const offset = RING_LEN * (1 - clamped / 100);
+  return (
+    <div className="ring" role="img" aria-label={`${number}. ${caption}`}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="ring-track" cx="60" cy="60" r={RING_R} />
+        <circle
+          className="ring-fill"
+          cx="60"
+          cy="60"
+          r={RING_R}
+          style={{ '--ring-len': RING_LEN, '--ring-off': offset } as React.CSSProperties}
+        />
+      </svg>
+      <div className="ring-center" aria-hidden="true">
+        <span className="ring-number">{number}</span>
+        <span className="ring-caption">{caption}</span>
+      </div>
+    </div>
+  );
+}
+
+function GoalBlock({ goal }: { goal: { targetMin: number; doneMs: number } }) {
   const pct = goalProgress(goal.doneMs, goal.targetMin);
   return (
-    <section className="panel stack" aria-labelledby="goal-title">
+    <section className="goal" aria-labelledby="goal-title">
       <h2 id="goal-title">Meta diária de estudo</h2>
       {pct === null ? (
         <p className="muted">
-          Sem meta definida. <Link to="/settings">Definir meta</Link>
+          Você ainda não definiu uma meta. <Link to="/settings">Definir meta</Link>
         </p>
       ) : (
         <>
-          <p>
-            {Math.floor(goal.doneMs / 60_000)} de {goal.targetMin} min
-            {pct >= 100 && ' · meta cumprida ✓'}
+          <p className="goal-head">
+            <span>
+              {Math.floor(goal.doneMs / 60_000)} de {goal.targetMin} min
+            </span>
+            {pct >= 100 && <span className="pill ok">Meta cumprida</span>}
           </p>
           <div
             className="exam-bar"
@@ -45,9 +83,37 @@ function GoalPanel({ goal }: { goal: { targetMin: number; doneMs: number } }) {
   );
 }
 
+const QUICK = [
+  { to: '/notes/new', label: 'Nova nota', icon: NotebookText },
+  { to: '/cards/new', label: 'Novo card', icon: Plus },
+  { to: '/exams/new', label: 'Novo simulado', icon: Timer },
+  { to: '/study', label: 'Registrar estudo', icon: Hourglass },
+];
+
 export function HomePage() {
   const { user } = useAuth();
   const { data, error, loading, reload } = useLoad(getDashboardToday, []);
+
+  let ring: { pct: number; number: string; caption: string } | null = null;
+  if (data) {
+    const { targetMin, doneMs } = data.studyGoal;
+    if (targetMin > 0) {
+      const min = Math.floor(doneMs / 60_000);
+      ring = {
+        pct: goalProgress(doneMs, targetMin) ?? 0,
+        number: String(min),
+        caption: `de ${targetMin} min de estudo`,
+      };
+    } else {
+      const done = data.reviewsToday;
+      const total = done + data.pending.total;
+      ring = {
+        pct: total === 0 ? 0 : (done / total) * 100,
+        number: String(done),
+        caption: total === 0 ? 'Nenhum card pendente' : `de ${total} cards hoje`,
+      };
+    }
+  }
 
   return (
     <div className="page stack">
@@ -64,64 +130,79 @@ export function HomePage() {
         </div>
       )}
 
-      {data && (
+      {data && ring && (
         <>
-          <section className="panel stack" aria-labelledby="pending-title">
-            <h2 id="pending-title">Cards pendentes hoje</h2>
-            <p className="big-number">{data.pending.total}</p>
-            <p className="muted">
-              {data.pending.review} para revisar · {data.pending.new} novos
-            </p>
-            {data.pending.total === 0 && <p className="muted">Nada pendente por agora.</p>}
-            {data.pending.total === 0 ? (
-              <button type="button" className="primary" disabled>
-                Revisar agora
-              </button>
-            ) : (
-              <Link to="/review" className="button primary">
-                Revisar agora
-              </Link>
-            )}
+          <section className="today" aria-labelledby="today-title">
+            <Ring {...ring} />
+            <div className="today-body">
+              <div className="stack">
+                <h2 id="today-title">
+                  {data.pending.total === 0
+                    ? 'Nada para revisar agora'
+                    : `${data.pending.total} ${data.pending.total === 1 ? 'card pendente' : 'cards pendentes'} hoje`}
+                </h2>
+                <p className="muted">
+                  {data.pending.total === 0
+                    ? 'Você ainda não tem cards pendentes. Crie o primeiro a partir de uma nota.'
+                    : `${data.pending.review} para revisar e ${data.pending.new} novos.`}
+                </p>
+                <div className="today-cta">
+                  {data.pending.total === 0 ? (
+                    <button type="button" className="primary lg" disabled>
+                      Revisar 0 cards
+                    </button>
+                  ) : (
+                    <Link to="/review" className="button primary lg">
+                      Revisar {data.pending.total} {data.pending.total === 1 ? 'card' : 'cards'}
+                    </Link>
+                  )}
+                  {data.studyGoal.targetMin > 0 &&
+                    goalProgress(data.studyGoal.doneMs, data.studyGoal.targetMin)! >= 100 && (
+                      <span className="pill ok">
+                        <CircleCheck size={14} strokeWidth={2} aria-hidden="true" />
+                        Meta cumprida
+                      </span>
+                    )}
+                </div>
+              </div>
+              <dl className="figures" aria-label="Resumo do dia">
+                <div className="figure">
+                  <dt>Sequência</dt>
+                  <dd>
+                    <Flame size={20} strokeWidth={1.75} aria-hidden="true" />
+                    {data.streak} {data.streak === 1 ? 'dia' : 'dias'}
+                  </dd>
+                </div>
+                <div className="figure">
+                  <dt>Tempo estudado</dt>
+                  <dd>{formatStudied(data.studiedMs)}</dd>
+                </div>
+                <div className="figure">
+                  <dt>Revisões hoje</dt>
+                  <dd>{data.reviewsToday}</dd>
+                </div>
+              </dl>
+            </div>
           </section>
 
-          <GoalPanel goal={data.studyGoal} />
-
-          <dl className="counters" aria-label="Resumo do dia">
-            <div>
-              <dt>Tempo estudado hoje</dt>
-              <dd>{formatStudied(data.studiedMs)}</dd>
-            </div>
-            <div>
-              <dt>Revisões hoje</dt>
-              <dd>{data.reviewsToday}</dd>
-            </div>
-            <div>
-              <dt>Sequência</dt>
-              <dd>
-                {data.streak} {data.streak === 1 ? 'dia' : 'dias'}
-              </dd>
-            </div>
-          </dl>
+          <GoalBlock goal={data.studyGoal} />
         </>
       )}
 
-      <div className="actions">
-        <Link to="/notes/new" className="button">
-          Nova nota
-        </Link>
-        <Link to="/cards/new" className="button">
-          Novo card
-        </Link>
-        <Link to="/study" className="button">
-          Registrar estudo
-        </Link>
-        <Link to="/progress" className="button">
-          Ver progresso
-        </Link>
-        <Link to="/exams/new" className="button">
-          Novo simulado
-        </Link>
-      </div>
+      <section aria-labelledby="quick-title" className="stack">
+        <h2 id="quick-title">Ações rápidas</h2>
+        <ul className="quick">
+          {QUICK.map(({ to, label, icon: Icon }) => (
+            <li key={to}>
+              <Link to={to}>
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>{label}</span>
+                <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

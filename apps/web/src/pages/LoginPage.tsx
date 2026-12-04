@@ -38,38 +38,44 @@ export function LoginPage() {
 
   return (
     <main className="card-page">
-      <form className="card" onSubmit={(e) => void onSubmit(e)} aria-labelledby="login-title">
-        <h1 id="login-title">Entrar no Cortex</h1>
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <label htmlFor="username">Usuário</label>
-        <input
-          id="username"
-          name="username"
-          autoComplete="username"
-          required
-          maxLength={64}
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <label htmlFor="password">Senha</label>
-        <input
-          id="password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-          maxLength={256}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button type="submit" className="primary" disabled={submitting}>
-          {submitting ? 'Entrando…' : 'Entrar'}
-        </button>
-      </form>
+      <div className="login">
+        <p className="login-brand" aria-hidden="true">
+          Cortex
+          <small>Seus estudos, em foco.</small>
+        </p>
+        <form className="card" onSubmit={(e) => void onSubmit(e)} aria-labelledby="login-title">
+          <h1 id="login-title">Entrar no Cortex</h1>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <label htmlFor="username">Usuário</label>
+          <input
+            id="username"
+            name="username"
+            autoComplete="username"
+            required
+            maxLength={64}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+          <label htmlFor="password">Senha</label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            maxLength={256}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+          <button type="submit" className="primary" disabled={submitting}>
+            {submitting ? 'Entrando…' : 'Entrar'}
+          </button>
+        </form>
+      </div>
     </main>
   );
 }

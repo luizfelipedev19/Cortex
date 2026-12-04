@@ -1,40 +1,143 @@
-import { Suspense, useEffect } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import {
+  ArrowLeft,
+  Brain,
+  ChartNoAxesColumn,
+  CircleQuestionMark,
+  Hourglass,
+  House,
+  Layers,
+  LogOut,
+  Menu,
+  Moon,
+  NotebookText,
+  Route,
+  Search,
+  Settings,
+  Sun,
+  Timer,
+  X,
+} from 'lucide-react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { isFieldTarget } from '../pages/reviewKeys';
 import { useTheme } from '../theme';
 
-const LINKS = [
-  { to: '/', label: 'Início', end: true },
-  { to: '/notes', label: 'Notas' },
-  { to: '/cards', label: 'Cards' },
-  { to: '/questions', label: 'Questões' },
-  { to: '/review', label: 'Revisar' },
-  { to: '/exams', label: 'Simulados' },
-  { to: '/progress', label: 'Progresso' },
-  { to: '/study', label: 'Estudo' },
-  { to: '/search', label: 'Buscar' },
-  { to: '/tracks', label: 'Trilhas' },
-  { to: '/settings', label: 'Configurações' },
+const ICON = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const;
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: ReactNode;
+  end?: boolean;
+}
+
+const GROUPS: { title: string; items: NavItem[] }[] = [
+  { title: 'Hoje', items: [{ to: '/', label: 'Início', icon: <House {...ICON} />, end: true }] },
+  {
+    title: 'Estudar',
+    items: [
+      { to: '/review', label: 'Revisar', icon: <Brain {...ICON} /> },
+      { to: '/cards', label: 'Cards', icon: <Layers {...ICON} /> },
+      { to: '/questions', label: 'Questões', icon: <CircleQuestionMark {...ICON} /> },
+      { to: '/exams', label: 'Simulados', icon: <Timer {...ICON} /> },
+    ],
+  },
+  {
+    title: 'Conteúdo',
+    items: [
+      { to: '/notes', label: 'Notas', icon: <NotebookText {...ICON} /> },
+      { to: '/tracks', label: 'Trilhas', icon: <Route {...ICON} /> },
+    ],
+  },
+  {
+    title: 'Acompanhar',
+    items: [
+      { to: '/progress', label: 'Progresso', icon: <ChartNoAxesColumn {...ICON} /> },
+      { to: '/study', label: 'Estudo', icon: <Hourglass {...ICON} /> },
+    ],
+  },
 ];
+
+// Telas de concentração: sem barra lateral, só o conteúdo e uma barra mínima.
+const FOCUS_ROUTES: { test: RegExp; title: string; exit: string }[] = [
+  { test: /^\/review\/?$/, title: 'Revisão de cards', exit: '/' },
+  { test: /^\/questions\/[^/]+\/practice\/?$/, title: 'Prática de questão', exit: '/questions' },
+  { test: /^\/exams\/(?!new\/?$)[^/]+\/?$/, title: 'Simulado', exit: '/exams' },
+];
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function Layout() {
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { theme, toggle } = useTheme();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const focus = FOCUS_ROUTES.find((r) => r.test.test(pathname));
+
+  // A gaveta fecha ao navegar.
+  const [lastPath, setLastPath] = useState(pathname);
+  if (lastPath !== pathname) {
+    setLastPath(pathname);
+    setMenuOpen(false);
+  }
 
   // Atalho global "/" foca a busca, exceto quando se está digitando.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || isFieldTarget(e.target)) return;
       e.preventDefault();
-      const input = document.getElementById('search-q');
-      if (input) input.focus();
-      else void navigate('/search');
+      goSearch();
     }
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [navigate]);
+  });
+
+  // Gaveta aberta: Esc fecha, Tab circula só dentro dela e o foco volta ao botão de menu.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const first = sidebarRef.current?.querySelector<HTMLElement>(FOCUSABLE);
+    first?.focus();
+    const trigger = menuButtonRef.current;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const nodes = sidebarRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
+      if (!nodes || nodes.length === 0) return;
+      const firstEl = nodes[0]!;
+      const lastEl = nodes[nodes.length - 1]!;
+      if (e.shiftKey && document.activeElement === firstEl) {
+        e.preventDefault();
+        lastEl.focus();
+      } else if (!e.shiftKey && document.activeElement === lastEl) {
+        e.preventDefault();
+        firstEl.focus();
+      } else if (!sidebarRef.current?.contains(document.activeElement)) {
+        e.preventDefault();
+        firstEl.focus();
+      }
+    }
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      trigger?.focus();
+    };
+  }, [menuOpen]);
+
+  function goSearch() {
+    setMenuOpen(false);
+    const input = document.getElementById('search-q');
+    if (input) input.focus();
+    else void navigate('/search');
+  }
 
   async function onLogout() {
     await logout().catch(() => undefined);
@@ -42,39 +145,121 @@ export function Layout() {
   }
 
   return (
-    <div className="layout">
-      <header className="topbar">
-        <nav aria-label="Principal">
-          <ul>
-            {LINKS.map((l) => (
-              <li key={l.to}>
-                <NavLink to={l.to} end={l.end}>
-                  {l.label}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="topbar-actions">
-          <button type="button" onClick={toggle} aria-label="Alternar tema">
-            {theme === 'dark' ? 'Escuro' : 'Claro'}
-          </button>
-          <button type="button" onClick={() => void onLogout()}>
-            Sair
+    <div
+      className="shell"
+      data-focus={focus ? 'true' : 'false'}
+      data-menu={menuOpen ? 'open' : 'closed'}
+    >
+      <a className="skip-link" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+
+      <header className="mobile-bar">
+        <button
+          type="button"
+          ref={menuButtonRef}
+          className="icon-btn"
+          aria-label="Abrir menu"
+          aria-expanded={menuOpen}
+          aria-controls="barra-lateral"
+          onClick={() => setMenuOpen(true)}
+        >
+          <Menu {...ICON} />
+        </button>
+        <span className="brand">Cortex</span>
+      </header>
+
+      <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
+
+      <aside
+        id="barra-lateral"
+        className="sidebar"
+        ref={sidebarRef}
+        aria-label="Barra lateral"
+        {...(focus ? { inert: true } : {})}
+      >
+        <div className="sidebar-top">
+          <Link to="/" className="brand" aria-label="Cortex, ir para o início">
+            Cortex
+          </Link>
+          <button
+            type="button"
+            className="icon-btn sidebar-close"
+            aria-label="Fechar menu"
+            onClick={() => setMenuOpen(false)}
+          >
+            <X {...ICON} />
           </button>
         </div>
-      </header>
-      <main className="content">
-        <Suspense
-          fallback={
-            <p className="status" role="status">
-              Carregando…
-            </p>
-          }
-        >
-          <Outlet />
-        </Suspense>
-      </main>
+
+        <button type="button" className="side-search" onClick={goSearch} data-label="Buscar">
+          <Search {...ICON} />
+          <span className="side-label">Buscar</span>
+          <kbd aria-hidden="true">/</kbd>
+        </button>
+
+        <nav aria-label="Principal" className="side-nav">
+          {GROUPS.map((g) => (
+            <div key={g.title} className="side-group">
+              <h2 className="side-heading">{g.title}</h2>
+              <ul>
+                {g.items.map((l) => (
+                  <li key={l.to}>
+                    <NavLink to={l.to} end={l.end} data-label={l.label}>
+                      {l.icon}
+                      <span className="side-label">{l.label}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="side-foot">
+          <NavLink to="/settings" data-label="Configurações" className="side-item">
+            <Settings {...ICON} />
+            <span className="side-label">Configurações</span>
+          </NavLink>
+          <button type="button" className="side-item" onClick={toggle} data-label="Alternar tema">
+            {theme === 'dark' ? <Sun {...ICON} /> : <Moon {...ICON} />}
+            <span className="side-label">{theme === 'dark' ? 'Tema claro' : 'Tema escuro'}</span>
+          </button>
+          <button
+            type="button"
+            className="side-item"
+            onClick={() => void onLogout()}
+            data-label="Sair"
+          >
+            <LogOut {...ICON} />
+            <span className="side-label">Sair</span>
+          </button>
+        </div>
+      </aside>
+
+      <div className="shell-main">
+        {focus && (
+          <div className="focus-bar">
+            <Link to={focus.exit} className="button ghost sm">
+              <ArrowLeft size={18} strokeWidth={1.75} aria-hidden="true" />
+              Sair do modo foco
+            </Link>
+            <span className="focus-title">{focus.title}</span>
+            <span className="focus-spacer" aria-hidden="true" />
+          </div>
+        )}
+        <main id="conteudo" className="content" tabIndex={-1}>
+          <Suspense
+            fallback={
+              <p className="status" role="status">
+                Carregando…
+              </p>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
 }
