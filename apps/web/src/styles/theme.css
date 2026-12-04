@@ -888,3 +888,72 @@ input[type='radio'] {
     font-size: 1.15rem;
   }
 }
+
+/* ---- Progresso e sessões de estudo (MVP 3b) ---- */
+.table select {
+  width: auto;
+  min-width: 10rem;
+}
+
+.table th.wrap {
+  white-space: normal;
+  min-width: 12rem;
+  font-weight: 400;
+}
+
+.domain-h {
+  margin: 0.5rem 0 0;
+  font-size: 1rem;
+}
+
+.prova-count {
+  font-size: 1.8rem;
+}
+
+.prova-small {
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.sw-time {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.evo-chart {
+  width: 100%;
+  max-width: 40rem;
+  height: auto;
+}
+
+.evo-text {
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.evo-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.evo-pass {
+  stroke: var(--danger-text);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+
+.evo-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.evo-dot.ok {
+  fill: var(--accent);
+}
+
+.evo-dot.bad {
+  fill: var(--surface);
+  stroke: var(--danger-text);
+  stroke-width: 2;
+}

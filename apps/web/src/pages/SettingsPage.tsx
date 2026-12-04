@@ -32,6 +32,7 @@ export function SettingsPage() {
 function SettingsForm({ initial }: { initial: Settings }) {
   const [newLimit, setNewLimit] = useState(String(initial.dailyNewLimit));
   const [reviewLimit, setReviewLimit] = useState(String(initial.dailyReviewLimit));
+  const [goal, setGoal] = useState(String(initial.dailyStudyGoalMin));
   const [tz, setTz] = useState(initial.timezone);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,9 +50,11 @@ function SettingsForm({ initial }: { initial: Settings }) {
         dailyNewLimit: Number(newLimit),
         dailyReviewLimit: Number(reviewLimit),
         timezone: tz,
+        dailyStudyGoalMin: Number(goal),
       });
       setNewLimit(String(s.dailyNewLimit));
       setReviewLimit(String(s.dailyReviewLimit));
+      setGoal(String(s.dailyStudyGoalMin));
       setTz(s.timezone);
       setSaved(true);
     } catch (err) {
@@ -84,6 +87,20 @@ function SettingsForm({ initial }: { initial: Settings }) {
         onChange={(e) => setReviewLimit(e.target.value)}
         required
       />
+      <label htmlFor="s-goal">Meta diária de estudo (minutos)</label>
+      <input
+        id="s-goal"
+        type="number"
+        min={0}
+        max={1440}
+        value={goal}
+        onChange={(e) => setGoal(e.target.value)}
+        aria-describedby="s-goal-help"
+        required
+      />
+      <p id="s-goal-help" className="muted">
+        De 0 a 1440. Use 0 para desligar a meta.
+      </p>
       <label htmlFor="s-tz">Fuso horário</label>
       {hasList ? (
         <select id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)}>

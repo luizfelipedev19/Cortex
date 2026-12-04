@@ -11,6 +11,8 @@ const LINKS = [
   { to: '/questions', label: 'Questões' },
   { to: '/review', label: 'Revisar' },
   { to: '/exams', label: 'Simulados' },
+  { to: '/progress', label: 'Progresso' },
+  { to: '/study', label: 'Estudo' },
   { to: '/search', label: 'Buscar' },
   { to: '/tracks', label: 'Trilhas' },
   { to: '/settings', label: 'Configurações' },
