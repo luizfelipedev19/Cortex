@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { EXAM_MAX_QUESTIONS, EXAM_MAX_TIME_S } from '../lib/exam-clock.js';
 import { isoDate } from './common.js';
 
 const nameSchema = z.string().trim().min(1).max(200);
@@ -12,8 +13,8 @@ export const domainSchema = z.object({
 });
 
 const scoreValue = z.number().int().min(0).max(100_000);
-const examQuestionCountSchema = z.number().int().min(1).max(200);
-const examTimeLimitSchema = z.number().int().min(60).max(21_600);
+const examQuestionCountSchema = z.number().int().min(1).max(EXAM_MAX_QUESTIONS);
+const examTimeLimitSchema = z.number().int().min(60).max(EXAM_MAX_TIME_S);
 
 export const trackSchema = z.object({
   id: z.uuid(),
@@ -97,6 +98,6 @@ export type TopicsResponse = z.infer<typeof topicsResponseSchema>;
 export type CreateTopic = z.infer<typeof createTopicSchema>;
 export type UpdateTopic = z.infer<typeof updateTopicSchema>;
 export type TopicStatus = z.infer<typeof topicStatusSchema>;
-export type Tag =z.infer<typeof tagSchema>;
+export type Tag = z.infer<typeof tagSchema>;
 export type TagsQuery = z.infer<typeof tagsQuerySchema>;
 export type TagsResponse = z.infer<typeof tagsResponseSchema>;

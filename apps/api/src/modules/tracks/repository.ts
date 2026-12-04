@@ -4,6 +4,16 @@ const withDomains = {
   domains: { orderBy: [{ position: 'asc' }, { name: 'asc' }] },
 } satisfies Prisma.TrackInclude;
 
+type Tx = Prisma.TransactionClient;
+
+const lockTrack = (tx: Tx, id: string) =>
+  tx.$queryRaw<{ id: string }[]>`SELECT id FROM tracks WITH (UPDLOCK, HOLDLOCK) WHERE id = ${id}`;
+
+async function lockAndFind(tx: Tx, id: string) {
+  if ((await lockTrack(tx, id)).length === 0) return null;
+  return tx.track.findUnique({ where: { id }, include: withDomains });
+}
+
 export function createTracksRepository(prisma: PrismaClient) {
   return {
     list: () =>
@@ -11,13 +21,26 @@ export function createTracksRepository(prisma: PrismaClient) {
     findById: (id: string) => prisma.track.findUnique({ where: { id }, include: withDomains }),
     create: (data: { name: string; description?: string | null }) =>
       prisma.track.create({ data, include: withDomains }),
-    async update(id: string, data: Prisma.TrackUncheckedUpdateInput) {
-      return prisma.track.update({ where: { id }, data, include: withDomains });
-    },
+    // Lê, valida e grava na MESMA tx com a linha travada: PATCHes concorrentes não validam sobre valores velhos.
+    // `build` recebe a trilha atual e devolve os dados (ou lança). null = trilha não existe.
+    update: (
+      id: string,
+      build: (cur: NonNullable<Awaited<ReturnType<typeof lockAndFind>>>) => Prisma.TrackUncheckedUpdateInput,
+    ) =>
+      prisma.$transaction(
+        async (tx) => {
+          const cur = await lockAndFind(tx, id);
+          if (!cur) return null;
+          return tx.track.update({ where: { id }, data: build(cur), include: withDomains });
+        },
+        { timeout: 30_000 },
+      ),
     // Sessões e topics antes da trilha (FK NoAction); parent_id é anulado antes porque auto-relação também é NoAction.
     // exams/exam_questions caem em cascata.
     remove: (id: string) =>
       prisma.$transaction(async (tx) => {
+        // Mesmo lock da criação de simulado (que trava a trilha e depois lê topics): ordem única, sem ciclo de espera.
+        await lockTrack(tx, id);
         await tx.studySession.deleteMany({ where: { trackId: id } });
         await tx.topic.updateMany({ where: { trackId: id }, data: { parentId: null } });
         await tx.topic.deleteMany({ where: { trackId: id } });

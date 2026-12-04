@@ -3,13 +3,38 @@ import { AppError } from '../../lib/errors.js';
 
 export type Db = PrismaClient | Prisma.TransactionClient;
 
-// Deadlock/falha de serialização do SQL Server (1205) vira 409, não 500.
-export function conflictTo409(e: unknown): never {
-  const conflict =
-    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034') ||
-    /deadlock|1205/i.test(e instanceof Error ? e.message : '');
-  throw conflict ? new AppError(409, 'exam_conflict') : e;
+const SQL_DEADLOCK = 1205;
+
+// Código nativo do SQL Server quando o erro vem do driver direto ou embrulhado pelo adapter do Prisma.
+function nativeCode(e: unknown): number | undefined {
+  const err = e as {
+    number?: number;
+    originalError?: { number?: number };
+    meta?: { driverAdapterError?: { cause?: { originalCode?: number | string; number?: number } } };
+  };
+  const cause = err.meta?.driverAdapterError?.cause;
+  const raw = err.number ?? err.originalError?.number ?? cause?.number ?? cause?.originalCode;
+  return raw === undefined ? undefined : Number(raw);
 }
+
+// Deadlock/serialização (P2034 ou 1205) → 409 exam_busy; pool esgotado (P2028) → 503 server_busy.
+export function dbErrorToHttp(e: unknown): never {
+  if (e instanceof AppError) throw e;
+  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2028') {
+    throw new AppError(503, 'server_busy');
+  }
+  if (
+    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034') ||
+    nativeCode(e) === SQL_DEADLOCK
+  ) {
+    throw new AppError(409, 'exam_busy');
+  }
+  throw e;
+}
+
+// elapsed_ms é INT: um exame sem limite esquecido por mais de ~24,8 dias estouraria a coluna.
+export const MAX_ELAPSED_MS = 2_147_483_647;
+export const clampElapsedMs = (ms: number): number => Math.min(Math.max(0, ms), MAX_ELAPSED_MS);
 
 export const BATCH = 100;
 export const chunk = <T>(arr: readonly T[], size = BATCH): T[][] => {
@@ -80,8 +105,12 @@ export function createExamsRepository(prisma: PrismaClient) {
     findExamsByIds: (db: Db, ids: string[]) => db.exam.findMany({ where: { id: { in: ids } } }),
     activeInTrack: (db: Db, trackId: string) =>
       db.exam.findMany({ where: { trackId, status: { in: ACTIVE_STATUSES } }, select: { id: true } }),
+    // Toda escrita de elapsed_ms passa pelo clamp aqui.
     updateExam: (db: Db, id: string, data: Prisma.ExamUncheckedUpdateInput) =>
-      db.exam.update({ where: { id }, data }),
+      db.exam.update({
+        where: { id },
+        data: typeof data.elapsedMs === 'number' ? { ...data, elapsedMs: clampElapsedMs(data.elapsedMs) } : data,
+      }),
 
     async list(where: Prisma.ExamWhereInput, skip: number, take: number) {
       const [items, total] = await Promise.all([
@@ -215,10 +244,32 @@ export function createExamsRepository(prisma: PrismaClient) {
         where: { id },
         select: { type: true, statementMd: true, explanationMd: true, topicId: true },
       }),
+    // updateMany: um UPDATE só (update() adiciona SELECT antes e depois).
     setCardId: (db: Db, id: string, cardId: string) =>
-      db.examQuestion.update({ where: { id }, data: { cardId } }),
+      db.examQuestion.updateMany({ where: { id }, data: { cardId } }),
     liveOptions: (db: Db, ids: string[]) =>
       db.questionOption.findMany({ where: { id: { in: ids } }, select: { id: true, textMd: true } }),
+
+    // Em lote (≤ BATCH ids por consulta) para a geração de flashcards.
+    liveQuestions: async (db: Db, ids: string[]) => {
+      const out = [];
+      for (const part of chunk(ids)) {
+        out.push(
+          ...(await db.question.findMany({
+            where: { id: { in: part } },
+            select: { id: true, statementMd: true, explanationMd: true, topicId: true },
+          })),
+        );
+      }
+      return out;
+    },
+    liveOptionsBatch: async (db: Db, ids: string[]) => {
+      const out: { id: string; textMd: string }[] = [];
+      for (const part of chunk(ids)) {
+        out.push(...(await db.questionOption.findMany({ where: { id: { in: part } }, select: { id: true, textMd: true } })));
+      }
+      return out;
+    },
   };
 }
 

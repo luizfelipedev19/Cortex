@@ -56,16 +56,15 @@ export function createTracksService(prisma: PrismaClient) {
       return toTrack(await repo.create({ name: input.name, description: input.description }));
     },
     async update(id: string, input: UpdateTrack): Promise<Track> {
-      const cur = await requireTrack(id);
-      const scaleError = validateScale({
-        min: input.scoreMin ?? cur.scoreMin,
-        pass: input.passScore ?? cur.passScore,
-        max: input.scoreMax ?? cur.scoreMax,
-        target: input.targetScore !== undefined ? input.targetScore : cur.targetScore,
-      });
-      if (scaleError) throw new AppError(400, scaleError);
-      return toTrack(
-        await repo.update(id, {
+      const row = await repo.update(id, (cur) => {
+        const scaleError = validateScale({
+          min: input.scoreMin ?? cur.scoreMin,
+          pass: input.passScore ?? cur.passScore,
+          max: input.scoreMax ?? cur.scoreMax,
+          target: input.targetScore !== undefined ? input.targetScore : cur.targetScore,
+        });
+        if (scaleError) throw new AppError(400, scaleError);
+        return {
           name: input.name,
           description: input.description,
           examDate: input.examDate === undefined ? undefined : input.examDate && new Date(`${input.examDate}T00:00:00Z`),
@@ -75,8 +74,10 @@ export function createTracksService(prisma: PrismaClient) {
           scoreMax: input.scoreMax,
           examQuestionCount: input.examQuestionCount,
           examTimeLimitS: input.examTimeLimitS,
-        }),
-      );
+        };
+      });
+      if (!row) throw notFound();
+      return toTrack(row);
     },
     async remove(id: string): Promise<void> {
       await requireTrack(id);

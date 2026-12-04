@@ -35,9 +35,10 @@ import { effectiveDomainMap } from '../../lib/topic-domain.js';
 import { insertCardTx } from '../cards/repository.js';
 import { studyDayDate } from '../review/service.js';
 import { getSettings } from '../settings/service.js';
+import { upsertTagIds } from '../tags/repository.js';
 import {
   ACTIVE_STATUSES,
-  conflictTo409,
+  dbErrorToHttp,
   createExamsRepository,
   type Db,
   type NewExamQuestion,
@@ -48,7 +49,7 @@ type Tx = Prisma.TransactionClient;
 type Track = NonNullable<Awaited<ReturnType<ReturnType<typeof createExamsRepository>['findTrack']>>>;
 
 const EXPIRED = Symbol('expired');
-const MAX_CARD_FRONT = 20_000;
+const MAX_CARD_MD = 20_000;
 
 // crypto.randomInt como () => number em [0, 1): 48 bits é o teto do randomInt.
 const RANGE = 2 ** 48 - 1;
@@ -177,7 +178,7 @@ export function createExamsService(prisma: PrismaClient) {
         return fn(tx, exam, now);
       });
     } catch (e) {
-      conflictTo409(e);
+      dbErrorToHttp(e);
     }
     if (out === EXPIRED) throw new AppError(409, 'exam_finished');
     return out;
@@ -383,7 +384,8 @@ export function createExamsService(prisma: PrismaClient) {
     const existing = await repo.findExam(tx, input.examId);
     if (existing) {
       if (existing.trackId !== input.trackId) throw conflictOnCreate();
-      return replay(tx, existing, now);
+      // Replay de um simulado já vencido devolve o estado real (finalizado), não in_progress com 0 restante.
+      return replay(tx, (await settle(tx, existing.id, now)).exam, now);
     }
 
     // Um ativo expirado não bloqueia a criação: é finalizado antes.
@@ -458,9 +460,13 @@ export function createExamsService(prisma: PrismaClient) {
       { dryRun: true; plan: ExamPlan } | { dryRun: false; created: boolean; exam: ExamSession; plan: ExamPlan }
     > {
       if (input.dryRun) {
-        const track = await repo.findTrack(prisma, input.trackId);
-        if (!track) throw notFound();
-        return { dryRun: true, plan: (await selectQuestions(prisma, track, input)).plan };
+        try {
+          const track = await repo.findTrack(prisma, input.trackId);
+          if (!track) throw notFound();
+          return { dryRun: true, plan: (await selectQuestions(prisma, track, input)).plan };
+        } catch (e) {
+          return dbErrorToHttp(e);
+        }
       }
       try {
         const out = await repo.transaction((tx) => createInTx(tx, input, new Date()));
@@ -472,7 +478,7 @@ export function createExamsService(prisma: PrismaClient) {
           if (!existing || existing.trackId !== input.trackId) throw conflictOnCreate();
           return { dryRun: false, ...(await replay(prisma, existing, new Date())) };
         }
-        return conflictTo409(e);
+        return dbErrorToHttp(e);
       }
     },
 
@@ -588,41 +594,54 @@ export function createExamsService(prisma: PrismaClient) {
           }
 
           const skipped: ExamCardsResult['skipped'] = [];
-          const cardIds: string[] = [];
-          for (const item of targets) {
-            if (item.cardId !== null) {
-              skipped.push({ position: item.position, reason: 'already_created' });
-              continue;
-            }
-            const optionIds = parseIds(item.optionIds);
-            const [q, live] = await Promise.all([
-              repo.liveQuestion(tx, item.questionId),
-              repo.liveOptions(tx, optionIds),
-            ]);
-            if (!q) continue;
-            const text = new Map(live.map((o) => [o.id, o.textMd]));
+          const pending = targets.filter((item) => {
+            if (item.cardId === null) return true;
+            skipped.push({ position: item.position, reason: 'already_created' });
+            return false;
+          });
+
+          // Questões e opções em lote: evita ~8 consultas por item dentro da transação.
+          const questions = new Map(
+            (await repo.liveQuestions(tx, [...new Set(pending.map((i) => i.questionId))])).map((q) => [q.id, q]),
+          );
+          const optionText = new Map(
+            (await repo.liveOptionsBatch(tx, pending.flatMap((i) => parseIds(i.optionIds)))).map((o) => [o.id, o.textMd]),
+          );
+
+          const drafts: { item: (typeof pending)[number]; frontMd: string; backMd: string; topicId: string | null }[] = [];
+          for (const item of pending) {
+            const q = questions.get(item.questionId);
+            if (!q) throw notFound();
             const { frontMd, backMd } = examItemToCardMd({
               statementMd: q.statementMd,
-              options: optionIds.map((oid) => ({ id: oid, textMd: text.get(oid) ?? '' })),
+              options: parseIds(item.optionIds).map((oid) => ({ id: oid, textMd: optionText.get(oid) ?? '' })),
               correctIds: parseIds(item.correctOptionIds),
               explanationMd: q.explanationMd,
             });
-            if (frontMd.length > MAX_CARD_FRONT) {
+            if (frontMd.length > MAX_CARD_MD || backMd.length > MAX_CARD_MD) {
               skipped.push({ position: item.position, reason: 'too_long' });
               continue;
             }
-            const cardId = await insertCardTx(tx, {
-              type: 'basic',
-              frontMd,
-              backMd,
-              preview: markdownPreview(frontMd),
-              topicId: q.topicId,
-              noteId: null,
-              tags: ['simulado'],
-              variants: ['fwd'],
-            });
-            await repo.setCardId(tx, item.id, cardId);
-            cardIds.push(cardId);
+            drafts.push({ item, frontMd, backMd, topicId: q.topicId });
+          }
+
+          const cardIds: string[] = [];
+          if (drafts.length > 0) {
+            const tagIds = await upsertTagIds(tx, ['simulado']);
+            for (const { item, frontMd, backMd, topicId } of drafts) {
+              const cardId = await insertCardTx(tx, {
+                type: 'basic',
+                frontMd,
+                backMd,
+                preview: markdownPreview(frontMd),
+                topicId,
+                noteId: null,
+                tagIds,
+                variants: ['fwd'],
+              });
+              await repo.setCardId(tx, item.id, cardId);
+              cardIds.push(cardId);
+            }
           }
           return { created: cardIds.length, skipped, cardIds };
         },
