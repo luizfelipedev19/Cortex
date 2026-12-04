@@ -37,6 +37,8 @@ const MESSAGES: Record<string, string> = {
   exam_paused: 'O simulado está pausado. Retome para continuar.',
   exam_not_active: 'O simulado não está mais ativo.',
   exam_not_finished: 'O simulado ainda não foi finalizado.',
+  exam_busy: 'O simulado está ocupado; tente de novo em instantes.',
+  server_busy: 'Servidor ocupado; tente de novo em instantes.',
   no_questions: 'Não há questões disponíveis com esses filtros.',
   no_domain_weights: 'Os domínios desta trilha não têm pesos. Defina os pesos ou use o modo Personalizado.',
   topics_not_allowed: 'Temas só podem ser escolhidos no modo Personalizado.',

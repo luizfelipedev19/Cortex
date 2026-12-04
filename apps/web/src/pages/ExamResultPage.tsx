@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { createExamCards, getExamQuestion, getExamResult } from '../api/exams';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { cardsResultText } from './examLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -77,6 +78,8 @@ export function ExamResultPage() {
   const [cards, setCards] = useState<ExamCardsResult | null>(null);
   const [cardsError, setCardsError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // Itens too_long continuam com cardId null no servidor; lembrar deles evita reabilitar o botão em vão.
+  const [tooLong, setTooLong] = useState<ReadonlySet<number>>(new Set());
 
   if (error !== null) {
     const notFinished = error instanceof ApiError && error.error === 'exam_not_finished';
@@ -116,13 +119,16 @@ export function ExamResultPage() {
   const { score, byDomain, items, exam } = data;
   const wrong = items.filter((i) => !i.isCorrect);
   const pending = wrong.filter((i) => i.cardId === null);
-  const cardsDisabled = busy || pending.length === 0 || cards !== null;
+  const actionable = pending.filter((i) => !tooLong.has(i.position));
+  const cardsDisabled = busy || actionable.length === 0 || cards !== null;
 
   async function onCards() {
     setBusy(true);
     setCardsError(null);
     try {
-      setCards(await createExamCards(id));
+      const r = await createExamCards(id);
+      setCards(r);
+      setTooLong(new Set(r.skipped.filter((x) => x.reason === 'too_long').map((x) => x.position)));
       reload();
     } catch (err) {
       setCardsError(errorText(err));
@@ -217,9 +223,15 @@ export function ExamResultPage() {
         {wrong.length > 0 && pending.length === 0 && cards === null && (
           <p className="muted">Os flashcards das erradas já foram gerados.</p>
         )}
+        {cards && pending.length > 0 && actionable.length === 0 && (
+          <p className="muted">
+            {tooLong.size} {tooLong.size === 1 ? 'item longo demais não gera' : 'itens longos demais não geram'} card;
+            não há mais nada a gerar.
+          </p>
+        )}
         {cards && (
           <p className="success" role="status">
-            {cards.created} cards criados, {cards.skipped.length} já existiam ou foram puladas.{' '}
+            {cardsResultText(cards)}{' '}
             <Link to="/cards">Ver cards</Link>
           </p>
         )}

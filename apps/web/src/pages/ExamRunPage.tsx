@@ -12,18 +12,15 @@ import {
 } from '../api/exams';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText } from '../hooks/useLoad';
+import { ExamTimer, NavGrid } from './ExamParts';
 import {
-  applySelection,
   canSelect,
-  displayElapsed,
-  displayRemaining,
   finishConfirmText,
-  formatClock,
   keyToAction,
   navSummary,
   nextUnanswered,
 } from './examLogic';
-import { isTextTarget } from './practiceLogic';
+import { isTextTarget, toggleSelection } from './practiceLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { createSaveQueue } from './requestGate';
 import type { SaveOutcome } from './requestGate';
@@ -32,8 +29,6 @@ interface Local {
   selected: string[];
   flagged: boolean;
 }
-
-const LOW_TIME_MS = 5 * 60_000;
 
 export function ExamRunPage() {
   const { id = '' } = useParams();
@@ -46,7 +41,6 @@ function ExamRun({ id }: { id: string }) {
   const [sp, setSp] = useSearchParams();
   const [session, setSession] = useState<ExamSession | null>(null);
   const [receivedAt, setReceivedAt] = useState(0);
-  const [now, setNow] = useState(() => Date.now());
   const [loadError, setLoadError] = useState<unknown>(null);
   const [view, setView] = useState<ExamQuestionView | null>(null);
   const [viewError, setViewError] = useState<unknown>(null);
@@ -56,6 +50,7 @@ function ExamRun({ id }: { id: string }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [expired, setExpired] = useState(false);
   const [expireTick, setExpireTick] = useState(0);
   const [reloadTick, setReloadTick] = useState(0);
   const localRef = useRef<Local>(local);
@@ -85,7 +80,7 @@ function ExamRun({ id }: { id: string }) {
       }
       setSession(s);
       setReceivedAt(Date.now());
-      setNow(Date.now());
+      setExpired(false);
     },
     [queue, goResult],
   );
@@ -143,20 +138,11 @@ function ExamRun({ id }: { id: string }) {
   const position = Math.min(Math.max(0, Number(sp.get('q')) || 0), Math.max(0, count - 1));
   const running = status === 'in_progress';
 
-  // Relógio de exibição: só interpola entre respostas do servidor.
-  useEffect(() => {
-    if (!running) return;
-    const t = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(t);
-  }, [running]);
-
-  const remaining = session ? displayRemaining(session.clock, receivedAt, now, running) : null;
-  const elapsed = session ? displayElapsed(session.clock, receivedAt, now, running) : 0;
-  const expired = running && remaining !== null && remaining <= 0;
+  const onExpire = useCallback(() => setExpired(true), []);
 
   // Tempo zerado: o servidor decide (há carência); consulta até ele finalizar.
   useEffect(() => {
-    if (!expired) return;
+    if (!expired || !running) return;
     let cancelled = false;
     const t = setTimeout(() => {
       refresh()
@@ -169,7 +155,7 @@ function ExamRun({ id }: { id: string }) {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [expired, expireTick, refresh]);
+  }, [expired, running, expireTick, refresh]);
 
   // Carrega a questão corrente (uma por vez). Em pausa o servidor recusa e o conteúdo some.
   useEffect(() => {
@@ -205,7 +191,8 @@ function ExamRun({ id }: { id: string }) {
     if (view) headingRef.current?.focus();
   }, [view?.position]);
 
-  const blocked = finishing || !running || !view;
+  // busy: a pausa/retomada em curso não pode correr em paralelo com um PUT de resposta (409).
+  const blocked = finishing || busy || !running || !view;
 
   function commit(selected: string[], flagged: boolean) {
     if (!view) return;
@@ -232,7 +219,7 @@ function ExamRun({ id }: { id: string }) {
     if (blocked || !view) return;
     const cur = localRef.current;
     if (!canSelect(view.type, cur.selected, view.selectCount, optionId)) return;
-    commit(applySelection(view.type, cur.selected, view.selectCount, optionId), cur.flagged);
+    commit(toggleSelection(cur.selected, optionId, view.type, view.selectCount), cur.flagged);
   }
 
   function toggleFlag() {
@@ -247,7 +234,7 @@ function ExamRun({ id }: { id: string }) {
   }
 
   async function goTo(p: number) {
-    if (!session || finishing || p < 0 || p >= count || p === position) return;
+    if (!session || finishing || busy || p < 0 || p >= count || p === position) return;
     if (!(await settle())) return;
     setNotice(null);
     setSp({ q: String(p) }, { replace: true });
@@ -283,7 +270,6 @@ function ExamRun({ id }: { id: string }) {
     setActionError(null);
     try {
       applySession(await resumeExam(id));
-      setReloadTick((t) => t + 1);
     } catch (err) {
       onApiAction(err);
     } finally {
@@ -320,6 +306,8 @@ function ExamRun({ id }: { id: string }) {
     goTo,
     options: view?.options.map((o) => o.id) ?? [],
   };
+  // Identidade estável para o NavGrid memoizado; sempre chama o goTo da render mais recente.
+  const goToStable = useCallback((p: number) => void live.current.goTo(p), []);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -387,20 +375,19 @@ function ExamRun({ id }: { id: string }) {
   const summary = navSummary(session.items);
   const nextEmpty = nextUnanswered(session.items, position);
   const multiple = view?.type === 'multiple';
-  const low = remaining !== null && remaining <= LOW_TIME_MS;
+  const locked = finishing || busy;
 
   return (
     <div className="page stack">
       <div className="page-head">
         <h1>Simulado</h1>
-        <div className="exam-timer" role="timer" aria-label={remaining === null ? 'Tempo decorrido' : 'Tempo restante'}>
-          <span className="muted">{remaining === null ? 'Decorrido' : 'Restante'}</span>{' '}
-          <strong className={low ? 'exam-time low' : 'exam-time'}>
-            {low && <span aria-hidden="true">⚠ </span>}
-            {formatClock(remaining ?? elapsed)}
-          </strong>
-          {paused && <span className="chip">Pausado</span>}
-        </div>
+        <ExamTimer
+          clock={session.clock}
+          receivedAt={receivedAt}
+          running={running}
+          paused={paused}
+          onExpire={onExpire}
+        />
       </div>
 
       {notice && (
@@ -489,7 +476,7 @@ function ExamRun({ id }: { id: string }) {
                   </p>
                 )}
                 <LazyMarkdown source={view.statementMd} />
-                <fieldset className="practice-options" disabled={finishing}>
+                <fieldset className="practice-options" disabled={locked}>
                   <legend>
                     {multiple && view.selectCount !== null
                       ? `Selecione ${view.selectCount}`
@@ -531,7 +518,7 @@ function ExamRun({ id }: { id: string }) {
                   <button
                     type="button"
                     aria-pressed={local.flagged}
-                    disabled={finishing}
+                    disabled={locked}
                     onClick={toggleFlag}
                   >
                     {local.flagged ? '⚑ Marcada para revisar' : '⚐ Marcar para revisar'}{' '}
@@ -540,7 +527,7 @@ function ExamRun({ id }: { id: string }) {
                   {local.selected.length > 0 && (
                     <button
                       type="button"
-                      disabled={finishing}
+                      disabled={locked}
                       onClick={() => commit([], localRef.current.flagged)}
                     >
                       Limpar resposta
@@ -552,19 +539,19 @@ function ExamRun({ id }: { id: string }) {
           </div>
 
           <div className="exam-nav">
-            <button type="button" disabled={position <= 0 || finishing} onClick={() => void goTo(position - 1)}>
+            <button type="button" disabled={position <= 0 || locked} onClick={() => void goTo(position - 1)}>
               ← Anterior
             </button>
             <button
               type="button"
-              disabled={nextEmpty === null || finishing}
+              disabled={nextEmpty === null || locked}
               onClick={() => nextEmpty !== null && void goTo(nextEmpty)}
             >
               Próxima em branco
             </button>
             <button
               type="button"
-              disabled={position >= count - 1 || finishing}
+              disabled={position >= count - 1 || locked}
               onClick={() => void goTo(position + 1)}
             >
               Próxima →
@@ -576,32 +563,7 @@ function ExamRun({ id }: { id: string }) {
               {summary.answered} respondidas · {summary.empty} em branco · {summary.flagged} marcadas
               {summary.changed > 0 && ` · ${summary.changed} alteradas`}
             </p>
-            <ol className="exam-grid">
-              {session.items.map((i) => {
-                const label = `Questão ${i.position + 1}: ${i.answered ? 'respondida' : 'em branco'}${
-                  i.flagged ? ', marcada para revisar' : ''
-                }${i.changed ? ', editada durante o simulado' : ''}${i.deleted ? ', excluída' : ''}`;
-                return (
-                  <li key={i.position}>
-                    <button
-                      type="button"
-                      className={`exam-cell${i.answered ? ' answered' : ''}${i.flagged ? ' flagged' : ''}`}
-                      aria-label={label}
-                      aria-current={i.position === position ? 'true' : undefined}
-                      disabled={finishing}
-                      onClick={() => void goTo(i.position)}
-                    >
-                      <span>{i.position + 1}</span>
-                      <span aria-hidden="true" className="exam-marks">
-                        {i.answered ? '✓' : '○'}
-                        {i.flagged ? '⚑' : ''}
-                        {i.changed || i.deleted ? '✎' : ''}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ol>
+            <NavGrid items={session.items} position={position} disabled={locked} onGo={goToStable} />
             <p className="muted exam-legend">
               ✓ respondida · ○ em branco · ⚑ marcada · ✎ editada ou excluída
             </p>
