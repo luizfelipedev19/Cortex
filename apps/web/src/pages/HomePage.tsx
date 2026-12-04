@@ -10,6 +10,7 @@ import {
 import { Link } from 'react-router';
 import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
+import { TodayPlan } from '../components/TodayPlan';
 import { WelcomePopup } from '../components/WelcomePopup';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { greetingFor, motivationFor } from './greeting';
@@ -193,6 +194,7 @@ export function HomePage() {
             </div>
           </section>
 
+          <TodayPlan />
           <GoalBlock goal={data.studyGoal} />
         </>
       )}

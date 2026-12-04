@@ -9,6 +9,7 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NoteEditPage } from './pages/NoteEditPage';
 import { NotesListPage } from './pages/NotesListPage';
+import { PlanPage } from './pages/PlanPage';
 import { NoteViewPage } from './pages/NoteViewPage';
 import { QuestionEditPage } from './pages/QuestionEditPage';
 import { QuestionPracticePage } from './pages/QuestionPracticePage';
@@ -71,6 +72,7 @@ export function App() {
         <Route path="exams/:id" element={<ExamRunPage />} />
         <Route path="exams/:id/result" element={<ExamResultPage />} />
         <Route path="progress" element={<ProgressPage />} />
+        <Route path="plan" element={<PlanPage />} />
         <Route path="study" element={<StudySessionsPage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />

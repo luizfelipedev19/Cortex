@@ -36,6 +36,7 @@ model Track {
   examTimeLimitS    Int?           @map("exam_time_limit_s")
   exams             Exam[]
   studySessions     StudySession[]
+  planItems         PlanItem[]
 
   @@map("tracks")
 }
@@ -69,6 +70,7 @@ model Topic {
   createdAt      DateTime       @default(now()) @map("created_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
   notes          NoteTopic[]
+  planItems      PlanItem[]
   cards          Card[]
   questions      Question[]
   statusOverride String?        @map("status_override") @db.NVarChar(16)
@@ -380,4 +382,22 @@ model Setting {
   value String @db.NVarChar(4000)
 
   @@map("settings")
+}
+
+model PlanItem {
+  id        String    @id @default(uuid()) @db.UniqueIdentifier
+  trackId   String    @map("track_id") @db.UniqueIdentifier
+  track     Track     @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  date      DateTime  @db.Date
+  kind      String    @db.NVarChar(8)
+  topicId   String?   @map("topic_id") @db.UniqueIdentifier
+  topic     Topic?    @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  title     String    @db.NVarChar(300)
+  minutes   Int
+  doneAt    DateTime? @map("done_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([trackId, date], map: "plan_items_track_id_date_idx")
+  @@index([date], map: "plan_items_date_idx")
+  @@map("plan_items")
 }

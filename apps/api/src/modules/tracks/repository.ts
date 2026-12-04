@@ -35,13 +35,14 @@ export function createTracksRepository(prisma: PrismaClient) {
         },
         { timeout: 30_000 },
       ),
-    // Sessões e topics antes da trilha (FK NoAction); parent_id é anulado antes porque auto-relação também é NoAction.
+    // Sessões, itens do cronograma e topics antes da trilha (FK NoAction); parent_id é anulado antes porque auto-relação também é NoAction.
     // exams/exam_questions caem em cascata.
     remove: (id: string) =>
       prisma.$transaction(async (tx) => {
         // Mesmo lock da criação de simulado (que trava a trilha e depois lê topics): ordem única, sem ciclo de espera.
         await lockTrack(tx, id);
         await tx.studySession.deleteMany({ where: { trackId: id } });
+        await tx.planItem.deleteMany({ where: { trackId: id } });
         await tx.topic.updateMany({ where: { trackId: id }, data: { parentId: null } });
         await tx.topic.deleteMany({ where: { trackId: id } });
         await tx.track.delete({ where: { id } });

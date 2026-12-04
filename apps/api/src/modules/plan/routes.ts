@@ -1,0 +1,57 @@
+import { z } from 'zod';
+import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
+import {
+  errorResponseSchema,
+  generatePlanResponseSchema,
+  generatePlanSchema,
+  idParamSchema,
+  planItemSchema,
+  planQuerySchema,
+  planResponseSchema,
+  updatePlanItemSchema,
+} from '@cortex/shared';
+import { createPlanService } from './service.js';
+
+export const planRoutes: FastifyPluginAsyncZod = async (app) => {
+  const service = createPlanService(app.prisma);
+  const err = errorResponseSchema;
+
+  app.get(
+    '/plan',
+    { schema: { querystring: planQuerySchema, response: { 200: planResponseSchema } } },
+    async (req) => ({ items: await service.list(req.query) }),
+  );
+
+  app.post(
+    '/tracks/:id/plan/generate',
+    {
+      schema: {
+        params: idParamSchema,
+        body: generatePlanSchema,
+        response: { 200: generatePlanResponseSchema, 400: err, 404: err },
+      },
+    },
+    async (req) => service.generate(req.params.id, req.body),
+  );
+
+  app.delete(
+    '/tracks/:id/plan',
+    { schema: { params: idParamSchema, response: { 204: z.undefined() } } },
+    async (req, reply) => {
+      await service.clear(req.params.id);
+      return reply.code(204).send();
+    },
+  );
+
+  app.patch(
+    '/plan/:id',
+    {
+      schema: {
+        params: idParamSchema,
+        body: updatePlanItemSchema,
+        response: { 200: planItemSchema, 404: err },
+      },
+    },
+    async (req) => service.setDone(req.params.id, req.body.done),
+  );
+};

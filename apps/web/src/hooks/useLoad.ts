@@ -47,6 +47,12 @@ const MESSAGES: Record<string, string> = {
   invalid_position: 'Posição de questão inválida.',
   invalid_scale: 'Escala inválida: use 0 ≤ mínimo < aprovação ≤ máximo ≤ 100000.',
   invalid_target_score: 'A meta de nota deve estar entre o mínimo e o máximo da escala.',
+  no_exam_date: 'Defina a data da prova da trilha para gerar o cronograma.',
+  exam_in_past: 'A data da prova já passou. Atualize-a na trilha.',
+  folder_not_empty: 'A pasta não está vazia. Mova ou exclua o conteúdo antes.',
+  folder_cycle: 'Uma pasta não pode ser movida para dentro dela mesma.',
+  folder_too_deep: 'Limite de níveis de pastas atingido.',
+  invalid_folder: 'A pasta escolhida não existe mais.',
   not_found: 'Item não encontrado.',
   network_error: 'Sem conexão com o servidor. Tente novamente.',
 };

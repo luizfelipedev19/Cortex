@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  CalendarDays,
   Brain,
   ChartNoAxesColumn,
   CircleQuestionMark,
@@ -39,6 +40,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Estudar',
     items: [
+      { to: '/plan', label: 'Cronograma', icon: <CalendarDays {...ICON} /> },
       { to: '/review', label: 'Revisar', icon: <Brain {...ICON} /> },
       { to: '/cards', label: 'Cards', icon: <Layers {...ICON} /> },
       { to: '/questions', label: 'Questões', icon: <CircleQuestionMark {...ICON} /> },
