@@ -18,6 +18,9 @@ import {
 } from '@cortex/shared';
 import { createExamsService } from './service.js';
 
+// Criação de simulado e geração de cards são caras (seleção/lote em transação): 30 por minuto por IP.
+const LIMIT = { max: 30, timeWindow: '1 minute' };
+
 const createdSchema = z.object({ exam: examSessionSchema, plan: examPlanSchema });
 
 export const examsRoutes: FastifyPluginAsyncZod = async (app) => {
@@ -27,6 +30,7 @@ export const examsRoutes: FastifyPluginAsyncZod = async (app) => {
   app.post(
     '/exams',
     {
+      config: { rateLimit: LIMIT },
       schema: {
         body: createExamSchema,
         response: {
@@ -35,6 +39,7 @@ export const examsRoutes: FastifyPluginAsyncZod = async (app) => {
           400: err,
           404: err,
           409: err,
+          503: err,
         },
       },
     },
@@ -74,29 +79,30 @@ export const examsRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         params: examPositionParamSchema,
         body: saveExamAnswerSchema,
-        response: { 200: examAnswerSavedSchema, 400: err, 404: err, 409: err },
+        response: { 200: examAnswerSavedSchema, 400: err, 404: err, 409: err, 503: err },
       },
     },
     async (req) => service.save(req.params.id, req.params.position, req.body),
   );
 
-  const stateChange = { params: idParamSchema, response: { 200: examSessionSchema, 404: err, 409: err } };
+  const stateChange = { params: idParamSchema, response: { 200: examSessionSchema, 404: err, 409: err, 503: err } };
   app.post('/exams/:id/pause', { schema: stateChange }, async (req) => service.pause(req.params.id));
   app.post('/exams/:id/resume', { schema: stateChange }, async (req) => service.resume(req.params.id));
 
   app.post(
     '/exams/:id/finish',
-    { schema: { params: idParamSchema, response: { 200: examResultSchema, 404: err, 409: err } } },
+    { schema: { params: idParamSchema, response: { 200: examResultSchema, 404: err, 409: err, 503: err } } },
     async (req) => service.finish(req.params.id),
   );
 
   app.post(
     '/exams/:id/cards',
     {
+      config: { rateLimit: LIMIT },
       schema: {
         params: idParamSchema,
         body: examCardsBodySchema,
-        response: { 200: examCardsResultSchema, 400: err, 404: err, 409: err },
+        response: { 200: examCardsResultSchema, 400: err, 404: err, 409: err, 503: err },
       },
     },
     async (req) => service.createCards(req.params.id, req.body),
@@ -104,7 +110,7 @@ export const examsRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.delete(
     '/exams/:id',
-    { schema: { params: idParamSchema, response: { 204: z.undefined(), 404: err, 409: err } } },
+    { schema: { params: idParamSchema, response: { 204: z.undefined(), 404: err, 409: err, 503: err } } },
     async (req, reply) => {
       await service.abandon(req.params.id);
       return reply.code(204).send();
