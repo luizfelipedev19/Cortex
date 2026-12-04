@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { isDeadlockOrSerialization } from '../../lib/db-errors.js';
 import { AppError } from '../../lib/errors.js';
 import { upsertTagIds } from '../tags/repository.js';
 
@@ -6,10 +7,7 @@ type Db = PrismaClient | Prisma.TransactionClient;
 
 // Deadlock/falha de serialização do SQL Server (1205) vira 409, não 500.
 function conflictTo409(e: unknown): never {
-  const conflict =
-    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034') ||
-    /deadlock|1205/i.test(e instanceof Error ? e.message : '');
-  throw conflict ? new AppError(409, 'question_conflict') : e;
+  throw isDeadlockOrSerialization(e) ? new AppError(409, 'question_conflict') : e;
 }
 
 // Listagens nunca trazem *_md nem search_text.

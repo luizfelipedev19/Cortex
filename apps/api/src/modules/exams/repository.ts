@@ -1,34 +1,14 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { isDeadlockOrSerialization, isPoolExhausted } from '../../lib/db-errors.js';
 import { AppError } from '../../lib/errors.js';
 
 export type Db = PrismaClient | Prisma.TransactionClient;
 
-const SQL_DEADLOCK = 1205;
-
-// Código nativo do SQL Server quando o erro vem do driver direto ou embrulhado pelo adapter do Prisma.
-function nativeCode(e: unknown): number | undefined {
-  const err = e as {
-    number?: number;
-    originalError?: { number?: number };
-    meta?: { driverAdapterError?: { cause?: { originalCode?: number | string; number?: number } } };
-  };
-  const cause = err.meta?.driverAdapterError?.cause;
-  const raw = err.number ?? err.originalError?.number ?? cause?.number ?? cause?.originalCode;
-  return raw === undefined ? undefined : Number(raw);
-}
-
 // Deadlock/serialização (P2034 ou 1205) → 409 exam_busy; pool esgotado (P2028) → 503 server_busy.
 export function dbErrorToHttp(e: unknown): never {
   if (e instanceof AppError) throw e;
-  if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2028') {
-    throw new AppError(503, 'server_busy');
-  }
-  if (
-    (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2034') ||
-    nativeCode(e) === SQL_DEADLOCK
-  ) {
-    throw new AppError(409, 'exam_busy');
-  }
+  if (isPoolExhausted(e)) throw new AppError(503, 'server_busy');
+  if (isDeadlockOrSerialization(e)) throw new AppError(409, 'exam_busy');
   throw e;
 }
 
