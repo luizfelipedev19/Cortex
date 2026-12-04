@@ -1,9 +1,15 @@
-import type { CreateTopic, Topic, UpdateTopic } from '@cortex/shared';
+import type { CreateTopic, Topic, TopicStatus, UpdateTopic } from '@cortex/shared';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { createTopicsRepository } from './repository.js';
 
 type Repo = ReturnType<typeof createTopicsRepository>;
+
+// A coluna é texto no banco; o PATCH só grava valores do enum, então o cast é seguro.
+const toTopic = (t: { statusOverride: string | null } & Omit<Topic, 'statusOverride'>): Topic => ({
+  ...t,
+  statusOverride: t.statusOverride as TopicStatus | null,
+});
 
 export function createTopicsService(prisma: PrismaClient) {
   const repo = createTopicsRepository(prisma);
@@ -35,7 +41,7 @@ export function createTopicsService(prisma: PrismaClient) {
   return {
     async listByTrack(trackId: string): Promise<{ items: Topic[] }> {
       if (!(await repo.trackExists(trackId))) throw notFound();
-      return { items: await repo.listByTrack(trackId) };
+      return { items: (await repo.listByTrack(trackId)).map(toTopic) };
     },
 
     async create(input: CreateTopic): Promise<Topic> {
@@ -43,13 +49,15 @@ export function createTopicsService(prisma: PrismaClient) {
       const parentId = input.parentId ?? null;
       if (input.domainId) await assertDomain(repo, input.domainId, input.trackId);
       if (parentId) await assertParent(repo, parentId, input.trackId);
-      return repo.create({
-        trackId: input.trackId,
-        domainId: input.domainId ?? null,
-        parentId,
-        name: input.name,
-        position: await repo.countSiblings(input.trackId, parentId),
-      });
+      return toTopic(
+        await repo.create({
+          trackId: input.trackId,
+          domainId: input.domainId ?? null,
+          parentId,
+          name: input.name,
+          position: await repo.countSiblings(input.trackId, parentId),
+        }),
+      );
     },
 
     // Checagem de ciclo + update na mesma transação Serializable: dois PATCH concorrentes (A→B e B→A)
@@ -63,7 +71,7 @@ export function createTopicsService(prisma: PrismaClient) {
             if (!topic) throw notFound();
             if (input.domainId) await assertDomain(r, input.domainId, topic.trackId);
             if (input.parentId) await assertParent(r, input.parentId, topic.trackId, id);
-            return r.update(id, input);
+            return toTopic(await r.update(id, input));
           },
           { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
         );

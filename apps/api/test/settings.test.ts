@@ -30,7 +30,7 @@ async function getSettings(): Promise<Settings> {
   const res = await h.api('GET', '/settings');
   expect(res.statusCode).toBe(200);
   const body = res.json() as Record<string, unknown>;
-  expect(Object.keys(body).sort()).toEqual(['dailyNewLimit', 'dailyReviewLimit', 'timezone']);
+  expect(Object.keys(body).sort()).toEqual(['dailyNewLimit', 'dailyReviewLimit', 'dailyStudyGoalMin', 'timezone']);
   return settingsSchema.parse(body);
 }
 
@@ -65,6 +65,7 @@ describe('GET /settings', () => {
         dailyNewLimit: 20,
         dailyReviewLimit: 200,
         timezone: 'America/Sao_Paulo',
+        dailyStudyGoalMin: 0,
       });
       expect(s).toEqual(DEFAULT_SETTINGS);
     } finally {
@@ -118,7 +119,12 @@ describe('PATCH /settings', () => {
       timezone: 'UTC',
     });
     expect(res.statusCode).toBe(200);
-    expect(await getSettings()).toEqual({ dailyNewLimit: 5, dailyReviewLimit: 50, timezone: 'UTC' });
+    expect(await getSettings()).toEqual({
+      dailyNewLimit: 5,
+      dailyReviewLimit: 50,
+      timezone: 'UTC',
+      dailyStudyGoalMin: 0,
+    });
   });
 
   it('body vazio → 200 sem alterar', async () => {
