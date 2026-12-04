@@ -1,6 +1,13 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 
-const topicSelect = { id: true, parentId: true, domainId: true, name: true, position: true } as const;
+const topicSelect = {
+  id: true,
+  parentId: true,
+  domainId: true,
+  name: true,
+  position: true,
+  statusOverride: true,
+} as const;
 
 export function createTopicsRepository(prisma: PrismaClient | Prisma.TransactionClient) {
   return {
@@ -26,7 +33,13 @@ export function createTopicsRepository(prisma: PrismaClient | Prisma.Transaction
     }) => prisma.topic.create({ data, select: topicSelect }),
     update: (
       id: string,
-      data: { domainId?: string | null; parentId?: string | null; name?: string; position?: number },
+      data: {
+        domainId?: string | null;
+        parentId?: string | null;
+        name?: string;
+        position?: number;
+        statusOverride?: string | null;
+      },
     ) => prisma.topic.update({ where: { id }, data, select: topicSelect }),
     countChildren: (parentId: string) => prisma.topic.count({ where: { parentId } }),
     countSiblings: (trackId: string, parentId: string | null) =>

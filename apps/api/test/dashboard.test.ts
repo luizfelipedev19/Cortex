@@ -30,6 +30,7 @@ async function today(): Promise<DashboardToday> {
     'reviewsToday',
     'streak',
     'studiedMs',
+    'studyGoal',
   ]);
   return dashboardTodaySchema.parse(body);
 }

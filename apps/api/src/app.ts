@@ -22,6 +22,8 @@ import { reviewRoutes } from './modules/review/routes.js';
 import { dashboardRoutes } from './modules/dashboard/routes.js';
 import { questionsRoutes } from './modules/questions/routes.js';
 import { examsRoutes } from './modules/exams/routes.js';
+import { statsRoutes } from './modules/stats/routes.js';
+import { studySessionsRoutes } from './modules/study-sessions/routes.js';
 import { questionsTransferRoutes } from './modules/questions/transfer.routes.js';
 import { searchRoutes } from './modules/search/routes.js';
 import { errorsPlugin } from './lib/errors.js';
@@ -72,6 +74,8 @@ export async function buildApp(
       await api.register(dashboardRoutes);
       await api.register(questionsRoutes);
       await api.register(examsRoutes);
+      await api.register(statsRoutes);
+      await api.register(studySessionsRoutes);
       await api.register(questionsTransferRoutes);
       await api.register(searchRoutes);
     },
