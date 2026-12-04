@@ -27,6 +27,16 @@ model Track {
   domains     Domain[]
   topics      Topic[]
 
+  examDate          DateTime?      @map("exam_date") @db.Date
+  targetScore       Int?           @map("target_score")
+  passScore         Int            @default(720) @map("pass_score")
+  scoreMin          Int            @default(100) @map("score_min")
+  scoreMax          Int            @default(1000) @map("score_max")
+  examQuestionCount Int?           @map("exam_question_count")
+  examTimeLimitS    Int?           @map("exam_time_limit_s")
+  exams             Exam[]
+  studySessions     StudySession[]
+
   @@map("tracks")
 }
 
@@ -46,21 +56,23 @@ model Domain {
 }
 
 model Topic {
-  id        String      @id @default(uuid()) @db.UniqueIdentifier
-  trackId   String      @map("track_id") @db.UniqueIdentifier
-  track     Track       @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  domainId  String?     @map("domain_id") @db.UniqueIdentifier
-  domain    Domain?     @relation(fields: [domainId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  parentId  String?     @map("parent_id") @db.UniqueIdentifier
-  parent    Topic?      @relation("TopicTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
-  children  Topic[]     @relation("TopicTree")
-  name      String      @db.NVarChar(200)
-  position  Int         @default(0)
-  createdAt DateTime    @default(now()) @map("created_at")
-  updatedAt DateTime    @updatedAt @map("updated_at")
-  notes     NoteTopic[]
-  cards     Card[]
-  questions Question[]
+  id             String         @id @default(uuid()) @db.UniqueIdentifier
+  trackId        String         @map("track_id") @db.UniqueIdentifier
+  track          Track          @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  domainId       String?        @map("domain_id") @db.UniqueIdentifier
+  domain         Domain?        @relation(fields: [domainId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  parentId       String?        @map("parent_id") @db.UniqueIdentifier
+  parent         Topic?         @relation("TopicTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children       Topic[]        @relation("TopicTree")
+  name           String         @db.NVarChar(200)
+  position       Int            @default(0)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  notes          NoteTopic[]
+  cards          Card[]
+  questions      Question[]
+  statusOverride String?        @map("status_override") @db.NVarChar(16)
+  studySessions  StudySession[]
 
   @@index([trackId, parentId], map: "topics_track_id_parent_id_idx")
   @@index([domainId], map: "topics_domain_id_idx")
@@ -128,21 +140,22 @@ model CardTag {
 }
 
 model Card {
-  id        String       @id @default(uuid()) @db.UniqueIdentifier
-  type      String       @default("basic") @db.NVarChar(16)
-  frontMd   String       @map("front_md") @db.NVarChar(Max)
-  backMd    String       @map("back_md") @db.NVarChar(Max)
-  preview   String       @db.NVarChar(200)
-  noteId    String?      @map("note_id") @db.UniqueIdentifier
-  note      Note?        @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  topicId   String?      @map("topic_id") @db.UniqueIdentifier
-  topic     Topic?       @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  createdAt DateTime     @default(now()) @map("created_at")
-  updatedAt DateTime     @updatedAt @map("updated_at")
-  deletedAt DateTime?    @map("deleted_at")
-  items     ReviewItem[]
-  reviews   CardReview[]
-  tags      CardTag[]
+  id            String         @id @default(uuid()) @db.UniqueIdentifier
+  type          String         @default("basic") @db.NVarChar(16)
+  frontMd       String         @map("front_md") @db.NVarChar(Max)
+  backMd        String         @map("back_md") @db.NVarChar(Max)
+  preview       String         @db.NVarChar(200)
+  noteId        String?        @map("note_id") @db.UniqueIdentifier
+  note          Note?          @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  topicId       String?        @map("topic_id") @db.UniqueIdentifier
+  topic         Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  items         ReviewItem[]
+  reviews       CardReview[]
+  tags          CardTag[]
+  examQuestions ExamQuestion[]
 
   @@index([deletedAt, createdAt], map: "cards_deleted_at_created_at_idx")
   @@index([noteId], map: "cards_note_id_idx")
@@ -216,6 +229,7 @@ model Question {
   options       QuestionOption[]
   tags          QuestionTag[]
   attempts      QuestionAttempt[]
+  examQuestions ExamQuestion[]
 
   @@index([deletedAt, createdAt], map: "questions_deleted_at_created_at_idx")
   @@index([topicId], map: "questions_topic_id_idx")
@@ -266,6 +280,80 @@ model QuestionAttempt {
   @@index([answeredAt], map: "question_attempts_answered_at_idx")
   @@index([studyDay], map: "question_attempts_study_day_idx")
   @@map("question_attempts")
+}
+
+model Exam {
+  id            String         @id @db.UniqueIdentifier
+  trackId       String         @map("track_id") @db.UniqueIdentifier
+  track         Track          @relation(fields: [trackId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  mode          String         @db.NVarChar(16)
+  configJson    String         @map("config_json") @db.NVarChar(Max)
+  status        String         @db.NVarChar(16)
+  finishReason  String?        @map("finish_reason") @db.NVarChar(16)
+  timeLimitS    Int?           @map("time_limit_s")
+  startedAt     DateTime       @map("started_at")
+  resumedAt     DateTime?      @map("resumed_at")
+  elapsedMs     Int            @default(0) @map("elapsed_ms")
+  finishedAt    DateTime?      @map("finished_at")
+  questionCount Int            @map("question_count")
+  totalWeight   Int            @map("total_weight")
+  scaleMin      Int            @map("scale_min")
+  scaleMax      Int            @map("scale_max")
+  passScore     Int            @map("pass_score")
+  earnedWeight  Int?           @map("earned_weight")
+  scorePct      Float?         @map("score_pct")
+  scoreScaled   Int?           @map("score_scaled")
+  passed        Boolean?
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  questions     ExamQuestion[]
+
+  @@index([trackId, status, finishedAt], map: "exams_track_id_status_finished_at_idx")
+  @@map("exams")
+}
+
+model ExamQuestion {
+  id                String    @id @db.UniqueIdentifier
+  examId            String    @map("exam_id") @db.UniqueIdentifier
+  exam              Exam      @relation(fields: [examId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  position          Int
+  questionId        String    @map("question_id") @db.UniqueIdentifier
+  question          Question  @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  questionVersion   Int       @map("question_version")
+  weight            Int
+  optionIds         String    @map("option_ids") @db.NVarChar(1000)
+  correctOptionIds  String    @map("correct_option_ids") @db.NVarChar(1000)
+  // Snapshot sem FK: uma FK criaria um segundo caminho de cascade a partir de tracks.
+  domainId          String?   @map("domain_id") @db.UniqueIdentifier
+  domainName        String?   @map("domain_name") @db.NVarChar(200)
+  selectedOptionIds String?   @map("selected_option_ids") @db.NVarChar(1000)
+  answeredAt        DateTime? @map("answered_at")
+  flagged           Boolean   @default(false)
+  isCorrect         Boolean?  @map("is_correct")
+  cardId            String?   @map("card_id") @db.UniqueIdentifier
+  card              Card?     @relation(fields: [cardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([examId, position], map: "exam_questions_exam_id_position_key")
+  @@map("exam_questions")
+}
+
+model StudySession {
+  id        String   @id @db.UniqueIdentifier
+  trackId   String   @map("track_id") @db.UniqueIdentifier
+  // NoAction (fallback do ADR 0004): Cascade + SetNull em topic = múltiplos caminhos a partir de tracks.
+  track     Track    @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  topicId   String?  @map("topic_id") @db.UniqueIdentifier
+  topic     Topic?   @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  startedAt DateTime @map("started_at")
+  durationS Int      @map("duration_s")
+  studyDay  DateTime @map("study_day") @db.Date
+  note      String?  @db.NVarChar(500)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([trackId, studyDay], map: "study_sessions_track_id_study_day_idx")
+  @@index([studyDay], map: "study_sessions_study_day_idx")
+  @@index([topicId], map: "study_sessions_topic_id_idx")
+  @@map("study_sessions")
 }
 
 model Setting {
