@@ -1,13 +1,14 @@
-import type {
-  CreateDomain,
-  CreateTrack,
-  Domain,
-  Track,
-  UpdateDomain,
-  UpdateTrack,
+import {
+  validateScale,
+  type CreateDomain,
+  type CreateTrack,
+  type Domain,
+  type Track,
+  type UpdateDomain,
+  type UpdateTrack,
 } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
-import { notFound } from '../../lib/errors.js';
+import { AppError, notFound } from '../../lib/errors.js';
 import { createTracksRepository } from './repository.js';
 
 type TrackRow = NonNullable<Awaited<ReturnType<ReturnType<typeof createTracksRepository>['findById']>>>;
@@ -27,6 +28,13 @@ const toTrack = (t: TrackRow): Track => ({
   description: t.description,
   domains: t.domains.map(toDomain),
   weightTotal: t.domains.reduce((sum, d) => sum + d.weightPercent, 0),
+  examDate: t.examDate ? t.examDate.toISOString().slice(0, 10) : null,
+  targetScore: t.targetScore,
+  passScore: t.passScore,
+  scoreMin: t.scoreMin,
+  scoreMax: t.scoreMax,
+  examQuestionCount: t.examQuestionCount,
+  examTimeLimitS: t.examTimeLimitS,
   createdAt: t.createdAt.toISOString(),
   updatedAt: t.updatedAt.toISOString(),
 });
@@ -48,8 +56,27 @@ export function createTracksService(prisma: PrismaClient) {
       return toTrack(await repo.create({ name: input.name, description: input.description }));
     },
     async update(id: string, input: UpdateTrack): Promise<Track> {
-      await requireTrack(id);
-      return toTrack(await repo.update(id, { name: input.name, description: input.description }));
+      const cur = await requireTrack(id);
+      const scaleError = validateScale({
+        min: input.scoreMin ?? cur.scoreMin,
+        pass: input.passScore ?? cur.passScore,
+        max: input.scoreMax ?? cur.scoreMax,
+        target: input.targetScore !== undefined ? input.targetScore : cur.targetScore,
+      });
+      if (scaleError) throw new AppError(400, scaleError);
+      return toTrack(
+        await repo.update(id, {
+          name: input.name,
+          description: input.description,
+          examDate: input.examDate === undefined ? undefined : input.examDate && new Date(`${input.examDate}T00:00:00Z`),
+          targetScore: input.targetScore,
+          passScore: input.passScore,
+          scoreMin: input.scoreMin,
+          scoreMax: input.scoreMax,
+          examQuestionCount: input.examQuestionCount,
+          examTimeLimitS: input.examTimeLimitS,
+        }),
+      );
     },
     async remove(id: string): Promise<void> {
       await requireTrack(id);
