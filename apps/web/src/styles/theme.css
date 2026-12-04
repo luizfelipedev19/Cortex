@@ -1399,36 +1399,244 @@ form.stack,
 }
 
 /* Login */
-.card-page {
+.auth {
   display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   min-height: 100dvh;
-  padding: 1.5rem;
-  place-items: center;
   background: var(--bg);
 }
 
-.login {
-  width: 100%;
-  max-width: 24rem;
+/* Painel de marca: escuro nos dois temas, com os anéis de progresso ao fundo. */
+.auth-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: clamp(1.75rem, 5vw, 4rem);
+  overflow: hidden;
+  color: var(--side-ink);
+  background: var(--side-bg);
 }
 
-.login-brand {
-  margin-bottom: 2rem;
+/* Anéis no canto superior direito, longe do texto, que fica embaixo à esquerda. */
+.auth-art {
+  position: absolute;
+  top: -28%;
+  right: -24%;
+  width: min(110%, 820px);
+  height: auto;
+  pointer-events: none;
+}
+
+.auth-art-tracks circle {
+  stroke: rgba(255, 255, 255, 0.07);
+}
+
+.auth-art-arc {
+  stroke-dasharray: var(--len) 10000;
+  stroke-dashoffset: 0;
+}
+
+.auth-art-arc-a {
+  --len: 905; /* 72% de 2π·200 */
+  stroke: var(--side-accent);
+}
+
+.auth-art-arc-b {
+  --len: 792; /* 45% de 2π·280 */
+  stroke: rgba(63, 193, 204, 0.4);
+}
+
+.auth-art-arc-c {
+  --len: 452; /* 60% de 2π·120 */
+  stroke: rgba(63, 193, 204, 0.55);
+}
+
+.auth-art-dot {
+  fill: var(--side-accent);
+}
+
+.auth-art-dot-soft {
+  fill: rgba(63, 193, 204, 0.5);
+}
+
+.auth-brand,
+.auth-pitch {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-brand {
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
+  font-size: var(--text-2xl);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  text-align: center;
+  letter-spacing: -0.02em;
+  color: #fff;
 }
 
-.login-brand small {
-  display: block;
-  margin-top: 0.25rem;
+.auth-brand small {
+  display: none;
+  margin-top: 0.125rem;
   font-family: var(--font-ui);
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
   font-weight: 400;
   letter-spacing: 0;
+  color: var(--side-ink-2);
+}
+
+.auth-pitch {
+  max-width: 30rem;
+}
+
+.auth-headline {
+  margin: 0 0 1.75rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.auth-points {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-points li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--text-md);
+}
+
+.auth-points svg {
+  flex: none;
+  color: var(--side-accent);
+}
+
+.auth-panel {
+  display: grid;
+  padding: 2rem 1.5rem;
+  place-items: center;
+  border-left: 1px solid var(--line);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  max-width: 22rem;
+}
+
+.auth-form h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.auth-sub {
+  margin: 0.25rem 0 0.75rem;
   color: var(--ink-2);
+}
+
+.auth-form label {
+  margin-top: 0.875rem;
+}
+
+.auth-submit {
+  width: 100%;
+  margin-top: 1rem;
+  min-height: 2.75rem;
+}
+
+.pw {
+  position: relative;
+}
+
+.pw input {
+  width: 100%;
+  padding-right: 2.75rem;
+}
+
+.pw-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.25rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  place-items: center;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.pw-toggle:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+/* Entrada única: os anéis se desenham uma vez ao abrir a tela. */
+@media (prefers-reduced-motion: no-preference) {
+  .auth-art-arc {
+    animation: auth-draw 1.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .auth-art-arc-b {
+    animation-delay: 0.12s;
+  }
+
+  .auth-art-arc-c {
+    animation-delay: 0.24s;
+  }
+
+  @keyframes auth-draw {
+    from {
+      stroke-dasharray: 0 10000;
+    }
+  }
+}
+
+@media (max-width: 899px) {
+  .auth {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .auth-hero {
+    min-height: 9rem;
+    padding: 1.5rem;
+  }
+
+  .auth-brand small {
+    display: block;
+  }
+
+  .auth-pitch {
+    display: none;
+  }
+
+  .auth-art {
+    top: -60%;
+    right: -12%;
+    width: 62%;
+    opacity: 0.85;
+  }
+
+  .auth-panel {
+    align-items: start;
+    padding-top: 2rem;
+    border-left: 0;
+  }
 }
 
 .card {
