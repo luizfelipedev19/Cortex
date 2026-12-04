@@ -13,13 +13,7 @@ import {
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText } from '../hooks/useLoad';
 import { ExamTimer, NavGrid } from './ExamParts';
-import {
-  canSelect,
-  finishConfirmText,
-  keyToAction,
-  navSummary,
-  nextUnanswered,
-} from './examLogic';
+import { canSelect, finishConfirmText, keyToAction, navSummary, nextUnanswered } from './examLogic';
 import { isTextTarget, toggleSelection } from './practiceLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { createSaveQueue } from './requestGate';
@@ -296,7 +290,15 @@ function ExamRun({ id }: { id: string }) {
     }
   }
 
-  const live = useRef({ blocked, optionCount: 0, position, choose, toggleFlag, goTo, options: [] as string[] });
+  const live = useRef({
+    blocked,
+    optionCount: 0,
+    position,
+    choose,
+    toggleFlag,
+    goTo,
+    options: [] as string[],
+  });
   live.current = {
     blocked,
     optionCount: view?.options.length ?? 0,
@@ -414,7 +416,12 @@ function ExamRun({ id }: { id: string }) {
         </p>
         <div className="row">
           {paused ? (
-            <button type="button" className="primary" disabled={busy} onClick={() => void onResume()}>
+            <button
+              type="button"
+              className="primary"
+              disabled={busy}
+              onClick={() => void onResume()}
+            >
               Retomar
             </button>
           ) : (
@@ -495,7 +502,9 @@ function ExamRun({ id }: { id: string }) {
                               name="answer"
                               checked={checked}
                               disabled={
-                                multiple && !checked && !canSelect(view.type, local.selected, view.selectCount, o.id)
+                                multiple &&
+                                !checked &&
+                                !canSelect(view.type, local.selected, view.selectCount, o.id)
                               }
                               onChange={() => choose(o.id)}
                             />
@@ -539,8 +548,12 @@ function ExamRun({ id }: { id: string }) {
           </div>
 
           <div className="exam-nav">
-            <button type="button" disabled={position <= 0 || locked} onClick={() => void goTo(position - 1)}>
-              ← Anterior
+            <button
+              type="button"
+              disabled={position <= 0 || locked}
+              onClick={() => void goTo(position - 1)}
+            >
+              Anterior
             </button>
             <button
               type="button"
@@ -554,18 +567,23 @@ function ExamRun({ id }: { id: string }) {
               disabled={position >= count - 1 || locked}
               onClick={() => void goTo(position + 1)}
             >
-              Próxima →
+              Próxima
             </button>
           </div>
 
           <nav className="panel stack" aria-label="Navegação das questões">
             <p className="muted">
-              {summary.answered} respondidas · {summary.empty} em branco · {summary.flagged} marcadas
-              {summary.changed > 0 && ` · ${summary.changed} alteradas`}
+              {summary.answered} respondidas, {summary.empty} em branco, {summary.flagged} marcadas
+              {summary.changed > 0 && `, ${summary.changed} alteradas`}
             </p>
-            <NavGrid items={session.items} position={position} disabled={locked} onGo={goToStable} />
+            <NavGrid
+              items={session.items}
+              position={position}
+              disabled={locked}
+              onGo={goToStable}
+            />
             <p className="muted exam-legend">
-              ✓ respondida · ○ em branco · ⚑ marcada · ✎ editada ou excluída
+              ✓ respondida, ○ em branco, ⚑ marcada, ✎ editada ou excluída
             </p>
           </nav>
         </>

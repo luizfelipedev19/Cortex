@@ -32,10 +32,21 @@ function EvolutionChart({ items }: { items: ExamEvolutionPoint[] }) {
     : '';
   return (
     <div className="stack">
-      <svg className="evo-chart" viewBox={`0 0 ${CHART_W} ${CHART_H}`} role="img" aria-label={summary}>
+      <svg
+        className="evo-chart"
+        viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+        role="img"
+        aria-label={summary}
+      >
         {chart.ticks.map((t) => (
           <g key={t.pct}>
-            <line x1={chart.plot.left} x2={chart.plot.right} y1={t.y} y2={t.y} className="evo-grid" />
+            <line
+              x1={chart.plot.left}
+              x2={chart.plot.right}
+              y1={t.y}
+              y2={t.y}
+              className="evo-grid"
+            />
             <text x={CHART_MARGIN.left - 6} y={t.y + 4} textAnchor="end" className="evo-text">
               {t.pct}%
             </text>
@@ -43,7 +54,13 @@ function EvolutionChart({ items }: { items: ExamEvolutionPoint[] }) {
         ))}
         {chart.passY !== null && (
           <g>
-            <line x1={chart.plot.left} x2={chart.plot.right} y1={chart.passY} y2={chart.passY} className="evo-pass" />
+            <line
+              x1={chart.plot.left}
+              x2={chart.plot.right}
+              y1={chart.passY}
+              y2={chart.passY}
+              className="evo-pass"
+            />
             <text x={chart.plot.right} y={chart.passY - 4} textAnchor="end" className="evo-text">
               Aprovação
             </text>
@@ -63,7 +80,9 @@ function EvolutionChart({ items }: { items: ExamEvolutionPoint[] }) {
       </svg>
       <div className="table-wrap">
         <table className="table">
-          <caption className="sr-only">Notas dos simulados finalizados, do mais antigo ao mais recente</caption>
+          <caption className="sr-only">
+            Notas dos simulados finalizados, do mais antigo ao mais recente
+          </caption>
           <thead>
             <tr>
               <th scope="col">Data</th>
@@ -95,7 +114,10 @@ function EvolutionChart({ items }: { items: ExamEvolutionPoint[] }) {
 }
 
 function Evolution({ trackId }: { trackId: string }) {
-  const { data, error, loading, reload } = useLoad((s) => getExamsEvolution(trackId, 50, s), [trackId]);
+  const { data, error, loading, reload } = useLoad(
+    (s) => getExamsEvolution(trackId, 50, s),
+    [trackId],
+  );
   return (
     <section className="panel stack" aria-labelledby="evo-h">
       <h2 id="evo-h">Evolução da nota</h2>
@@ -111,7 +133,8 @@ function Evolution({ trackId }: { trackId: string }) {
       )}
       {data && data.items.length === 0 && (
         <p className="muted">
-          Faça um simulado para ver a evolução. <Link to={`/exams/new?trackId=${trackId}`}>Novo simulado</Link>
+          Faça um simulado para ver a evolução.{' '}
+          <Link to={`/exams/new?trackId=${trackId}`}>Novo simulado</Link>
         </p>
       )}
       {data && data.items.length > 0 && <EvolutionChart items={data.items} />}
@@ -131,7 +154,9 @@ function Header({ track, trackId }: { track: ProgressResponse['track']; trackId:
           daysToExamText(track.daysToExam)
         )}
       </p>
-      {track.examDate && <p className="muted">Data da prova: {dateText(`${track.examDate}T12:00:00`)}</p>}
+      {track.examDate && (
+        <p className="muted">Data da prova: {dateText(`${track.examDate}T12:00:00`)}</p>
+      )}
       <dl className="counters">
         <div>
           <dt>Meta de nota</dt>
@@ -224,7 +249,10 @@ export function ProgressPage() {
 }
 
 function TrackProgress({ track }: { track: Track }) {
-  const { data, error, loading, reload } = useLoad((s) => getTrackProgress(track.id, s), [track.id]);
+  const { data, error, loading, reload } = useLoad(
+    (s) => getTrackProgress(track.id, s),
+    [track.id],
+  );
   // Overrides já gravados nesta sessão; evitam recarregar o relatório inteiro a cada troca.
   const [overrides, setOverrides] = useState<Record<string, TopicStatus | null>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -285,7 +313,8 @@ function WeakTopics({ data, trackId }: { data: ProgressResponse; trackId: string
       <h2 id="weak-h">Pontos fracos</h2>
       {weak.length === 0 ? (
         <p className="muted">
-          Nenhum ponto fraco por enquanto. Temas aparecem aqui depois de algumas questões respondidas.
+          Nenhum ponto fraco por enquanto. Temas aparecem aqui depois de algumas questões
+          respondidas.
         </p>
       ) : (
         <ol className="rows">
@@ -296,7 +325,8 @@ function WeakTopics({ data, trackId }: { data: ProgressResponse; trackId: string
                 <span className="grow">
                   <strong>{t.name}</strong>{' '}
                   <span className="muted">
-                    acerto {pctText(acc)} · {t.questions.attempted}/{t.questions.total} questões tentadas
+                    acerto {pctText(acc)} · {t.questions.attempted}/{t.questions.total} questões
+                    tentadas
                   </span>
                 </span>
                 <Link to={`/questions?trackId=${trackId}&topicId=${t.topicId}`} className="button">
@@ -336,7 +366,11 @@ function TopicsTable({
           {rowError}
         </p>
       )}
-      {groups.length === 0 && <p className="muted">Esta trilha ainda não tem temas. <Link to="/tracks">Criar temas</Link></p>}
+      {groups.length === 0 && (
+        <p className="muted">
+          Esta trilha ainda não tem temas. <Link to="/tracks">Criar temas</Link>
+        </p>
+      )}
       {groups.map((g) => {
         const dom = data.domains.find((d) => d.domainId === g.domainId);
         return (
@@ -361,17 +395,25 @@ function TopicsTable({
                 </thead>
                 <tbody>
                   {g.rows.map(({ topic: t, depth }) => {
-                    const override = t.topicId in overrides ? overrides[t.topicId]! : t.statusOverride;
+                    const override =
+                      t.topicId in overrides ? overrides[t.topicId]! : t.statusOverride;
                     const status = override ?? t.autoStatus;
                     const q = t.questions;
                     const selId = `ov-${t.topicId}`;
                     return (
                       <tr key={t.topicId}>
-                        <th scope="row" className="wrap topic-cell" style={{ paddingLeft: `${0.6 + depth * 1.25}rem` }}>
+                        <th
+                          scope="row"
+                          className="wrap topic-cell"
+                          style={{ paddingLeft: `${0.6 + depth * 1.25}rem` }}
+                        >
                           {t.name}
                         </th>
                         <td>
-                          <span aria-hidden="true">{statusIcon(status)}</span> {statusLabel(status)}{' '}
+                          <span className={`pill ${status}`}>
+                            <span aria-hidden="true">{statusIcon(status)}</span>{' '}
+                            {statusLabel(status)}
+                          </span>{' '}
                           <span className="muted">({override ? 'manual' : 'automático'})</span>
                         </td>
                         <td>
@@ -379,7 +421,8 @@ function TopicsTable({
                         </td>
                         <td>{pctText(ratioPct(q.correct, q.attempts))}</td>
                         <td>
-                          {t.cards.mature}/{t.cards.total} ({pctText(ratioPct(t.cards.mature, t.cards.total))})
+                          {t.cards.mature}/{t.cards.total} (
+                          {pctText(ratioPct(t.cards.mature, t.cards.total))})
                         </td>
                         <td>{formatDuration(t.studyMs)}</td>
                         <td>

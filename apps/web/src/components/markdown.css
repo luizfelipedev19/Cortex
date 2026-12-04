@@ -1,81 +1,140 @@
-/* Realce: regras mínimas equivalentes a highlight.js github / github-dark, via variáveis. */
+/* Markdown renderizado e realce de código. Cores AA sobre --code-bg nos dois temas. */
 .markdown {
-  --hl-fg: #24292e;
-  --hl-bg: #f6f8fa;
-  --hl-comment: #6a737d;
-  --hl-keyword: #d73a49;
-  --hl-string: #032f62;
-  --hl-number: #005cc5;
-  --hl-title: #6f42c1;
-  --hl-tag: #22863a;
-  --hl-attr: #e36209;
+  --hl-fg: #14212b;
+  --hl-comment: #566876;
+  --hl-keyword: #b4233c;
+  --hl-string: #0b6a3d;
+  --hl-number: #0b5cad;
+  --hl-title: #6b3fb5;
+  --hl-tag: #0e6b73;
+  --hl-attr: #965000;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) .markdown {
-    --hl-fg: #c9d1d9;
-    --hl-bg: #161b22;
-    --hl-comment: #8b949e;
-    --hl-keyword: #ff7b72;
-    --hl-string: #a5d6ff;
-    --hl-number: #79c0ff;
-    --hl-title: #d2a8ff;
-    --hl-tag: #7ee787;
-    --hl-attr: #ffa657;
+    --hl-fg: #d7e3ea;
+    --hl-comment: #8da3b1;
+    --hl-keyword: #ff8c94;
+    --hl-string: #8fd9a8;
+    --hl-number: #7cc4ff;
+    --hl-title: #c9a8ff;
+    --hl-tag: #3fc1cc;
+    --hl-attr: #f0b96b;
   }
 }
 
 :root[data-theme='dark'] .markdown {
-  --hl-fg: #c9d1d9;
-  --hl-bg: #161b22;
-  --hl-comment: #8b949e;
-  --hl-keyword: #ff7b72;
-  --hl-string: #a5d6ff;
-  --hl-number: #79c0ff;
-  --hl-title: #d2a8ff;
-  --hl-tag: #7ee787;
-  --hl-attr: #ffa657;
+  --hl-fg: #d7e3ea;
+  --hl-comment: #8da3b1;
+  --hl-keyword: #ff8c94;
+  --hl-string: #8fd9a8;
+  --hl-number: #7cc4ff;
+  --hl-title: #c9a8ff;
+  --hl-tag: #3fc1cc;
+  --hl-attr: #f0b96b;
 }
 
 .markdown {
+  max-width: var(--read-w);
   overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.markdown > :first-child {
+  margin-top: 0;
+}
+
+.markdown > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown p,
+.markdown ul,
+.markdown ol {
+  margin: 0 0 1em;
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.5rem;
+}
+
+.markdown li {
+  margin: 0.25em 0;
+}
+
+.markdown li::marker {
+  color: var(--ink-2);
+}
+
+.markdown h1,
+.markdown h2,
+.markdown h3,
+.markdown h4 {
+  margin: 1.5em 0 0.5em;
+}
+
+.markdown h1 {
+  font-size: var(--text-xl);
+}
+
+.markdown h2 {
+  font-size: var(--text-lg);
 }
 
 .markdown pre {
-  margin: 0.75rem 0;
-  padding: 0.75rem;
+  margin: 1em 0;
+  padding: 0.875rem 1rem;
   overflow-x: auto;
-  background: var(--hl-bg);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
+  line-height: 1.55;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .markdown code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
 }
 
 .markdown :not(pre) > code {
-  padding: 0.1rem 0.3rem;
-  background: var(--hl-bg);
-  border-radius: 0.25rem;
+  padding: 0.125rem 0.375rem;
+  color: var(--hl-fg);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
 }
 
-.markdown pre code.hljs {
+.markdown pre code {
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.markdown pre code.hljs,
+.markdown pre code {
   color: var(--hl-fg);
 }
 
 .markdown table {
   display: block;
   max-width: 100%;
+  margin: 1em 0;
   overflow-x: auto;
   border-collapse: collapse;
+  font-size: var(--text-sm);
 }
 
 .markdown th,
 .markdown td {
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.markdown th {
+  font-weight: 700;
+  background: var(--surface-2);
 }
 
 .markdown img {
@@ -83,14 +142,22 @@
 }
 
 .markdown blockquote {
-  margin: 0.75rem 0;
-  padding-left: 0.75rem;
-  color: var(--muted);
-  border-left: 3px solid var(--border);
+  margin: 1em 0;
+  padding: 0.25rem 0 0.25rem 1rem;
+  color: var(--ink-2);
+  border-left: 3px solid var(--primary);
+}
+
+.markdown blockquote > :last-child {
+  margin-bottom: 0;
 }
 
 .markdown a {
-  color: var(--accent);
+  color: var(--link);
+}
+
+.markdown hr {
+  margin: 1.5em 0;
 }
 
 .hljs-comment,
