@@ -10,6 +10,10 @@ export const dashboardTodaySchema = z.object({
   studiedMs: z.number().int(),
   reviewsToday: z.number().int(),
   streak: z.number().int(),
+  studyGoal: z.object({
+    targetMin: z.number().int(),
+    doneMs: z.number().int(),
+  }),
 });
 
 export type DashboardToday = z.infer<typeof dashboardTodaySchema>;

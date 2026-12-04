@@ -57,12 +57,15 @@ export const createDomainSchema = z.object({
 });
 export const updateDomainSchema = createDomainSchema.partial();
 
+export const topicStatusSchema = z.enum(['not_started', 'studying', 'reviewing', 'mastered']);
+
 export const topicSchema = z.object({
   id: z.uuid(),
   parentId: z.uuid().nullable(),
   domainId: z.uuid().nullable(),
   name: z.string(),
   position: z.number().int(),
+  statusOverride: topicStatusSchema.nullable(),
 });
 export const topicsResponseSchema = z.object({ items: z.array(topicSchema) });
 
@@ -72,8 +75,6 @@ export const createTopicSchema = z.object({
   parentId: z.uuid().nullish(),
   name: nameSchema,
 });
-export const topicStatusSchema = z.enum(['not_started', 'studying', 'reviewing', 'mastered']);
-
 export const updateTopicSchema = z.object({
   statusOverride: topicStatusSchema.nullable().optional(),
   domainId: z.uuid().nullish(),
