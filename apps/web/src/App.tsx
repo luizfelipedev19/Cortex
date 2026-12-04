@@ -3,6 +3,10 @@ import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { CardEditPage } from './pages/CardEditPage';
 import { CardsListPage } from './pages/CardsListPage';
+import { ExamNewPage } from './pages/ExamNewPage';
+import { ExamResultPage } from './pages/ExamResultPage';
+import { ExamRunPage } from './pages/ExamRunPage';
+import { ExamsListPage } from './pages/ExamsListPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NoteEditPage } from './pages/NoteEditPage';
@@ -44,6 +48,10 @@ export function App() {
         <Route path="questions/transfer" element={<QuestionsTransferPage />} />
         <Route path="questions/:id/edit" element={<QuestionEditPage />} />
         <Route path="questions/:id/practice" element={<QuestionPracticePage />} />
+        <Route path="exams" element={<ExamsListPage />} />
+        <Route path="exams/new" element={<ExamNewPage />} />
+        <Route path="exams/:id" element={<ExamRunPage />} />
+        <Route path="exams/:id/result" element={<ExamResultPage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />
       </Route>
