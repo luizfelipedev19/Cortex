@@ -27,6 +27,10 @@ const ExamRunPage = lazy(() => import('./pages/ExamRunPage').then((m) => ({ defa
 const ExamsListPage = lazy(() =>
   import('./pages/ExamsListPage').then((m) => ({ default: m.ExamsListPage })),
 );
+const ProgressPage = lazy(() => import('./pages/ProgressPage').then((m) => ({ default: m.ProgressPage })));
+const StudySessionsPage = lazy(() =>
+  import('./pages/StudySessionsPage').then((m) => ({ default: m.StudySessionsPage })),
+);
 
 export function App() {
   return (
@@ -59,6 +63,8 @@ export function App() {
         <Route path="exams/new" element={<ExamNewPage />} />
         <Route path="exams/:id" element={<ExamRunPage />} />
         <Route path="exams/:id/result" element={<ExamResultPage />} />
+        <Route path="progress" element={<ProgressPage />} />
+        <Route path="study" element={<StudySessionsPage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />
       </Route>
