@@ -1,12 +1,9 @@
+import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { CardEditPage } from './pages/CardEditPage';
 import { CardsListPage } from './pages/CardsListPage';
-import { ExamNewPage } from './pages/ExamNewPage';
-import { ExamResultPage } from './pages/ExamResultPage';
-import { ExamRunPage } from './pages/ExamRunPage';
-import { ExamsListPage } from './pages/ExamsListPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NoteEditPage } from './pages/NoteEditPage';
@@ -20,6 +17,16 @@ import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TracksPage } from './pages/TracksPage';
+
+// Telas de simulado fora do bundle inicial.
+const ExamNewPage = lazy(() => import('./pages/ExamNewPage').then((m) => ({ default: m.ExamNewPage })));
+const ExamResultPage = lazy(() =>
+  import('./pages/ExamResultPage').then((m) => ({ default: m.ExamResultPage })),
+);
+const ExamRunPage = lazy(() => import('./pages/ExamRunPage').then((m) => ({ default: m.ExamRunPage })));
+const ExamsListPage = lazy(() =>
+  import('./pages/ExamsListPage').then((m) => ({ default: m.ExamsListPage })),
+);
 
 export function App() {
   return (

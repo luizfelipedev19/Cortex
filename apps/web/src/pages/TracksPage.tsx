@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
+import { validateScale } from '@cortex/shared';
 import type { Domain, Topic, Track } from '@cortex/shared';
 import {
   createDomain,
@@ -14,7 +15,7 @@ import { ApiError } from '../api/client';
 import { createTopic, deleteTopic, listTopics, updateTopic } from '../api/topics';
 import { descendantIds, flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
-import { toTimeLimitS, validateScale } from './examLogic';
+import { diffExamConfig, toTimeLimitS } from './examLogic';
 
 export function TracksPage() {
   const { data, error, loading, reload } = useLoad(listTracks, []);
@@ -171,7 +172,7 @@ function TrackDetail({ track, onChanged }: { track: Track; onChanged: () => void
           {error}
         </p>
       )}
-      <ExamConfigSection key={track.updatedAt} track={track} onChanged={onChanged} />
+      <ExamConfigSection track={track} onChanged={onChanged} />
       <DomainsSection track={track} onChanged={onChanged} />
       <TopicsSection track={track} />
     </section>
@@ -227,7 +228,7 @@ function ExamConfigSection({ track, onChanged }: { track: Track; onChanged: () =
     setBusy(true);
     setError(null);
     try {
-      await updateTrack(track.id, {
+      const changes = diffExamConfig(track, {
         examDate: examDate || null,
         targetScore: targetN,
         scoreMin: minN,
@@ -236,8 +237,11 @@ function ExamConfigSection({ track, onChanged }: { track: Track; onChanged: () =
         examQuestionCount: countN,
         examTimeLimitS: limit,
       });
+      if (Object.keys(changes).length > 0) {
+        await updateTrack(track.id, changes);
+        onChanged();
+      }
       setSaved(true);
-      onChanged();
     } catch (err) {
       setError(errorText(err));
     } finally {

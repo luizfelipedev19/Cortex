@@ -1,5 +1,10 @@
-import type { ExamStatusValue, ExamWarning, QuestionType } from '@cortex/shared';
-import { toggleSelection } from './practiceLogic';
+import type {
+  ExamCardsResult,
+  ExamStatusValue,
+  ExamWarning,
+  QuestionType,
+  Track,
+} from '@cortex/shared';
 
 export interface ClockLike {
   elapsedMs: number;
@@ -61,10 +66,10 @@ export function navSummary(items: readonly NavItem[]) {
   return { total: items.length, answered, flagged, empty: items.length - answered, changed };
 }
 
-/** Próxima questão sem resposta depois de `from` (circular); null se todas estão respondidas. */
+/** Próxima questão sem resposta, excluindo `from` (circular); null se não há outra em branco. */
 export function nextUnanswered(items: readonly NavItem[], from: number): number | null {
   const n = items.length;
-  for (let step = 1; step <= n; step++) {
+  for (let step = 1; step < n; step++) {
     const idx = (from + step) % n;
     if (!items[idx]!.answered) return idx;
   }
@@ -111,15 +116,6 @@ export function canSelect(
   return selectCount === null || selected.length < selectCount;
 }
 
-export function applySelection(
-  type: QuestionType,
-  selected: readonly string[],
-  selectCount: number | null,
-  optionId: string,
-): string[] {
-  return toggleSelection(selected, optionId, type, selectCount);
-}
-
 /** Minutos digitados → timeLimitS. Vazio = sem limite (null); fora de 1..360 min ou não inteiro = 'invalid'. */
 export function toTimeLimitS(minutes: string): number | null | 'invalid' {
   const t = minutes.trim();
@@ -140,18 +136,6 @@ export function planWarningText(w: ExamWarning, domainName?: string | null): str
     case 'excluded_without_domain':
       return `${w.count ?? 0} questão(ões) ficaram de fora porque o tema não tem domínio.`;
   }
-}
-
-/** Espelha a validação do servidor: 0 ≤ min < pass ≤ max ≤ 100000 e meta em [min, max]. */
-export function validateScale(s: {
-  min: number;
-  pass: number;
-  max: number;
-  target: number | null;
-}): 'invalid_scale' | 'invalid_target_score' | null {
-  if (!(s.min >= 0 && s.min < s.pass && s.pass <= s.max && s.max <= 100_000)) return 'invalid_scale';
-  if (s.target !== null && (s.target < s.min || s.target > s.max)) return 'invalid_target_score';
-  return null;
 }
 
 export function finishConfirmText(s: { empty: number; flagged: number }): string {
@@ -175,4 +159,57 @@ export function examStatusLabel(status: ExamStatusValue, finishReason: string | 
     case 'abandoned':
       return 'Abandonado';
   }
+}
+
+const LOW_TIME_MS = 5 * 60_000;
+
+/** Valores exibidos pelo cronômetro; `remainingMs` null = sem limite (mostra o decorrido). */
+export function clockView(clock: ClockLike, receivedAt: number, now: number, running: boolean) {
+  const remainingMs = displayRemaining(clock, receivedAt, now, running);
+  const ms = remainingMs ?? displayElapsed(clock, receivedAt, now, running);
+  return {
+    limited: remainingMs !== null,
+    text: formatClock(ms),
+    low: remainingMs !== null && remainingMs <= LOW_TIME_MS,
+    expired: running && remainingMs !== null && remainingMs <= 0,
+  };
+}
+
+export type ExamConfig = Pick<
+  Track,
+  | 'examDate'
+  | 'targetScore'
+  | 'scoreMin'
+  | 'passScore'
+  | 'scoreMax'
+  | 'examQuestionCount'
+  | 'examTimeLimitS'
+>;
+
+/** Só os campos da prova que mudaram (PATCH enxuto). */
+export function diffExamConfig(track: ExamConfig, next: ExamConfig): Partial<ExamConfig> {
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(next) as (keyof ExamConfig)[]) {
+    if (next[k] !== track[k]) out[k] = next[k];
+  }
+  return out as Partial<ExamConfig>;
+}
+
+export function skippedCounts(skipped: ExamCardsResult['skipped']) {
+  let alreadyCreated = 0;
+  let tooLong = 0;
+  for (const s of skipped) {
+    if (s.reason === 'too_long') tooLong++;
+    else alreadyCreated++;
+  }
+  return { alreadyCreated, tooLong };
+}
+
+export function cardsResultText(r: ExamCardsResult): string {
+  const { alreadyCreated, tooLong } = skippedCounts(r.skipped);
+  const parts = [`${r.created} ${r.created === 1 ? 'card criado' : 'cards criados'}`];
+  if (alreadyCreated > 0) parts.push(`${alreadyCreated} já existiam`);
+  if (tooLong > 0)
+    parts.push(`${tooLong} ${tooLong === 1 ? 'item longo demais não gera' : 'itens longos demais não geram'} card`);
+  return `${parts.join(', ')}.`;
 }

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { isFieldTarget } from '../pages/reviewKeys';
@@ -63,7 +63,15 @@ export function Layout() {
         </div>
       </header>
       <main className="content">
-        <Outlet />
+        <Suspense
+          fallback={
+            <p className="status" role="status">
+              Carregando…
+            </p>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

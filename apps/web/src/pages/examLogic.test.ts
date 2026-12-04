@@ -1,7 +1,10 @@
+import { validateScale } from '@cortex/shared';
 import { describe, expect, it } from 'vitest';
 import {
-  applySelection,
   canSelect,
+  cardsResultText,
+  clockView,
+  diffExamConfig,
   displayElapsed,
   displayRemaining,
   finishConfirmText,
@@ -10,8 +13,8 @@ import {
   navSummary,
   nextUnanswered,
   planWarningText,
+  skippedCounts,
   toTimeLimitS,
-  validateScale,
 } from './examLogic';
 
 describe('displayRemaining', () => {
@@ -77,8 +80,10 @@ describe('navSummary / nextUnanswered', () => {
     expect(nextUnanswered([item(true), item(true)], 0)).toBeNull();
     expect(nextUnanswered([], 0)).toBeNull();
   });
-  it('com só a atual vazia, volta nela mesma', () => {
-    expect(nextUnanswered([item(false)], 0)).toBe(0);
+  it('com só a atual vazia, não há outra em branco', () => {
+    expect(nextUnanswered([item(false)], 0)).toBeNull();
+    expect(nextUnanswered([item(false), item(true)], 0)).toBeNull();
+    expect(nextUnanswered([item(false), item(false)], 1)).toBe(0);
   });
 });
 
@@ -104,7 +109,7 @@ describe('keyToAction', () => {
   });
 });
 
-describe('canSelect / applySelection', () => {
+describe('canSelect', () => {
   it('multiple respeita o teto, mas desmarcar sempre vale', () => {
     expect(canSelect('multiple', ['a', 'b'], 2, 'c')).toBe(false);
     expect(canSelect('multiple', ['a', 'b'], 2, 'a')).toBe(true);
@@ -113,12 +118,7 @@ describe('canSelect / applySelection', () => {
   });
   it('single e true_false sempre aceitam (radio substitui)', () => {
     expect(canSelect('single', ['a'], null, 'b')).toBe(true);
-    expect(applySelection('single', ['a'], null, 'b')).toEqual(['b']);
-    expect(applySelection('true_false', [], null, 'x')).toEqual(['x']);
-  });
-  it('applySelection em multiple ignora acima do teto', () => {
-    expect(applySelection('multiple', ['a', 'b'], 2, 'c')).toEqual(['a', 'b']);
-    expect(applySelection('multiple', ['a', 'b'], 2, 'a')).toEqual(['b']);
+    expect(canSelect('true_false', [], null, 'x')).toBe(true);
   });
 });
 
@@ -178,5 +178,64 @@ describe('validateScale', () => {
   it('invalid_target_score fora de [min, max]', () => {
     expect(validateScale({ ...ok, target: 99 })).toBe('invalid_target_score');
     expect(validateScale({ ...ok, target: 1001 })).toBe('invalid_target_score');
+  });
+});
+
+describe('clockView', () => {
+  it('com limite: restante, baixo nos últimos 5 min e expirado em 0', () => {
+    expect(clockView({ elapsedMs: 0, remainingMs: 600_000 }, 0, 1000, true)).toMatchObject({
+      limited: true,
+      text: '09:59',
+      low: false,
+      expired: false,
+    });
+    expect(clockView({ elapsedMs: 0, remainingMs: 300_000 }, 0, 0, true).low).toBe(true);
+    expect(clockView({ elapsedMs: 0, remainingMs: 1000 }, 0, 2000, true).expired).toBe(true);
+  });
+  it('em pausa não expira e fica congelado; sem limite mostra o decorrido', () => {
+    expect(clockView({ elapsedMs: 0, remainingMs: 0 }, 0, 5000, false).expired).toBe(false);
+    expect(clockView({ elapsedMs: 61_000, remainingMs: null }, 0, 1000, true)).toMatchObject({
+      limited: false,
+      text: '01:02',
+      expired: false,
+    });
+  });
+});
+
+describe('diffExamConfig', () => {
+  const cur = {
+    examDate: null,
+    targetScore: 800,
+    scoreMin: 100,
+    passScore: 720,
+    scoreMax: 1000,
+    examQuestionCount: 65,
+    examTimeLimitS: null,
+  };
+  it('devolve só o que mudou', () => {
+    expect(diffExamConfig(cur, { ...cur })).toEqual({});
+    expect(diffExamConfig(cur, { ...cur, targetScore: null, examTimeLimitS: 5400 })).toEqual({
+      targetScore: null,
+      examTimeLimitS: 5400,
+    });
+  });
+});
+
+describe('cardsResultText / skippedCounts', () => {
+  it('separa já existentes de longos demais', () => {
+    const r = {
+      created: 2,
+      cardIds: [],
+      skipped: [
+        { position: 1, reason: 'already_created' as const },
+        { position: 2, reason: 'too_long' as const },
+        { position: 3, reason: 'too_long' as const },
+      ],
+    };
+    expect(skippedCounts(r.skipped)).toEqual({ alreadyCreated: 1, tooLong: 2 });
+    expect(cardsResultText(r)).toBe(
+      '2 cards criados, 1 já existiam, 2 itens longos demais não geram card.',
+    );
+    expect(cardsResultText({ created: 1, cardIds: [], skipped: [] })).toBe('1 card criado.');
   });
 });

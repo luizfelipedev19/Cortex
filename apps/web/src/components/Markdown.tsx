@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
@@ -21,7 +22,7 @@ const components: Components = {
   },
 };
 
-export default function Markdown({ source }: { source: string }) {
+export default memo(function Markdown({ source }: { source: string }) {
   return (
     <div className="markdown">
       <ReactMarkdown
@@ -33,4 +34,4 @@ export default function Markdown({ source }: { source: string }) {
       </ReactMarkdown>
     </div>
   );
-}
+});

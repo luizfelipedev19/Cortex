@@ -115,6 +115,7 @@ export function ExamNewPage() {
   const [error, setError] = useState<unknown>(null);
   const [activeExamId, setActiveExamId] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  const [createdId, setCreatedId] = useState<string | null>(null);
 
   function body(): CreateExamBody | null {
     if (!valid || !track) return null;
@@ -129,18 +130,26 @@ export function ExamNewPage() {
     };
   }
 
+  // O plano só vale para a configuração em que foi calculado; qualquer mudança o invalida.
+  const plan = planState && planState.key === configKey ? planState.plan : null;
+
   async function run(kind: 'plan' | 'start') {
     const b = body();
-    if (!b) return;
+    if (!b || (kind === 'start' && !plan)) return;
     setBusy(kind);
     setError(null);
     setConflict(false);
+    setCreatedId(null);
     try {
       if (kind === 'plan') {
         setPlanState({ key: configKey, plan: await previewExam(b) });
       } else {
         const res = await createExam(b);
-        void navigate(`/exams/${res.exam.id}`);
+        // O que foi criado difere do plano visto (dados mudaram no meio): mostra antes de entrar.
+        if (plan && res.plan.total !== plan.total) {
+          setPlanState({ key: configKey, plan: res.plan });
+          setCreatedId(res.exam.id);
+        } else void navigate(`/exams/${res.exam.id}`);
       }
     } catch (err) {
       setError(err);
@@ -171,8 +180,6 @@ export function ExamNewPage() {
     setTopicIds([]);
     setPlanState(null);
   }
-
-  const plan = planState && planState.key === configKey ? planState.plan : null;
 
   return (
     <div className="page stack">
@@ -294,10 +301,20 @@ export function ExamNewPage() {
             <button type="button" disabled={!valid || busy !== null} onClick={() => void run('plan')}>
               {busy === 'plan' ? 'Calculando…' : 'Ver plano'}
             </button>
-            <button type="submit" className="primary" disabled={!valid || busy !== null}>
+            <button
+              type="submit"
+              className="primary"
+              disabled={!valid || !plan || busy !== null || createdId !== null}
+              aria-describedby={plan ? undefined : 'exam-plan-hint'}
+            >
               {busy === 'start' ? 'Iniciando…' : 'Iniciar simulado'}
             </button>
           </div>
+          {!plan && (
+            <p id="exam-plan-hint" className="muted">
+              Veja o plano primeiro.
+            </p>
+          )}
         </form>
       )}
 
@@ -315,10 +332,16 @@ export function ExamNewPage() {
         </div>
       )}
 
+      {createdId && (
+        <p className="warning" role="status">
+          O simulado foi criado com um plano diferente do visto antes (veja abaixo).{' '}
+          <Link to={`/exams/${createdId}`}>Abrir o simulado</Link>
+        </p>
+      )}
       {plan && <PlanView plan={plan} />}
       {planState && !plan && (
         <p className="muted" role="status">
-          A configuração mudou. Clique em “Ver plano” para recalcular.
+          A configuração mudou. Clique em “Ver plano” para recalcular e poder iniciar.
         </p>
       )}
     </div>
