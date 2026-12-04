@@ -20,6 +20,7 @@ export const settingsSchema = z.object({
   dailyNewLimit: z.number().int().min(0).max(9999),
   dailyReviewLimit: z.number().int().min(0).max(99999),
   timezone: timezoneSchema,
+  dailyStudyGoalMin: z.number().int().min(0).max(1440),
 });
 
 export const updateSettingsSchema = settingsSchema.partial();
@@ -31,4 +32,5 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyNewLimit: 20,
   dailyReviewLimit: 200,
   timezone: 'America/Sao_Paulo',
+  dailyStudyGoalMin: 0,
 };
