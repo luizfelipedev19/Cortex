@@ -5,6 +5,7 @@ import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
 import { LoginScene } from '../components/LoginScene';
+import { markWelcome } from '../components/WelcomePopup';
 
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
@@ -42,6 +43,7 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
+      markWelcome();
       await login({ username: username.trim(), password });
       void navigate('/', { replace: true });
     } catch (err) {

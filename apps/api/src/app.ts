@@ -15,6 +15,7 @@ import { healthRoutes } from './modules/health/routes.js';
 import { tracksRoutes } from './modules/tracks/routes.js';
 import { topicsRoutes } from './modules/topics/routes.js';
 import { tagsRoutes } from './modules/tags/routes.js';
+import { foldersRoutes } from './modules/folders/routes.js';
 import { notesRoutes } from './modules/notes/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { cardsRoutes } from './modules/cards/routes.js';
@@ -67,6 +68,7 @@ export async function buildApp(
       await api.register(tracksRoutes);
       await api.register(topicsRoutes);
       await api.register(tagsRoutes);
+      await api.register(foldersRoutes);
       await api.register(notesRoutes);
       await api.register(settingsRoutes);
       await api.register(cardsRoutes);

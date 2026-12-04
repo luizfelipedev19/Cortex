@@ -2281,3 +2281,317 @@ form.stack,
 .table th.wrap {
   font-size: var(--text-md);
 }
+
+/* Aviso de boas-vindas após o login */
+.welcome {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  max-width: min(24rem, calc(100vw - 2.5rem));
+  padding: 1rem 1rem 1rem 1.125rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--primary);
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgba(15, 37, 48, 0.2);
+  animation: welcome-in 0.4s ease-out;
+}
+
+.welcome-icon {
+  flex: none;
+  color: var(--primary);
+}
+
+.welcome-body {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.welcome-body span {
+  color: var(--ink-2);
+}
+
+.welcome-close {
+  display: grid;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  place-items: center;
+  color: var(--ink-2);
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.welcome-close:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+@keyframes welcome-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome {
+    animation: none;
+  }
+}
+
+/* Documentação (árvore + leitura, no estilo de um site de docs) */
+.docs {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.docs-side {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-height: calc(100dvh - 2rem);
+  padding-right: 0.5rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+}
+
+.docs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.docs-actions > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--text-sm);
+}
+
+.docs-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-row {
+  position: relative;
+}
+
+.docs-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding-block: 0.3rem;
+  padding-inline-end: 0.5rem;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink);
+  text-align: start;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.docs-item:hover {
+  background: var(--surface-2);
+}
+
+.docs-folder {
+  justify-content: space-between;
+}
+
+.docs-folder .docs-chevron {
+  flex: none;
+  color: var(--ink-2);
+  transition: transform var(--t);
+}
+
+.docs-folder[aria-expanded='true'] .docs-chevron {
+  transform: rotate(90deg);
+}
+
+.docs-note {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.docs-note svg {
+  flex: none;
+}
+
+.docs-note[aria-current='page'] {
+  font-weight: 600;
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+}
+
+/* Ações da pasta: aparecem ao passar o mouse ou ao focar por teclado. */
+.docs-tools {
+  position: absolute;
+  top: 50%;
+  right: 1.75rem;
+  display: none;
+  align-items: center;
+  gap: 0.1rem;
+  transform: translateY(-50%);
+}
+
+.docs-row:hover .docs-tools,
+.docs-row:focus-within .docs-tools {
+  display: flex;
+}
+
+.docs-tools > * {
+  box-sizing: border-box;
+  display: grid;
+  margin: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  min-height: 0;
+  padding: 0;
+  place-items: center;
+  color: var(--ink-2);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.docs-tools > *:hover {
+  color: var(--ink);
+}
+
+.docs-article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+.docs-main {
+  min-width: 0;
+  max-width: var(--read-w);
+}
+
+.docs-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.docs-head h1 {
+  margin: 0;
+}
+
+.docs-body {
+  margin-top: 1.5rem;
+}
+
+.docs-toc {
+  position: sticky;
+  top: 1rem;
+  font-size: var(--text-sm);
+}
+
+.docs-toc p {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+}
+
+.docs-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+
+.docs-toc li[data-level='3'] {
+  padding-inline-start: 0.75rem;
+}
+
+.docs-toc button {
+  display: block;
+  padding: 0.25rem 0.75rem;
+  color: var(--ink-2);
+  text-align: start;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.docs-toc button:hover {
+  color: var(--primary-strong);
+}
+
+.docs-empty {
+  max-width: var(--read-w);
+}
+
+.import-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.import-item > .import-preview {
+  grid-column: 2 / -1;
+}
+
+@media (max-width: 1099px) {
+  .docs-article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-toc {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-side {
+    position: static;
+    max-height: 18rem;
+    padding: 0 0 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Sem hover em telas de toque: as ações ficam sempre visíveis, na mesma linha da pasta. */
+  .docs-row {
+    display: flex;
+    align-items: center;
+  }
+
+  .docs-tools {
+    position: static;
+    display: flex;
+    flex: none;
+    transform: none;
+  }
+}

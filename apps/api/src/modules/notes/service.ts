@@ -14,6 +14,8 @@ const toSummary = (n: SummaryRow): NoteSummary => ({
   updatedAt: n.updatedAt.toISOString(),
   topicIds: n.topics.map((t) => t.topicId),
   tags: n.tags.map((t) => t.tag.name).sort(),
+  folderId: n.folderId,
+  position: n.position,
 });
 
 export function createNotesService(prisma: PrismaClient) {
@@ -25,6 +27,10 @@ export function createNotesService(prisma: PrismaClient) {
     if ((await repo.existingTopicCount([...unique])) !== unique.size) {
       throw new AppError(400, 'invalid_topic');
     }
+  }
+
+  async function assertFolderExists(folderId: string | null | undefined): Promise<void> {
+    if (folderId && !(await repo.folderExists(folderId))) throw new AppError(400, 'invalid_folder');
   }
 
   async function getNote(id: string): Promise<Note> {
@@ -44,6 +50,7 @@ export function createNotesService(prisma: PrismaClient) {
         {
           topicIdSets: await resolveTopicIdSets(prisma, q),
           tag: q.tag ? normalizeTagName(q.tag) : undefined,
+          folderId: q.folderId,
         },
         (q.page - 1) * q.pageSize,
         q.pageSize,
@@ -55,12 +62,14 @@ export function createNotesService(prisma: PrismaClient) {
 
     async create(input: CreateNote): Promise<Note> {
       await assertTopicsExist(input.topicIds);
+      await assertFolderExists(input.folderId);
       return getNote(await repo.create(input));
     },
 
     async update(id: string, input: UpdateNote): Promise<Note> {
       if (!(await repo.findById(id))) throw notFound();
       await assertTopicsExist(input.topicIds);
+      await assertFolderExists(input.folderId);
       await repo.update(id, input);
       return getNote(id);
     },

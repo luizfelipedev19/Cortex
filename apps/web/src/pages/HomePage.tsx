@@ -10,7 +10,9 @@ import {
 import { Link } from 'react-router';
 import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
+import { WelcomePopup } from '../components/WelcomePopup';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { greetingFor, motivationFor } from './greeting';
 import { formatDuration, goalProgress } from './progressLogic';
 
 const RING_R = 54;
@@ -117,7 +119,13 @@ export function HomePage() {
 
   return (
     <div className="page stack">
-      <h1>Olá, {user?.username}</h1>
+      <WelcomePopup name={user?.username ?? ''} />
+      <header>
+        <h1>
+          {greetingFor(new Date())}, {user?.username}. Bem-vindo de volta!
+        </h1>
+        <p className="muted">{motivationFor(new Date())}</p>
+      </header>
 
       {loading && !data && (
         <p className="status" role="status">

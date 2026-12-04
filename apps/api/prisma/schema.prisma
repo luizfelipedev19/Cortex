@@ -87,13 +87,32 @@ model Note {
   createdAt DateTime    @default(now()) @map("created_at")
   updatedAt DateTime    @updatedAt @map("updated_at")
   deletedAt DateTime?   @map("deleted_at")
+  folderId  String?     @map("folder_id") @db.UniqueIdentifier
+  folder    Folder?     @relation(fields: [folderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  position  Int         @default(0)
   topics    NoteTopic[]
   tags      NoteTag[]
   cards     Card[]
   questions Question[]
 
   @@index([deletedAt, updatedAt], map: "notes_deleted_at_updated_at_idx")
+  @@index([folderId, position], map: "notes_folder_id_position_idx")
   @@map("notes")
+}
+
+model Folder {
+  id        String   @id @default(uuid()) @db.UniqueIdentifier
+  parentId  String?  @map("parent_id") @db.UniqueIdentifier
+  parent    Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  children  Folder[] @relation("FolderTree")
+  name      String   @db.NVarChar(120)
+  position  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  notes     Note[]
+
+  @@index([parentId, position], map: "folders_parent_id_position_idx")
+  @@map("folders")
 }
 
 model NoteTopic {

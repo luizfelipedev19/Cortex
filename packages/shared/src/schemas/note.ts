@@ -9,6 +9,8 @@ export const noteSummarySchema = z.object({
   updatedAt: isoDate,
   topicIds: z.array(z.uuid()),
   tags: z.array(z.string()),
+  folderId: z.uuid().nullable(),
+  position: z.number().int(),
 });
 
 export const noteSchema = noteSummarySchema.extend({
@@ -21,6 +23,7 @@ export const notesQuerySchema = paginationQuerySchema.extend({
   trackId: z.uuid().optional(),
   topicId: z.uuid().optional(),
   tag: z.string().trim().min(1).max(64).optional(),
+  folderId: z.uuid().optional(),
 });
 
 export const notesPageSchema = paginated(noteSummarySchema);
@@ -30,6 +33,8 @@ export const createNoteSchema = z.object({
   bodyMd: z.string().max(500_000),
   topicIds: z.array(z.uuid()).max(50).default([]),
   tags: tagsInputSchema.default([]),
+  folderId: z.uuid().nullable().optional(),
+  position: z.number().int().min(0).max(100_000).optional(),
 });
 
 export const updateNoteSchema = z.object({
@@ -37,6 +42,8 @@ export const updateNoteSchema = z.object({
   bodyMd: z.string().max(500_000).optional(),
   topicIds: z.array(z.uuid()).max(50).optional(),
   tags: tagsInputSchema.optional(),
+  folderId: z.uuid().nullable().optional(),
+  position: z.number().int().min(0).max(100_000).optional(),
 });
 
 export type NoteSummary = z.infer<typeof noteSummarySchema>;

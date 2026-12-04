@@ -7,13 +7,21 @@ const relations = {
 } as const;
 
 // Listagens nunca trazem body_md.
-const summarySelect = { id: true, title: true, updatedAt: true, ...relations } as const;
+const summarySelect = {
+  id: true,
+  title: true,
+  updatedAt: true,
+  folderId: true,
+  position: true,
+  ...relations,
+} as const;
 
 export function createNotesRepository(prisma: PrismaClient) {
   return {
-    async list(filters: { topicIdSets: string[][]; tag?: string }, skip: number, take: number) {
+    async list(filters: { topicIdSets: string[][]; tag?: string; folderId?: string }, skip: number, take: number) {
       const where: Prisma.NoteWhereInput = {
         deletedAt: null,
+        ...(filters.folderId ? { folderId: filters.folderId } : {}),
         AND: [
           ...filters.topicIdSets.map((ids) => ({ topics: { some: { topicId: { in: ids } } } })),
           ...(filters.tag ? [{ tags: { some: { tag: { name: filters.tag } } } }] : []),
@@ -38,24 +46,52 @@ export function createNotesRepository(prisma: PrismaClient) {
         select: { ...summarySelect, bodyMd: true, createdAt: true },
       }),
     cardCount: (noteId: string) => prisma.card.count({ where: { noteId, deletedAt: null } }),
+    folderExists: async (id: string) => (await prisma.folder.count({ where: { id } })) > 0,
     existingTopicCount: (ids: string[]) => prisma.topic.count({ where: { id: { in: ids } } }),
 
-    create: (data: { title: string; bodyMd: string; topicIds: string[]; tags: string[] }) =>
+    create: (data: {
+      title: string;
+      bodyMd: string;
+      topicIds: string[];
+      tags: string[];
+      folderId?: string | null;
+      position?: number;
+    }) =>
       prisma.$transaction(async (tx) => {
-        const note = await tx.note.create({ data: { title: data.title, bodyMd: data.bodyMd } });
+        const note = await tx.note.create({
+          data: {
+            title: data.title,
+            bodyMd: data.bodyMd,
+            folderId: data.folderId ?? null,
+            position: data.position ?? 0,
+          },
+        });
         await replaceRelations(tx, note.id, data.topicIds, data.tags);
         return note.id;
       }),
 
     update: (
       id: string,
-      data: { title?: string; bodyMd?: string; topicIds?: string[]; tags?: string[] },
+      data: {
+        title?: string;
+        bodyMd?: string;
+        topicIds?: string[];
+        tags?: string[];
+        folderId?: string | null;
+        position?: number;
+      },
     ) =>
       prisma.$transaction(async (tx) => {
         // updatedAt explícito: mudar só tags/temas também conta como edição da nota.
         await tx.note.update({
           where: { id },
-          data: { title: data.title, bodyMd: data.bodyMd, updatedAt: new Date() },
+          data: {
+            title: data.title,
+            bodyMd: data.bodyMd,
+            folderId: data.folderId,
+            position: data.position,
+            updatedAt: new Date(),
+          },
         });
         await replaceRelations(tx, id, data.topicIds, data.tags);
       }),

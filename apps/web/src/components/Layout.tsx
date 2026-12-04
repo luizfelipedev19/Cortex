@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   Brain,
   ChartNoAxesColumn,
   CircleQuestionMark,
@@ -47,6 +48,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Conteúdo',
     items: [
+      { to: '/docs', label: 'Documentação', icon: <BookOpen {...ICON} /> },
       { to: '/notes', label: 'Notas', icon: <NotebookText {...ICON} /> },
       { to: '/tracks', label: 'Trilhas', icon: <Route {...ICON} /> },
     ],

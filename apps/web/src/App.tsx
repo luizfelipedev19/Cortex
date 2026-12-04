@@ -4,6 +4,7 @@ import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { CardEditPage } from './pages/CardEditPage';
 import { CardsListPage } from './pages/CardsListPage';
+import { DocsPage } from './pages/DocsPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NoteEditPage } from './pages/NoteEditPage';
@@ -18,7 +19,10 @@ import { SearchPage } from './pages/SearchPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TracksPage } from './pages/TracksPage';
 
-// Telas de simulado fora do bundle inicial.
+// Importação (mammoth, pdf.js) e telas de simulado fora do bundle inicial.
+const DocsImportPage = lazy(() =>
+  import('./pages/DocsImportPage').then((m) => ({ default: m.DocsImportPage })),
+);
 const ExamNewPage = lazy(() => import('./pages/ExamNewPage').then((m) => ({ default: m.ExamNewPage })));
 const ExamResultPage = lazy(() =>
   import('./pages/ExamResultPage').then((m) => ({ default: m.ExamResultPage })),
@@ -44,6 +48,9 @@ export function App() {
         }
       >
         <Route index element={<HomePage />} />
+        <Route path="docs" element={<DocsPage />} />
+        <Route path="docs/import" element={<DocsImportPage />} />
+        <Route path="docs/:id" element={<DocsPage />} />
         <Route path="notes" element={<NotesListPage />} />
         <Route path="notes/new" element={<NoteEditPage />} />
         <Route path="notes/:id" element={<NoteViewPage />} />

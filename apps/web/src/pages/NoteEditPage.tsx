@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import type { Note } from '@cortex/shared';
 import { createNote, getNote, updateNote } from '../api/notes';
+import { FolderSelect } from '../components/FolderSelect';
 import { MarkdownEditor } from '../components/MarkdownEditor';
 import type { TextSelection } from '../components/MarkdownEditor';
 import { TagInput } from '../components/TagInput';
@@ -35,6 +36,8 @@ export function NoteEditPage() {
 
 function NoteForm({ note }: { note?: Note }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [folderId, setFolderId] = useState<string | null>(note?.folderId ?? params.get('folder'));
   const [title, setTitle] = useState(note?.title ?? '');
   const [bodyMd, setBodyMd] = useState(note?.bodyMd ?? '');
   const [topicIds, setTopicIds] = useState<string[]>(note?.topicIds ?? []);
@@ -55,7 +58,7 @@ function NoteForm({ note }: { note?: Note }) {
     setSaving(true);
     setError(null);
     try {
-      const body = { title, bodyMd, topicIds, tags };
+      const body = { title, bodyMd, topicIds, tags, folderId };
       const saved = note ? await updateNote(note.id, body) : await createNote(body);
       if (then === 'card') {
         void navigate('/cards/new', {
@@ -111,6 +114,7 @@ function NoteForm({ note }: { note?: Note }) {
         onChange={setBodyMd}
         onSelectionChange={setSel}
       />
+      <FolderSelect id="note-folder" label="Pasta (Documentação)" value={folderId} onChange={setFolderId} />
       <TopicPicker idPrefix="note" value={topicIds} onChange={setTopicIds} />
       <TagInput id="note-tags" label="Tags" value={tags} onChange={setTags} />
       {error && (

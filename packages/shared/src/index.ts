@@ -3,6 +3,7 @@ export * from './schemas/auth.js';
 export * from './schemas/common.js';
 export * from './schemas/taxonomy.js';
 export * from './schemas/note.js';
+export * from './schemas/folder.js';
 export * from './schemas/card.js';
 export * from './schemas/review.js';
 export * from './schemas/settings.js';
