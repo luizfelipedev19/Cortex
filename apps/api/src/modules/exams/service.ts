@@ -3,6 +3,7 @@ import {
   distributeByDomain,
   domainBreakdown,
   examClock,
+  examItemToCardMd,
   gradeChoice,
   localDayKey,
   pickWeighted,
@@ -10,6 +11,8 @@ import {
   shuffle,
   type CreateExam,
   type ExamAnswerSaved,
+  type ExamCardsBody,
+  type ExamCardsResult,
   type ExamClock,
   type ExamFinishReason,
   type ExamMode,
@@ -27,7 +30,9 @@ import {
 } from '@cortex/shared';
 import { Prisma, type Exam, type PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
+import { markdownPreview } from '../../lib/preview.js';
 import { effectiveDomainMap } from '../../lib/topic-domain.js';
+import { insertCardTx } from '../cards/repository.js';
 import { studyDayDate } from '../review/service.js';
 import { getSettings } from '../settings/service.js';
 import {
@@ -43,6 +48,7 @@ type Tx = Prisma.TransactionClient;
 type Track = NonNullable<Awaited<ReturnType<ReturnType<typeof createExamsRepository>['findTrack']>>>;
 
 const EXPIRED = Symbol('expired');
+const MAX_CARD_FRONT = 20_000;
 
 // crypto.randomInt como () => number em [0, 1): 48 bits é o teto do randomInt.
 const RANGE = 2 ** 48 - 1;
@@ -560,6 +566,65 @@ export function createExamsService(prisma: PrismaClient) {
           if (exam.status === 'abandoned') throw new AppError(409, 'exam_not_active');
           const done = exam.status === 'finished' ? exam : await finalizeExam(tx, exam, 'submitted', now);
           return buildResult(tx, done);
+        },
+        'continue',
+      ),
+
+    // Só itens errados (isCorrect=false) viram card; posição inexistente ou de item correto → invalid_position.
+    // O lock do exame serializa chamadas paralelas: cada card é criado uma única vez.
+    createCards: (id: string, input: ExamCardsBody): Promise<ExamCardsResult> =>
+      locked(
+        id,
+        async (tx, exam) => {
+          if (exam.status !== 'finished') throw new AppError(409, 'exam_not_finished');
+          const items = await repo.itemsFull(tx, id);
+          const wrong = items.filter((i) => i.isCorrect === false);
+          let targets = wrong;
+          if (input.positions) {
+            const byPos = new Map(wrong.map((i) => [i.position, i]));
+            const wanted = [...new Set(input.positions)].sort((a, b) => a - b);
+            if (wanted.some((p) => !byPos.has(p))) throw new AppError(400, 'invalid_position');
+            targets = wanted.map((p) => byPos.get(p)!);
+          }
+
+          const skipped: ExamCardsResult['skipped'] = [];
+          const cardIds: string[] = [];
+          for (const item of targets) {
+            if (item.cardId !== null) {
+              skipped.push({ position: item.position, reason: 'already_created' });
+              continue;
+            }
+            const optionIds = parseIds(item.optionIds);
+            const [q, live] = await Promise.all([
+              repo.liveQuestion(tx, item.questionId),
+              repo.liveOptions(tx, optionIds),
+            ]);
+            if (!q) continue;
+            const text = new Map(live.map((o) => [o.id, o.textMd]));
+            const { frontMd, backMd } = examItemToCardMd({
+              statementMd: q.statementMd,
+              options: optionIds.map((oid) => ({ id: oid, textMd: text.get(oid) ?? '' })),
+              correctIds: parseIds(item.correctOptionIds),
+              explanationMd: q.explanationMd,
+            });
+            if (frontMd.length > MAX_CARD_FRONT) {
+              skipped.push({ position: item.position, reason: 'too_long' });
+              continue;
+            }
+            const cardId = await insertCardTx(tx, {
+              type: 'basic',
+              frontMd,
+              backMd,
+              preview: markdownPreview(frontMd),
+              topicId: q.topicId,
+              noteId: null,
+              tags: ['simulado'],
+              variants: ['fwd'],
+            });
+            await repo.setCardId(tx, item.id, cardId);
+            cardIds.push(cardId);
+          }
+          return { created: cardIds.length, skipped, cardIds };
         },
         'continue',
       ),

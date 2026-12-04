@@ -73,29 +73,7 @@ export function createCardsRepository(prisma: PrismaClient) {
     topicExists: async (id: string) => (await prisma.topic.count({ where: { id } })) > 0,
 
     create: (data: CardData, tags: string[], variants: string[]) =>
-      prisma.$transaction(async (tx) => {
-        const card = await tx.card.create({
-          data: {
-            type: data.type,
-            frontMd: data.frontMd,
-            backMd: data.backMd,
-            preview: data.preview,
-            noteId: data.noteId ?? null,
-            topicId: data.topicId ?? null,
-          },
-        });
-        await replaceTags(tx, card.id, tags);
-        const now = new Date();
-        await tx.reviewItem.createMany({
-          data: variants.map((variant) => ({
-            cardId: card.id,
-            variant,
-            state: 'new',
-            nextReview: now,
-          })),
-        });
-        return card.id;
-      }),
+      prisma.$transaction((tx) => insertCardTx(tx, { ...data, tags, variants })),
 
     // Retorna false se o card sumiu (DELETE concorrente). Estado e itens são lidos dentro da tx.
     update: (
@@ -235,6 +213,34 @@ export function createCardsRepository(prisma: PrismaClient) {
       return { items, total };
     },
   };
+}
+
+// Insere card + tags + itens de revisão numa transação já aberta (usada também pelo simulado).
+export async function insertCardTx(
+  tx: Prisma.TransactionClient,
+  data: CardData & { tags: string[]; variants: string[] },
+): Promise<string> {
+  const card = await tx.card.create({
+    data: {
+      type: data.type,
+      frontMd: data.frontMd,
+      backMd: data.backMd,
+      preview: data.preview,
+      noteId: data.noteId ?? null,
+      topicId: data.topicId ?? null,
+    },
+  });
+  await replaceTags(tx, card.id, data.tags);
+  const now = new Date();
+  await tx.reviewItem.createMany({
+    data: data.variants.map((variant) => ({
+      cardId: card.id,
+      variant,
+      state: 'new',
+      nextReview: now,
+    })),
+  });
+  return card.id;
 }
 
 async function replaceTags(tx: Prisma.TransactionClient, cardId: string, tags: string[]) {

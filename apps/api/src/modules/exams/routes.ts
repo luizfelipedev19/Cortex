@@ -4,6 +4,8 @@ import {
   createExamSchema,
   errorResponseSchema,
   examAnswerSavedSchema,
+  examCardsBodySchema,
+  examCardsResultSchema,
   examPlanSchema,
   examPositionParamSchema,
   examQuestionViewSchema,
@@ -86,6 +88,18 @@ export const examsRoutes: FastifyPluginAsyncZod = async (app) => {
     '/exams/:id/finish',
     { schema: { params: idParamSchema, response: { 200: examResultSchema, 404: err, 409: err } } },
     async (req) => service.finish(req.params.id),
+  );
+
+  app.post(
+    '/exams/:id/cards',
+    {
+      schema: {
+        params: idParamSchema,
+        body: examCardsBodySchema,
+        response: { 200: examCardsResultSchema, 400: err, 404: err, 409: err },
+      },
+    },
+    async (req) => service.createCards(req.params.id, req.body),
   );
 
   app.delete(
