@@ -32,7 +32,7 @@ export const tracksRoutes: FastifyPluginAsyncZod = async (app) => {
       schema: {
         params: idParamSchema,
         body: updateTrackSchema,
-        response: { 200: trackSchema, ...notFoundResponse },
+        response: { 200: trackSchema, 400: errorResponseSchema, ...notFoundResponse },
       },
     },
     async (req) => service.update(req.params.id, req.body),
