@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { BookOpen, Eye, EyeOff, Layers, Timer } from 'lucide-react';
+import { BarChart3, BookOpen, Eye, EyeOff, GraduationCap, Lock, LogIn, User, Zap } from 'lucide-react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiError } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
+import { LoginScene } from '../components/LoginScene';
 
 function messageFor(err: unknown): string {
   if (err instanceof ApiError) {
@@ -14,29 +15,13 @@ function messageFor(err: unknown): string {
   return 'Não foi possível entrar. Tente novamente.';
 }
 
-/** Anéis de progresso: o mesmo motivo do anel do dia, em escala grande e só como fundo. */
-function RingsArt() {
+/** Marca: dois losangos concêntricos com um ponto no centro. */
+function LogoMark() {
   return (
-    <svg
-      className="auth-art"
-      viewBox="0 0 640 640"
-      fill="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <g className="auth-art-tracks" strokeWidth="1.5">
-        <circle cx="320" cy="320" r="120" />
-        <circle cx="320" cy="320" r="200" />
-        <circle cx="320" cy="320" r="280" />
-        <circle cx="320" cy="320" r="360" />
-      </g>
-      <g transform="rotate(-90 320 320)" strokeLinecap="round">
-        <circle className="auth-art-arc auth-art-arc-a" cx="320" cy="320" r="200" strokeWidth="12" />
-        <circle className="auth-art-arc auth-art-arc-b" cx="320" cy="320" r="280" strokeWidth="5" />
-        <circle className="auth-art-arc auth-art-arc-c" cx="320" cy="320" r="120" strokeWidth="5" />
-      </g>
-      <circle className="auth-art-dot" cx="320" cy="120" r="7" />
-      <circle className="auth-art-dot auth-art-dot-soft" cx="598" cy="320" r="5" />
+    <svg className="auth-logo" viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">
+      <path d="M24 3 45 24 24 45 3 24Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M24 13 35 24 24 35 13 24Z" stroke="currentColor" strokeWidth="4" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="3" fill="currentColor" />
     </svg>
   );
 }
@@ -68,32 +53,42 @@ export function LoginPage() {
   return (
     <main className="auth">
       <aside className="auth-hero">
-        <RingsArt />
+        <LoginScene />
         <div className="auth-brand">
-          Cortex
-          <small>Seus estudos, em foco.</small>
+          <LogoMark />
+          <span>
+            Cortex
+            <small>Seus estudos, em foco.</small>
+          </span>
         </div>
         <div className="auth-pitch">
-          <p className="auth-headline">Estude com foco. Revise na hora certa.</p>
+          <p className="auth-headline">
+            Estude com foco.
+            <span className="auth-accent">Revise na hora certa.</span>
+          </p>
+          <p className="auth-lead">
+            Anotações, flashcards e questões em um só lugar para potencializar seu aprendizado.
+          </p>
           <ul className="auth-points">
             <li>
-              <BookOpen size={20} strokeWidth={1.75} aria-hidden="true" />
-              Anotações, flashcards e questões em um só lugar
+              <BookOpen size={22} strokeWidth={1.75} aria-hidden="true" />
+              Organize seus estudos
             </li>
             <li>
-              <Layers size={20} strokeWidth={1.75} aria-hidden="true" />
-              Revisão espaçada que mostra o que revisar hoje
+              <Zap size={22} strokeWidth={1.75} aria-hidden="true" />
+              Revise o que importa
             </li>
             <li>
-              <Timer size={20} strokeWidth={1.75} aria-hidden="true" />
-              Simulados com nota estimada e pontos fracos
+              <BarChart3 size={22} strokeWidth={1.75} aria-hidden="true" />
+              Acompanhe seu progresso
             </li>
           </ul>
         </div>
       </aside>
 
       <section className="auth-panel">
-        <form className="auth-form" onSubmit={(e) => void onSubmit(e)} aria-labelledby="login-title">
+        <form className="auth-card" onSubmit={(e) => void onSubmit(e)} aria-labelledby="login-title">
+          <GraduationCap className="auth-cap" size={44} strokeWidth={1.75} aria-hidden="true" />
           <h1 id="login-title">Entrar</h1>
           <p className="auth-sub">Continue de onde parou.</p>
           {error && (
@@ -101,22 +96,32 @@ export function LoginPage() {
               {error}
             </p>
           )}
-          <label htmlFor="username">Usuário</label>
-          <input
-            id="username"
-            name="username"
-            autoComplete="username"
-            required
-            autoFocus
-            maxLength={64}
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-          <label htmlFor="password">Senha</label>
-          <div className="pw">
+          <div className="field">
+            <label htmlFor="username" className="sr-only">
+              Usuário
+            </label>
+            <User className="field-icon" size={18} strokeWidth={1.75} aria-hidden="true" />
+            <input
+              id="username"
+              name="username"
+              placeholder="Usuário"
+              autoComplete="username"
+              required
+              autoFocus
+              maxLength={64}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="password" className="sr-only">
+              Senha
+            </label>
+            <Lock className="field-icon" size={18} strokeWidth={1.75} aria-hidden="true" />
             <input
               id="password"
               name="password"
+              placeholder="Senha"
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               required
@@ -139,6 +144,7 @@ export function LoginPage() {
             </button>
           </div>
           <button type="submit" className="primary auth-submit" disabled={submitting}>
+            <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
             {submitting ? 'Entrando…' : 'Entrar'}
           </button>
         </form>
