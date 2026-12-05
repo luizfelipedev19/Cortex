@@ -1,0 +1,3141 @@
+{
+  "version": 1,
+  "exportedAt": "2026-12-05T01:05:31.000Z",
+  "questions": [
+    {
+      "type": "single",
+      "statementMd": "Uma loja virtual recebe pouquíssimo tráfego durante o mês, mas triplica na Black Friday. Qual característica da nuvem permite aumentar e depois reduzir os recursos automaticamente conforme a demanda?",
+      "difficulty": "easy",
+      "explanationMd": "Elasticidade é a capacidade de adquirir e liberar recursos automaticamente acompanhando a demanda, pagando só pelo que usa.",
+      "options": [
+        {
+          "textMd": "Imutabilidade",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Elasticidade",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Recuperação de desastres",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Federação de identidades",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Benefícios da nuvem AWS",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Ao migrar para a AWS, a empresa troca despesas de capital (CapEx) por qual tipo de despesa?",
+      "difficulty": "easy",
+      "explanationMd": "Na nuvem você paga como serviço de utilidade pública: em vez de comprar hardware antecipadamente, paga pelo consumo.",
+      "options": [
+        {
+          "textMd": "Despesa variável (OpEx), paga conforme o uso",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Despesa fixa mensal independente do uso",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Compra antecipada de servidores",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Contratos de manutenção de data center próprio",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Benefícios da nuvem AWS",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual benefício da nuvem AWS permite colocar uma aplicação perto de clientes em vários países em poucos minutos?",
+      "difficulty": "easy",
+      "explanationMd": "A infraestrutura global da AWS permite implantar em diversas Regiões em minutos, reduzindo a latência para usuários distantes.",
+      "options": [
+        {
+          "textMd": "Compra de hardware com desconto",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Eliminação total de latência",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Controle físico do data center",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Alcance global: implantar em várias Regiões rapidamente",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Benefícios da nuvem AWS",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "multiple",
+      "statementMd": "Quais DOIS itens são benefícios da computação em nuvem? (Escolha duas.)",
+      "difficulty": "medium",
+      "explanationMd": "Você ajusta a capacidade sob demanda e provisiona recursos em minutos, em vez de semanas. Manutenção de data center deixa de ser sua.",
+      "options": [
+        {
+          "textMd": "Ganhar velocidade e agilidade para provisionar recursos",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Gastar mais com manutenção de data centers",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Depender de contratos de capacidade de longo prazo obrigatórios",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Ter custos fixos independentes do uso",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Parar de adivinhar a capacidade necessária",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Benefícios da nuvem AWS",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "O que significa dizer que a AWS oferece \"economias de escala\" ao cliente?",
+      "difficulty": "medium",
+      "explanationMd": "Agregando o uso de centenas de milhares de clientes, a AWS consegue custos menores que um cliente isolado e reduz preços ao longo do tempo.",
+      "options": [
+        {
+          "textMd": "O cliente paga menos apenas se comprar servidores físicos",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Com muitos clientes, a AWS obtém custos menores e repassa preços mais baixos",
+          "isCorrect": true
+        },
+        {
+          "textMd": "O preço sobe com o volume de uso",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Cada cliente tem um data center exclusivo",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Benefícios da nuvem AWS",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Escalabilidade e elasticidade são exatamente a mesma coisa: ambas significam apenas poder crescer.",
+      "correctAnswer": false,
+      "difficulty": "medium",
+      "explanationMd": "Escalabilidade é a capacidade de crescer para suportar mais carga; elasticidade inclui crescer E encolher automaticamente conforme a demanda.",
+      "topic": "Benefícios da nuvem AWS",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual das alternativas NÃO é um pilar do AWS Well-Architected Framework?",
+      "difficulty": "easy",
+      "explanationMd": "Os seis pilares são: Excelência operacional, Segurança, Confiabilidade, Eficiência de desempenho, Otimização de custos e Sustentabilidade.",
+      "options": [
+        {
+          "textMd": "Segurança",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Confiabilidade",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Excelência operacional",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Conformidade regulatória",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Well-Architected Framework",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual pilar do Well-Architected trata da capacidade de um sistema se recuperar de falhas e atender à demanda?",
+      "difficulty": "easy",
+      "explanationMd": "Confiabilidade: recuperar-se de falhas de infraestrutura/serviço, adquirir recursos para a demanda e mitigar interrupções.",
+      "options": [
+        {
+          "textMd": "Otimização de custos",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Sustentabilidade",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Confiabilidade",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Excelência operacional",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Well-Architected Framework",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual ferramenta da AWS ajuda a revisar suas cargas de trabalho comparando-as com as boas práticas do Well-Architected?",
+      "difficulty": "easy",
+      "explanationMd": "A Well-Architected Tool, no console, orienta uma revisão da arquitetura e sugere melhorias por pilar.",
+      "options": [
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Well-Architected Tool",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Snowball",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Well-Architected Framework",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Sustentabilidade é um dos seis pilares do Well-Architected Framework.",
+      "correctAnswer": true,
+      "difficulty": "easy",
+      "explanationMd": "Sim: o pilar de Sustentabilidade foi adicionado e foca em minimizar o impacto ambiental de executar cargas na nuvem.",
+      "topic": "Well-Architected Framework",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual princípio de projeto de arquitetura na nuvem recomenda tratar falhas como algo esperado?",
+      "difficulty": "medium",
+      "explanationMd": "Em sistemas distribuídos, componentes falham. Projete para tolerância a falhas (várias AZs, auto recuperação) e automatize a recuperação.",
+      "options": [
+        {
+          "textMd": "Depender de um único componente muito potente",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Evitar qualquer automação",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Provisionar sempre para o pico máximo",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Projetar para falhar e se recuperar automaticamente",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Well-Architected Framework",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual estratégia de migração (\"R\") move uma aplicação para a nuvem com o mínimo de alterações, o chamado lift-and-shift?",
+      "difficulty": "easy",
+      "explanationMd": "Rehost leva a aplicação como está para a AWS. Refactor reescreve para arquitetura nativa de nuvem; Retire desativa; Repurchase troca por um produto SaaS.",
+      "options": [
+        {
+          "textMd": "Refactor",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Retire",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Rehost",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Repurchase",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Migração e adoção (CAF)",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Uma empresa vai reescrever sua aplicação monolítica usando microsserviços e serviços gerenciados da AWS. Qual estratégia de migração é essa?",
+      "difficulty": "medium",
+      "explanationMd": "Refactor/re-architect altera o código e a arquitetura para aproveitar recursos nativos de nuvem, com mais esforço e maior ganho.",
+      "options": [
+        {
+          "textMd": "Rehost",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Refactor (re-architect)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Retain",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Relocate",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Migração e adoção (CAF)",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço AWS ajuda a migrar bancos de dados para a AWS com tempo de inatividade mínimo?",
+      "difficulty": "easy",
+      "explanationMd": "O DMS replica dados continuamente entre origem e destino, permitindo migrações homogêneas ou heterogêneas com pouca indisponibilidade.",
+      "options": [
+        {
+          "textMd": "AWS Database Migration Service (DMS)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Snowcone",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Migração e adoção (CAF)",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Uma empresa precisa transferir centenas de terabytes de dados para a AWS e a conexão de internet é lenta. Qual solução é adequada?",
+      "difficulty": "easy",
+      "explanationMd": "Dispositivos Snow transportam dados fisicamente (offline) para a AWS, evitando semanas ou meses de transferência pela rede.",
+      "options": [
+        {
+          "textMd": "Amazon Route 53",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS WAF",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Rekognition",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Família AWS Snow (por exemplo, Snowball)",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Migração e adoção (CAF)",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual das opções é uma perspectiva do AWS Cloud Adoption Framework (CAF)?",
+      "difficulty": "medium",
+      "explanationMd": "As perspectivas do CAF são: Negócios, Pessoas, Governança, Plataforma, Segurança e Operações.",
+      "options": [
+        {
+          "textMd": "Marketing",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Hardware",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Governança",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Varejo",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Migração e adoção (CAF)",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual ferramenta permite estimar o custo mensal de uma arquitetura na AWS ANTES de criá-la?",
+      "difficulty": "easy",
+      "explanationMd": "O Pricing Calculator monta estimativas de custo para serviços e configurações planejadas. O Cost Explorer analisa custos já incorridos.",
+      "options": [
+        {
+          "textMd": "AWS Cost Explorer",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Pricing Calculator",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Trusted Advisor",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Economia da nuvem",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual modelo de precificação básico da nuvem descreve pagar apenas pelos recursos consumidos?",
+      "difficulty": "easy",
+      "explanationMd": "Pay-as-you-go: sem contratos longos nem compromissos iniciais, você paga pelo que consome.",
+      "options": [
+        {
+          "textMd": "Pague conforme o uso (pay-as-you-go)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Licença perpétua antecipada",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Contrato fixo de 10 anos",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Compra de hardware dedicado",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Economia da nuvem",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Ao usar a nuvem, a empresa deixa de se preocupar com o custo de energia, refrigeração e espaço físico do data center.",
+      "correctAnswer": true,
+      "difficulty": "easy",
+      "explanationMd": "Esses custos de infraestrutura física passam a ser da AWS e já estão embutidos no preço dos serviços.",
+      "topic": "Economia da nuvem",
+      "tags": [
+        "clf-c02",
+        "d1-conceitos"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "No modelo de responsabilidade compartilhada, quem é responsável por aplicar patches no sistema operacional convidado de uma instância Amazon EC2?",
+      "difficulty": "easy",
+      "explanationMd": "A AWS cuida da segurança \"DA\" nuvem (hardware, hypervisor, instalações). O cliente cuida da segurança \"NA\" nuvem: SO convidado, aplicações, dados e configuração de rede.",
+      "options": [
+        {
+          "textMd": "A AWS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "O fabricante do hardware",
+          "isCorrect": false
+        },
+        {
+          "textMd": "O cliente",
+          "isCorrect": true
+        },
+        {
+          "textMd": "O provedor da internet",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Responsabilidade compartilhada",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual destas tarefas é de responsabilidade da AWS no modelo de responsabilidade compartilhada?",
+      "difficulty": "easy",
+      "explanationMd": "Instalações físicas, hardware e infraestrutura global são da AWS. Identidades, dados e configurações são do cliente.",
+      "options": [
+        {
+          "textMd": "Gerenciar usuários e permissões do IAM",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Segurança física dos data centers",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Criptografar os dados do cliente no S3",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Configurar security groups",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Responsabilidade compartilhada",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Ao usar o Amazon RDS, quem aplica patches no sistema operacional da instância subjacente e no software do motor de banco de dados?",
+      "difficulty": "medium",
+      "explanationMd": "Em serviços gerenciados, a AWS assume mais responsabilidades (SO e patching do motor). O cliente continua responsável pelos dados, acessos e pela configuração do banco.",
+      "options": [
+        {
+          "textMd": "A AWS, por ser um serviço gerenciado",
+          "isCorrect": true
+        },
+        {
+          "textMd": "O cliente, sempre manualmente",
+          "isCorrect": false
+        },
+        {
+          "textMd": "O fornecedor do banco, diretamente",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Ninguém: não é necessário aplicar patches",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Responsabilidade compartilhada",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "multiple",
+      "statementMd": "Quais DOIS itens são responsabilidade do cliente na AWS? (Escolha duas.)",
+      "difficulty": "medium",
+      "explanationMd": "Configurar firewalls virtuais e controlar acesso a dados é do cliente; energia, discos e hypervisor são da AWS.",
+      "options": [
+        {
+          "textMd": "Manter a energia e o resfriamento dos data centers",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Substituir discos físicos com falha",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Configurar corretamente as regras de security groups",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Proteger o hypervisor",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Gerenciar as permissões de acesso aos dados armazenados",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Responsabilidade compartilhada",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Se um bucket S3 foi deixado público por engano, a AWS é a responsável por esse vazamento.",
+      "correctAnswer": false,
+      "difficulty": "medium",
+      "explanationMd": "A configuração de acesso do bucket é responsabilidade do cliente. A AWS fornece as ferramentas para proteger.",
+      "topic": "Responsabilidade compartilhada",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual é a melhor prática para o usuário root de uma conta AWS?",
+      "difficulty": "easy",
+      "explanationMd": "O root tem acesso irrestrito. Proteja com MFA, não crie access keys e use usuários/papéis do IAM no cotidiano.",
+      "options": [
+        {
+          "textMd": "Compartilhar a senha com a equipe",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Ativar MFA e usá-lo apenas em tarefas que exigem root",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Criar access keys e usá-las no dia a dia",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Desativar o MFA para evitar bloqueio",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual princípio recomenda conceder somente as permissões necessárias para realizar uma tarefa?",
+      "difficulty": "easy",
+      "explanationMd": "Princípio do menor privilégio: comece com nenhuma permissão e adicione apenas o necessário.",
+      "options": [
+        {
+          "textMd": "Privilégio mínimo",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Defesa em profundidade",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Alta disponibilidade",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Elasticidade",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Uma aplicação em uma instância EC2 precisa ler objetos de um bucket S3. Qual é a forma mais segura de dar esse acesso?",
+      "difficulty": "medium",
+      "explanationMd": "Funções do IAM fornecem credenciais temporárias, sem guardar segredos fixos em código ou disco.",
+      "options": [
+        {
+          "textMd": "Gravar access keys no código da aplicação",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Usar as credenciais do usuário root",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Tornar o bucket público",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Anexar uma função (role) do IAM à instância",
+          "isCorrect": true
+        }
+      ],
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "O que é um grupo do IAM?",
+      "difficulty": "easy",
+      "explanationMd": "Grupos facilitam a administração: você anexa políticas ao grupo e todos os usuários dele herdam as permissões.",
+      "options": [
+        {
+          "textMd": "Um conjunto de regiões",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Um tipo de instância EC2",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Uma coleção de usuários IAM à qual se aplicam políticas",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Uma chave de criptografia",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço oferece login único (SSO) centralizado para acessar várias contas AWS e aplicações da força de trabalho?",
+      "difficulty": "medium",
+      "explanationMd": "O IAM Identity Center (sucessor do AWS SSO) centraliza acesso a múltiplas contas e aplicações com a sua base de identidades.",
+      "options": [
+        {
+          "textMd": "Amazon Cognito para clientes de um app móvel apenas",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS IAM Identity Center",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Shield",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon GuardDuty",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Políticas do IAM são documentos em formato JSON que definem permissões.",
+      "correctAnswer": true,
+      "difficulty": "easy",
+      "explanationMd": "Sim: cada política contém declarações (Effect, Action, Resource, Condition) em JSON.",
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "multiple",
+      "statementMd": "Quais DOIS métodos adicionam uma camada de segurança à autenticação de usuários? (Escolha duas.)",
+      "difficulty": "medium",
+      "explanationMd": "MFA e senhas fortes reduzem o risco de credenciais comprometidas. Contas e senhas compartilhadas fazem o oposto.",
+      "options": [
+        {
+          "textMd": "Exigir uma política de senhas forte",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Autenticação multifator (MFA)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Compartilhar uma conta entre vários usuários",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Reutilizar a mesma senha em todos os serviços",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IAM",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço cria e gerencia chaves de criptografia para proteger seus dados?",
+      "difficulty": "easy",
+      "explanationMd": "O KMS permite criar, rotacionar e controlar o uso de chaves de criptografia, integrando-se a muitos serviços AWS.",
+      "options": [
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Route 53",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Key Management Service (AWS KMS)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Snowball",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço faz detecção inteligente de ameaças, analisando logs como CloudTrail, VPC Flow Logs e DNS?",
+      "difficulty": "easy",
+      "explanationMd": "O GuardDuty identifica atividades suspeitas ou maliciosas (por exemplo, credenciais comprometidas) sem exigir agentes.",
+      "options": [
+        {
+          "textMd": "AWS WAF",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon GuardDuty",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Athena",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço protege aplicações contra ataques DDoS?",
+      "difficulty": "easy",
+      "explanationMd": "O Shield Standard é ativado sem custo extra; o Shield Advanced oferece proteção reforçada e suporte especializado.",
+      "options": [
+        {
+          "textMd": "AWS Shield",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS KMS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço filtra tráfego web e bloqueia ataques de camada 7, como injeção de SQL e cross-site scripting?",
+      "difficulty": "medium",
+      "explanationMd": "O WAF (firewall de aplicações web) usa regras para permitir ou bloquear requisições HTTP/HTTPS, protegendo CloudFront, ALB e API Gateway.",
+      "options": [
+        {
+          "textMd": "AWS Shield Standard",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS WAF",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço descobre e protege dados sensíveis (como dados pessoais) armazenados no Amazon S3 usando machine learning?",
+      "difficulty": "medium",
+      "explanationMd": "O Macie identifica dados sensíveis (PII) em buckets S3 e alerta sobre riscos de exposição.",
+      "options": [
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Shield",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço verifica automaticamente instâncias EC2, imagens de contêiner e funções Lambda em busca de vulnerabilidades de software?",
+      "difficulty": "medium",
+      "explanationMd": "O Inspector faz gestão automatizada de vulnerabilidades e exposição de rede.",
+      "options": [
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS WAF",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Route 53",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Onde o cliente pode baixar relatórios de conformidade da AWS (como SOC e ISO) sob demanda?",
+      "difficulty": "easy",
+      "explanationMd": "O Artifact é o portal de autoatendimento para relatórios de auditoria e acordos de conformidade.",
+      "options": [
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço armazena e rotaciona automaticamente segredos, como senhas de banco de dados e chaves de API?",
+      "difficulty": "medium",
+      "explanationMd": "O Secrets Manager guarda segredos de forma segura, controla o acesso e pode rotacionar credenciais automaticamente.",
+      "options": [
+        {
+          "textMd": "AWS Shield",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon GuardDuty",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Snowball",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Secrets Manager",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Serviços de segurança (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço registra as chamadas de API feitas na sua conta AWS (quem fez o quê e quando)?",
+      "difficulty": "easy",
+      "explanationMd": "O CloudTrail registra eventos de gerenciamento e de dados para auditoria, governança e investigação de incidentes.",
+      "options": [
+        {
+          "textMd": "Amazon CloudWatch Metrics",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Trusted Advisor",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon SNS",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Conformidade e governança",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço avalia continuamente se as configurações dos recursos estão em conformidade com regras definidas?",
+      "difficulty": "medium",
+      "explanationMd": "O Config registra o histórico de configurações e verifica a conformidade com regras (por exemplo, volumes EBS devem ser criptografados).",
+      "options": [
+        {
+          "textMd": "Amazon Polly",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Aurora",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Conformidade e governança",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual recurso do AWS Organizations permite restringir quais ações as contas-membro podem executar, mesmo que um usuário tenha permissão no IAM?",
+      "difficulty": "hard",
+      "explanationMd": "SCPs definem o limite máximo de permissões para contas ou unidades organizacionais (OUs).",
+      "options": [
+        {
+          "textMd": "Políticas de controle de serviço (SCPs)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Security groups",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Network ACLs",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Políticas de bucket",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Conformidade e governança",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Os dados que você armazena em uma Região AWS não saem dela, a menos que você mesmo os mova ou replique.",
+      "correctAnswer": true,
+      "difficulty": "medium",
+      "explanationMd": "A AWS não move seu conteúdo entre Regiões sem sua ação. Isso ajuda no cumprimento de requisitos de residência de dados.",
+      "topic": "Conformidade e governança",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço ajuda a configurar e governar um ambiente multi-conta seguro, aplicando guardrails automaticamente?",
+      "difficulty": "hard",
+      "explanationMd": "O Control Tower automatiza a criação de uma landing zone multi-conta com guardrails baseados em boas práticas.",
+      "options": [
+        {
+          "textMd": "Amazon Lightsail",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Batch",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Control Tower",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Lex",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Conformidade e governança",
+      "tags": [
+        "clf-c02",
+        "d2-seguranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual é a definição de uma Zona de Disponibilidade (AZ)?",
+      "difficulty": "easy",
+      "explanationMd": "Cada Região tem várias AZs, isoladas entre si mas conectadas por links de baixa latência.",
+      "options": [
+        {
+          "textMd": "Um país inteiro com vários provedores",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Um ou mais data centers discretos, com energia e rede redundantes, em uma Região",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Um ponto de presença de CDN",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Uma conta AWS isolada",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Infraestrutura global (Regiões, AZs, Edge)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual é a forma recomendada de tornar uma aplicação altamente disponível dentro de uma Região?",
+      "difficulty": "easy",
+      "explanationMd": "Se uma AZ falhar, os recursos em outras AZs continuam atendendo.",
+      "options": [
+        {
+          "textMd": "Distribuí-la em várias Zonas de Disponibilidade",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Executá-la em uma única AZ",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Executá-la em uma única instância grande",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Usar apenas o usuário root",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Infraestrutura global (Regiões, AZs, Edge)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço usa pontos de presença (edge locations) para entregar conteúdo com baixa latência a usuários no mundo todo?",
+      "difficulty": "easy",
+      "explanationMd": "O CloudFront é uma CDN que faz cache do conteúdo nas edge locations próximas aos usuários.",
+      "options": [
+        {
+          "textMd": "Amazon RDS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EBS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon CloudFront",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Infraestrutura global (Regiões, AZs, Edge)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "multiple",
+      "statementMd": "Quais DOIS fatores devem ser considerados ao escolher uma Região AWS? (Escolha duas.)",
+      "difficulty": "medium",
+      "explanationMd": "Também contam o preço (varia por Região) e a disponibilidade dos serviços necessários.",
+      "options": [
+        {
+          "textMd": "A cor do console da AWS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Requisitos de conformidade e residência de dados",
+          "isCorrect": true
+        },
+        {
+          "textMd": "O número de funcionários da AWS na Região",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Latência para os usuários finais",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Infraestrutura global (Regiões, AZs, Edge)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Todos os serviços da AWS estão disponíveis em todas as Regiões ao mesmo tempo.",
+      "correctAnswer": false,
+      "difficulty": "medium",
+      "explanationMd": "A disponibilidade de serviços varia por Região; verifique antes de planejar a arquitetura.",
+      "topic": "Infraestrutura global (Regiões, AZs, Edge)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço oferece servidores virtuais redimensionáveis na nuvem?",
+      "difficulty": "easy",
+      "explanationMd": "O EC2 fornece instâncias (máquinas virtuais) com controle sobre SO, rede e armazenamento.",
+      "options": [
+        {
+          "textMd": "Amazon EC2",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Lambda",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon S3",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço executa código em resposta a eventos, sem provisionar nem gerenciar servidores, cobrando por requisição e tempo de execução?",
+      "difficulty": "easy",
+      "explanationMd": "Lambda é computação serverless orientada a eventos, com cobrança por número de invocações e duração.",
+      "options": [
+        {
+          "textMd": "Amazon EC2 Dedicated Host",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EBS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Lambda",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço distribui automaticamente o tráfego de entrada entre várias instâncias EC2?",
+      "difficulty": "easy",
+      "explanationMd": "O ELB distribui o tráfego entre destinos saudáveis, em uma ou mais AZs, aumentando a disponibilidade.",
+      "options": [
+        {
+          "textMd": "Amazon Route 53 Resolver apenas",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Snowball",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Elastic Load Balancing (ELB)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Athena",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual recurso adiciona ou remove instâncias EC2 automaticamente conforme a demanda?",
+      "difficulty": "easy",
+      "explanationMd": "O Auto Scaling mantém a disponibilidade e ajusta a capacidade com base em políticas e métricas.",
+      "options": [
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EC2 Auto Scaling",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Organizations",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço executa contêineres sem que você gerencie servidores ou clusters de instâncias?",
+      "difficulty": "medium",
+      "explanationMd": "O Fargate é um mecanismo de computação serverless para contêineres, compatível com o ECS e o EKS.",
+      "options": [
+        {
+          "textMd": "AWS Fargate",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon EC2 com gerenciamento manual",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon S3",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Backup",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço gerenciado executa Kubernetes na AWS?",
+      "difficulty": "medium",
+      "explanationMd": "O EKS (Elastic Kubernetes Service) executa o plano de controle do Kubernetes. O ECS é o orquestrador de contêineres próprio da AWS.",
+      "options": [
+        {
+          "textMd": "Amazon ECS apenas",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Lambda",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Lightsail Storage",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EKS",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "O AWS Lambda é adequado para executar tarefas que duram várias horas continuamente.",
+      "correctAnswer": false,
+      "difficulty": "hard",
+      "explanationMd": "O Lambda tem tempo máximo de execução de 15 minutos por invocação. Para tarefas longas, considere EC2, contêineres ou AWS Batch.",
+      "topic": "Computação (EC2, Lambda, ECS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço oferece armazenamento de objetos com alta durabilidade e escalabilidade praticamente ilimitada?",
+      "difficulty": "easy",
+      "explanationMd": "O S3 armazena objetos em buckets, com durabilidade de 99,999999999% (11 noves).",
+      "options": [
+        {
+          "textMd": "Amazon EBS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon S3",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon RDS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EC2",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual tipo de armazenamento fornece volumes de bloco que são anexados a instâncias EC2?",
+      "difficulty": "easy",
+      "explanationMd": "O EBS é armazenamento em bloco persistente, atrelado a uma AZ e usado como disco da instância.",
+      "options": [
+        {
+          "textMd": "Amazon EBS",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon S3 Glacier",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon CloudFront",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Snowball",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço oferece um sistema de arquivos compartilhado (NFS) que várias instâncias Linux podem montar ao mesmo tempo?",
+      "difficulty": "medium",
+      "explanationMd": "O EFS é um sistema de arquivos elástico e compartilhado entre várias instâncias e AZs.",
+      "options": [
+        {
+          "textMd": "Amazon EBS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon S3 Glacier Deep Archive",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Lambda",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EFS",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual classe de armazenamento do S3 é indicada para arquivamento de longo prazo com o menor custo, aceitando recuperação em horas?",
+      "difficulty": "medium",
+      "explanationMd": "O Glacier Deep Archive é a classe de menor custo, para dados raramente acessados (retenção de anos).",
+      "options": [
+        {
+          "textMd": "S3 Standard",
+          "isCorrect": false
+        },
+        {
+          "textMd": "S3 Intelligent-Tiering",
+          "isCorrect": false
+        },
+        {
+          "textMd": "S3 Glacier Deep Archive",
+          "isCorrect": true
+        },
+        {
+          "textMd": "S3 One Zone-IA",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Os dados têm padrão de acesso desconhecido ou que muda ao longo do tempo. Qual classe do S3 move automaticamente os objetos entre camadas para otimizar o custo?",
+      "difficulty": "medium",
+      "explanationMd": "O Intelligent-Tiering monitora o acesso e move objetos entre camadas de acesso frequente e infrequente automaticamente.",
+      "options": [
+        {
+          "textMd": "S3 Glacier Deep Archive",
+          "isCorrect": false
+        },
+        {
+          "textMd": "S3 Intelligent-Tiering",
+          "isCorrect": true
+        },
+        {
+          "textMd": "S3 Standard apenas",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EBS Snapshot",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Um volume EBS pode ser anexado a uma instância EC2 localizada em uma AZ diferente da do volume.",
+      "correctAnswer": false,
+      "difficulty": "hard",
+      "explanationMd": "Volumes EBS vivem em uma única AZ e só podem ser anexados a instâncias na mesma AZ. Para mover, use snapshots.",
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual recurso do S3 move ou expira objetos automaticamente depois de um período, para reduzir custos?",
+      "difficulty": "medium",
+      "explanationMd": "Regras de ciclo de vida fazem a transição entre classes de armazenamento ou a exclusão de objetos após certo tempo.",
+      "options": [
+        {
+          "textMd": "Security groups",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Route tables",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Config rules",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Regras de ciclo de vida (Lifecycle)",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Armazenamento (S3, EBS, EFS)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço oferece bancos de dados relacionais gerenciados (como MySQL, PostgreSQL e SQL Server) com backups e patches automatizados?",
+      "difficulty": "easy",
+      "explanationMd": "O RDS gerencia provisionamento, backup, patching e Multi-AZ para bancos relacionais.",
+      "options": [
+        {
+          "textMd": "Amazon DynamoDB",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon S3",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon RDS",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Neptune",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço é um banco de dados NoSQL de chave-valor e documentos, serverless, com latência de milissegundos de um dígito?",
+      "difficulty": "easy",
+      "explanationMd": "O DynamoDB escala horizontalmente e oferece desempenho consistente em qualquer volume.",
+      "options": [
+        {
+          "textMd": "Amazon RDS for Oracle",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon DynamoDB",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Redshift",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon EBS",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço é um data warehouse para análises SQL em grande escala?",
+      "difficulty": "medium",
+      "explanationMd": "O Redshift é otimizado para consultas analíticas (OLAP) sobre grandes volumes de dados.",
+      "options": [
+        {
+          "textMd": "Amazon Redshift",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon ElastiCache",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon DynamoDB",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Lightsail",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço acelera aplicações mantendo dados em memória (Redis ou Memcached)?",
+      "difficulty": "easy",
+      "explanationMd": "O ElastiCache reduz a latência e a carga do banco ao guardar dados acessados com frequência em memória.",
+      "options": [
+        {
+          "textMd": "Amazon Aurora",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon S3",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Glue",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon ElastiCache",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual é o principal objetivo de habilitar o Multi-AZ em uma instância do Amazon RDS?",
+      "difficulty": "medium",
+      "explanationMd": "O Multi-AZ mantém uma réplica síncrona em outra AZ e faz failover se a primária falhar. Para escalar leituras use réplicas de leitura.",
+      "options": [
+        {
+          "textMd": "Aumentar o desempenho de leitura",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Reduzir o custo do armazenamento",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Alta disponibilidade com failover automático",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Executar o banco em outra Região",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço de banco de dados é próprio para dados altamente conectados, como redes sociais e detecção de fraude (grafos)?",
+      "difficulty": "medium",
+      "explanationMd": "O Neptune é um banco de dados de grafos gerenciado.",
+      "options": [
+        {
+          "textMd": "Amazon Redshift",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Neptune",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon ElastiCache",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon RDS for MySQL",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "O Amazon Aurora é compatível com MySQL e PostgreSQL e foi projetado para a nuvem.",
+      "correctAnswer": true,
+      "difficulty": "medium",
+      "explanationMd": "Aurora é um banco relacional nativo da AWS, compatível com MySQL e PostgreSQL.",
+      "topic": "Bancos de dados (RDS, DynamoDB)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "O que é uma Amazon VPC?",
+      "difficulty": "easy",
+      "explanationMd": "Na VPC você define faixas de IP, sub-redes, tabelas de rotas e gateways.",
+      "options": [
+        {
+          "textMd": "Um serviço de e-mail",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Um tipo de instância EC2",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Uma ferramenta de faturamento",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Uma rede virtual logicamente isolada na AWS, que você controla",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Rede e entrega (VPC, Route 53, CloudFront)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço de DNS altamente disponível e escalável traduz nomes de domínio para endereços IP?",
+      "difficulty": "easy",
+      "explanationMd": "O Route 53 também faz registro de domínios e verificações de integridade com roteamento por latência, geolocalização, etc.",
+      "options": [
+        {
+          "textMd": "Amazon CloudFront",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Route 53",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon VPC Flow Logs",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Rede e entrega (VPC, Route 53, CloudFront)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço cria uma conexão de rede privada e dedicada entre o data center da empresa e a AWS, sem passar pela internet pública?",
+      "difficulty": "medium",
+      "explanationMd": "O Direct Connect oferece conexão dedicada, com largura de banda consistente. A VPN Site-to-Site é criptografada, mas trafega pela internet.",
+      "options": [
+        {
+          "textMd": "AWS Site-to-Site VPN",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon CloudFront",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS WAF",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Rede e entrega (VPC, Route 53, CloudFront)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual diferença descreve corretamente security groups e network ACLs?",
+      "difficulty": "hard",
+      "explanationMd": "Security groups só têm regras de permissão e lembram o estado da conexão. NACLs avaliam entrada e saída separadamente.",
+      "options": [
+        {
+          "textMd": "Security groups são stateful e atuam na instância; NACLs são stateless e atuam na sub-rede",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Security groups são stateless e atuam na sub-rede",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Ambos atuam só na camada de aplicação",
+          "isCorrect": false
+        },
+        {
+          "textMd": "NACLs são stateful e atuam na instância",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Rede e entrega (VPC, Route 53, CloudFront)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Instâncias em uma sub-rede privada precisam baixar atualizações da internet sem ficarem acessíveis de fora. O que usar?",
+      "difficulty": "hard",
+      "explanationMd": "O NAT Gateway permite conexões de saída iniciadas pelas instâncias privadas e bloqueia conexões iniciadas de fora.",
+      "options": [
+        {
+          "textMd": "Internet Gateway ligado diretamente às instâncias privadas",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon CloudFront",
+          "isCorrect": false
+        },
+        {
+          "textMd": "NAT Gateway",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Rede e entrega (VPC, Route 53, CloudFront)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual componente permite a comunicação entre uma VPC e a internet pública?",
+      "difficulty": "medium",
+      "explanationMd": "O Internet Gateway é anexado à VPC e, com rotas adequadas, dá acesso à internet às sub-redes públicas.",
+      "options": [
+        {
+          "textMd": "Virtual Private Gateway apenas",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS KMS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Internet Gateway",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Rede e entrega (VPC, Route 53, CloudFront)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço identifica objetos, pessoas e texto em imagens e vídeos?",
+      "difficulty": "easy",
+      "explanationMd": "O Rekognition faz análise de imagem e vídeo, como detecção de rostos e objetos, sem exigir conhecimento de ML.",
+      "options": [
+        {
+          "textMd": "Amazon Polly",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Rekognition",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Lex",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Athena",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço converte texto em fala natural?",
+      "difficulty": "easy",
+      "explanationMd": "Polly = texto em fala. Transcribe = fala em texto.",
+      "options": [
+        {
+          "textMd": "Amazon Polly",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Transcribe",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Textract",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Comprehend",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço extrai texto e dados de documentos digitalizados, como formulários e tabelas?",
+      "difficulty": "medium",
+      "explanationMd": "O Textract vai além do OCR: identifica formulários, tabelas e campos.",
+      "options": [
+        {
+          "textMd": "Amazon Rekognition Video",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Translate",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Glue",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Textract",
+          "isCorrect": true
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço permite criar, treinar e implantar modelos de machine learning em escala?",
+      "difficulty": "easy",
+      "explanationMd": "O SageMaker cobre o fluxo completo de ML: preparar dados, treinar, ajustar e implantar modelos.",
+      "options": [
+        {
+          "textMd": "Amazon Polly",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Shield",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon SageMaker",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Route 53",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço dá acesso a modelos de base (foundation models) de IA generativa por meio de uma API?",
+      "difficulty": "medium",
+      "explanationMd": "O Bedrock oferece modelos de várias empresas por uma API gerenciada, sem gerenciar infraestrutura.",
+      "options": [
+        {
+          "textMd": "Amazon Textract",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Bedrock",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Config",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon ElastiCache",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço permite consultar dados no Amazon S3 usando SQL padrão, sem provisionar servidores?",
+      "difficulty": "medium",
+      "explanationMd": "O Athena é serverless e cobra por quantidade de dados verificados nas consultas.",
+      "options": [
+        {
+          "textMd": "Amazon Athena",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon RDS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Redshift com cluster sempre ligado",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço de business intelligence cria painéis e visualizações interativas?",
+      "difficulty": "easy",
+      "explanationMd": "O QuickSight é o serviço de BI da AWS para dashboards e análises.",
+      "options": [
+        {
+          "textMd": "Amazon Kinesis",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Glue",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon QuickSight",
+          "isCorrect": true
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço processa e analisa dados em streaming em tempo real?",
+      "difficulty": "medium",
+      "explanationMd": "O Kinesis coleta, processa e analisa fluxos de dados em tempo real, como logs e telemetria.",
+      "options": [
+        {
+          "textMd": "Amazon Glacier",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Kinesis",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Snowball",
+          "isCorrect": false
+        }
+      ],
+      "topic": "IA/ML e analytics",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço permite provisionar recursos da AWS por meio de modelos de código (infraestrutura como código)?",
+      "difficulty": "easy",
+      "explanationMd": "O CloudFormation cria e atualiza pilhas de recursos a partir de modelos JSON ou YAML de forma repetível.",
+      "options": [
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS CloudFormation",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Lightsail Containers",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Implantação e acesso (Console, CLI, SDK)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual ferramenta permite gerenciar serviços da AWS por comandos em um terminal e em scripts?",
+      "difficulty": "easy",
+      "explanationMd": "A CLI permite automatizar tarefas com comandos. O console é a interface web; os SDKs são para usar a AWS dentro de código.",
+      "options": [
+        {
+          "textMd": "AWS Command Line Interface (CLI)",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Polly",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Snowball Edge",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Implantação e acesso (Console, CLI, SDK)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Um desenvolvedor quer chamar serviços da AWS a partir do código de uma aplicação em Python. O que usar?",
+      "difficulty": "medium",
+      "explanationMd": "Os SDKs (como o Boto3 para Python) oferecem bibliotecas para integrar serviços AWS ao código.",
+      "options": [
+        {
+          "textMd": "AWS Management Console",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Route 53",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        },
+        {
+          "textMd": "SDK da AWS (Boto3)",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Implantação e acesso (Console, CLI, SDK)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço permite enviar o código da aplicação e deixa que a AWS cuide do provisionamento, balanceamento e escalonamento?",
+      "difficulty": "medium",
+      "explanationMd": "O Elastic Beanstalk implanta e gerencia a aplicação, enquanto você mantém o controle dos recursos subjacentes.",
+      "options": [
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Elastic Beanstalk",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Direct Connect",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Implantação e acesso (Console, CLI, SDK)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço coleta métricas, registros e cria alarmes para monitorar recursos e aplicações?",
+      "difficulty": "easy",
+      "explanationMd": "CloudWatch = desempenho e operação (métricas, logs, alarmes). CloudTrail = quem chamou qual API (auditoria).",
+      "options": [
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon CloudWatch",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Implantação e acesso (Console, CLI, SDK)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Para usar a AWS por programação (CLI ou SDK), você precisa de credenciais, como uma função IAM ou access keys.",
+      "correctAnswer": true,
+      "difficulty": "medium",
+      "explanationMd": "As chamadas à API da AWS são autenticadas; prefira credenciais temporárias de funções sempre que possível.",
+      "topic": "Implantação e acesso (Console, CLI, SDK)",
+      "tags": [
+        "clf-c02",
+        "d3-tecnologia"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual modelo de compra do EC2 oferece desconto de até cerca de 90%, mas as instâncias podem ser interrompidas pela AWS?",
+      "difficulty": "easy",
+      "explanationMd": "Spot usa capacidade ociosa, com grande desconto. Adequado a cargas tolerantes a falhas e flexíveis (processamento em lote, por exemplo).",
+      "options": [
+        {
+          "textMd": "On-Demand",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Dedicated Hosts",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Reserved Instances de 3 anos",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Spot Instances",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Uma carga de trabalho estável e previsível rodará por 3 anos. Qual opção tende a ser a mais econômica?",
+      "difficulty": "medium",
+      "explanationMd": "Compromissos de 1 ou 3 anos concedem descontos significativos em relação ao On-Demand.",
+      "options": [
+        {
+          "textMd": "On-Demand",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Spot Instances",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Reserved Instances ou Savings Plans",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Instâncias de teste gratuitas",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual modelo é indicado para cargas de trabalho curtas, imprevisíveis e sem compromisso de longo prazo?",
+      "difficulty": "easy",
+      "explanationMd": "On-Demand: sem compromisso, pagamento por segundo ou por hora. Mais caro por hora, porém flexível.",
+      "options": [
+        {
+          "textMd": "Reserved de 3 anos",
+          "isCorrect": false
+        },
+        {
+          "textMd": "On-Demand",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Savings Plans de 3 anos",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Compra de hardware",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual opção de compra oferece desconto em troca de um compromisso de gasto por hora (US$/h) durante 1 ou 3 anos, com flexibilidade entre tipos de instância?",
+      "difficulty": "medium",
+      "explanationMd": "Savings Plans compromete um valor por hora e aplica o desconto automaticamente, com mais flexibilidade que Reserved Instances.",
+      "options": [
+        {
+          "textMd": "Savings Plans",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Spot Instances",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Dedicated Hosts On-Demand",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Free Tier",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual das alternativas costuma gerar cobrança na AWS?",
+      "difficulty": "medium",
+      "explanationMd": "Dados que entram na AWS geralmente são gratuitos; dados que saem para a internet são cobrados. IAM não tem custo.",
+      "options": [
+        {
+          "textMd": "Transferência de dados de entrada na AWS",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Criar uma conta",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Criar usuários do IAM",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Transferência de dados de saída para a internet",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "multiple",
+      "statementMd": "Quais DOIS fatores influenciam diretamente o custo do Amazon S3? (Escolha duas.)",
+      "difficulty": "medium",
+      "explanationMd": "O S3 cobra por armazenamento, requisições e saída de dados, entre outros.",
+      "options": [
+        {
+          "textMd": "O número de usuários IAM criados",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Número de requisições e transferência de dados de saída",
+          "isCorrect": true
+        },
+        {
+          "textMd": "A cor do tema do console",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Quantidade de dados armazenados e a classe de armazenamento",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "Uma instância EC2 parada (stopped) continua gerando cobrança pelos volumes EBS anexados.",
+      "correctAnswer": true,
+      "difficulty": "hard",
+      "explanationMd": "A instância parada não gera cobrança de computação, mas os volumes EBS continuam sendo cobrados.",
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual é uma característica do AWS Free Tier?",
+      "difficulty": "medium",
+      "explanationMd": "As ofertas e os limites variam por serviço. Acompanhe o uso para não ultrapassar os limites gratuitos.",
+      "options": [
+        {
+          "textMd": "Inclui ofertas gratuitas por prazo limitado, ofertas sempre gratuitas e testes de curta duração",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Dá acesso gratuito e ilimitado a todos os serviços",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Só vale para contas root",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Só vale para clientes empresariais",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual benefício o faturamento consolidado do AWS Organizations oferece?",
+      "difficulty": "easy",
+      "explanationMd": "A conta de gerenciamento recebe a fatura e o uso combinado pode alcançar faixas de desconto por volume.",
+      "options": [
+        {
+          "textMd": "Acesso gratuito a todos os serviços",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Remoção da cobrança de transferência de dados",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Suporte Enterprise sem custo",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Uma fatura única e descontos por volume agregando o uso de todas as contas",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Contas e custos (Organizations, Cost Explorer, Budgets)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço permite visualizar, analisar e prever os custos e o uso da AWS ao longo do tempo?",
+      "difficulty": "easy",
+      "explanationMd": "O Cost Explorer analisa gastos passados e projeta tendências. O Pricing Calculator estima custos futuros.",
+      "options": [
+        {
+          "textMd": "AWS Pricing Calculator",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Trusted Advisor",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Cost Explorer",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Amazon Macie",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Contas e custos (Organizations, Cost Explorer, Budgets)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço envia alertas quando o gasto real ou previsto ultrapassa um limite definido?",
+      "difficulty": "easy",
+      "explanationMd": "O AWS Budgets permite definir orçamentos de custo ou de uso e receber notificações.",
+      "options": [
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Budgets",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Polly",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Contas e custos (Organizations, Cost Explorer, Budgets)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual recurso permite associar custos a projetos ou departamentos, classificando os recursos com rótulos?",
+      "difficulty": "easy",
+      "explanationMd": "Tags permitem agrupar e filtrar custos em relatórios, como o Cost Explorer.",
+      "options": [
+        {
+          "textMd": "Tags de alocação de custos",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Security groups",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Route tables",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Chaves de KMS",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Contas e custos (Organizations, Cost Explorer, Budgets)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual relatório oferece o conjunto de dados de custo e uso mais detalhado disponível na AWS?",
+      "difficulty": "hard",
+      "explanationMd": "O CUR contém os dados mais completos de cobrança, com granularidade por recurso, e pode ser consultado com o Athena.",
+      "options": [
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Relatório do Trusted Advisor",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Relatório de integridade do AWS Health",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Cost and Usage Report",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Contas e custos (Organizations, Cost Explorer, Budgets)",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual plano de suporte oferece um Technical Account Manager (TAM) designado?",
+      "difficulty": "easy",
+      "explanationMd": "O TAM designado é parte do Enterprise Support (e o Enterprise On-Ramp oferece um conjunto de TAMs compartilhado).",
+      "options": [
+        {
+          "textMd": "Basic",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Developer",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Enterprise",
+          "isCorrect": true
+        },
+        {
+          "textMd": "Business",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Planos de suporte e Trusted Advisor",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Qual serviço fornece recomendações em tempo real para otimizar custos, desempenho, segurança, tolerância a falhas e limites de serviço?",
+      "difficulty": "medium",
+      "explanationMd": "O Trusted Advisor inspeciona o ambiente e sugere melhorias nessas categorias. O conjunto completo de verificações exige Business ou superior.",
+      "options": [
+        {
+          "textMd": "AWS CloudTrail",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Trusted Advisor",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Artifact",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Inspector",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Planos de suporte e Trusted Advisor",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "true_false",
+      "statementMd": "O plano Basic inclui suporte por telefone 24 horas por dia, 7 dias por semana.",
+      "correctAnswer": false,
+      "difficulty": "medium",
+      "explanationMd": "O Basic inclui atendimento de contas e cobrança, documentação e fóruns. Suporte técnico 24/7 por telefone e chat começa no plano Business.",
+      "topic": "Planos de suporte e Trusted Advisor",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Uma empresa roda cargas de produção e precisa de suporte técnico 24/7 e tempo de resposta menor que 1 hora para problemas críticos. Qual é o plano mais baixo adequado?",
+      "difficulty": "hard",
+      "explanationMd": "O Business oferece suporte 24/7 e respostas em até 1 hora para casos de produção com impacto crítico (confira os tempos atuais no site da AWS).",
+      "options": [
+        {
+          "textMd": "Basic",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Developer",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Nenhum plano atende",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Business",
+          "isCorrect": true
+        }
+      ],
+      "topic": "Planos de suporte e Trusted Advisor",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    },
+    {
+      "type": "single",
+      "statementMd": "Onde o cliente encontra avisos sobre eventos de serviço que podem afetar seus recursos?",
+      "difficulty": "medium",
+      "explanationMd": "O Health Dashboard mostra o status dos serviços e eventos que afetam sua conta.",
+      "options": [
+        {
+          "textMd": "AWS Pricing Calculator",
+          "isCorrect": false
+        },
+        {
+          "textMd": "Amazon Athena",
+          "isCorrect": false
+        },
+        {
+          "textMd": "AWS Health Dashboard",
+          "isCorrect": true
+        },
+        {
+          "textMd": "AWS Snowcone",
+          "isCorrect": false
+        }
+      ],
+      "topic": "Planos de suporte e Trusted Advisor",
+      "tags": [
+        "clf-c02",
+        "d4-cobranca"
+      ],
+      "source": "Cortex - banco inicial (original)",
+      "weight": 1
+    }
+  ]
+}
