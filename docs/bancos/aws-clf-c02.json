@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "exportedAt": "2026-12-05T01:05:31.000Z",
+  "exportedAt": "2026-12-05T01:05:59.000Z",
   "questions": [
     {
       "type": "single",
-      "statementMd": "Uma loja virtual recebe pouquÌssimo tr·fego durante o mÍs, mas triplica na Black Friday. Qual caracterÌstica da nuvem permite aumentar e depois reduzir os recursos automaticamente conforme a demanda?",
+      "statementMd": "Uma loja virtual recebe pouqu√≠ssimo tr√°fego durante o m√™s, mas triplica na Black Friday. Qual caracter√≠stica da nuvem permite aumentar e depois reduzir os recursos automaticamente conforme a demanda?",
       "difficulty": "easy",
-      "explanationMd": "Elasticidade È a capacidade de adquirir e liberar recursos automaticamente acompanhando a demanda, pagando sÛ pelo que usa.",
+      "explanationMd": "Elasticidade √© a capacidade de adquirir e liberar recursos automaticamente acompanhando a demanda, pagando s√≥ pelo que usa.",
       "options": [
         {
           "textMd": "Imutabilidade",
@@ -17,15 +17,15 @@
           "isCorrect": true
         },
         {
-          "textMd": "RecuperaÁ„o de desastres",
+          "textMd": "Recupera√ß√£o de desastres",
           "isCorrect": false
         },
         {
-          "textMd": "FederaÁ„o de identidades",
+          "textMd": "Federa√ß√£o de identidades",
           "isCorrect": false
         }
       ],
-      "topic": "BenefÌcios da nuvem AWS",
+      "topic": "Benef√≠cios da nuvem AWS",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -37,10 +37,10 @@
       "type": "single",
       "statementMd": "Ao migrar para a AWS, a empresa troca despesas de capital (CapEx) por qual tipo de despesa?",
       "difficulty": "easy",
-      "explanationMd": "Na nuvem vocÍ paga como serviÁo de utilidade p˙blica: em vez de comprar hardware antecipadamente, paga pelo consumo.",
+      "explanationMd": "Na nuvem voc√™ paga como servi√ßo de utilidade p√∫blica: em vez de comprar hardware antecipadamente, paga pelo consumo.",
       "options": [
         {
-          "textMd": "Despesa vari·vel (OpEx), paga conforme o uso",
+          "textMd": "Despesa vari√°vel (OpEx), paga conforme o uso",
           "isCorrect": true
         },
         {
@@ -52,11 +52,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "Contratos de manutenÁ„o de data center prÛprio",
+          "textMd": "Contratos de manuten√ß√£o de data center pr√≥prio",
           "isCorrect": false
         }
       ],
-      "topic": "BenefÌcios da nuvem AWS",
+      "topic": "Benef√≠cios da nuvem AWS",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -66,28 +66,28 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual benefÌcio da nuvem AWS permite colocar uma aplicaÁ„o perto de clientes em v·rios paÌses em poucos minutos?",
+      "statementMd": "Qual benef√≠cio da nuvem AWS permite colocar uma aplica√ß√£o perto de clientes em v√°rios pa√≠ses em poucos minutos?",
       "difficulty": "easy",
-      "explanationMd": "A infraestrutura global da AWS permite implantar em diversas Regiıes em minutos, reduzindo a latÍncia para usu·rios distantes.",
+      "explanationMd": "A infraestrutura global da AWS permite implantar em diversas Regi√µes em minutos, reduzindo a lat√™ncia para usu√°rios distantes.",
       "options": [
         {
           "textMd": "Compra de hardware com desconto",
           "isCorrect": false
         },
         {
-          "textMd": "EliminaÁ„o total de latÍncia",
+          "textMd": "Elimina√ß√£o total de lat√™ncia",
           "isCorrect": false
         },
         {
-          "textMd": "Controle fÌsico do data center",
+          "textMd": "Controle f√≠sico do data center",
           "isCorrect": false
         },
         {
-          "textMd": "Alcance global: implantar em v·rias Regiıes rapidamente",
+          "textMd": "Alcance global: implantar em v√°rias Regi√µes rapidamente",
           "isCorrect": true
         }
       ],
-      "topic": "BenefÌcios da nuvem AWS",
+      "topic": "Benef√≠cios da nuvem AWS",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -97,20 +97,20 @@
     },
     {
       "type": "multiple",
-      "statementMd": "Quais DOIS itens s„o benefÌcios da computaÁ„o em nuvem? (Escolha duas.)",
+      "statementMd": "Quais DOIS itens s√£o benef√≠cios da computa√ß√£o em nuvem? (Escolha duas.)",
       "difficulty": "medium",
-      "explanationMd": "VocÍ ajusta a capacidade sob demanda e provisiona recursos em minutos, em vez de semanas. ManutenÁ„o de data center deixa de ser sua.",
+      "explanationMd": "Voc√™ ajusta a capacidade sob demanda e provisiona recursos em minutos, em vez de semanas. Manuten√ß√£o de data center deixa de ser sua.",
       "options": [
         {
           "textMd": "Ganhar velocidade e agilidade para provisionar recursos",
           "isCorrect": true
         },
         {
-          "textMd": "Gastar mais com manutenÁ„o de data centers",
+          "textMd": "Gastar mais com manuten√ß√£o de data centers",
           "isCorrect": false
         },
         {
-          "textMd": "Depender de contratos de capacidade de longo prazo obrigatÛrios",
+          "textMd": "Depender de contratos de capacidade de longo prazo obrigat√≥rios",
           "isCorrect": false
         },
         {
@@ -118,11 +118,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "Parar de adivinhar a capacidade necess·ria",
+          "textMd": "Parar de adivinhar a capacidade necess√°ria",
           "isCorrect": true
         }
       ],
-      "topic": "BenefÌcios da nuvem AWS",
+      "topic": "Benef√≠cios da nuvem AWS",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -134,18 +134,18 @@
       "type": "single",
       "statementMd": "O que significa dizer que a AWS oferece \"economias de escala\" ao cliente?",
       "difficulty": "medium",
-      "explanationMd": "Agregando o uso de centenas de milhares de clientes, a AWS consegue custos menores que um cliente isolado e reduz preÁos ao longo do tempo.",
+      "explanationMd": "Agregando o uso de centenas de milhares de clientes, a AWS consegue custos menores que um cliente isolado e reduz pre√ßos ao longo do tempo.",
       "options": [
         {
-          "textMd": "O cliente paga menos apenas se comprar servidores fÌsicos",
+          "textMd": "O cliente paga menos apenas se comprar servidores f√≠sicos",
           "isCorrect": false
         },
         {
-          "textMd": "Com muitos clientes, a AWS obtÈm custos menores e repassa preÁos mais baixos",
+          "textMd": "Com muitos clientes, a AWS obt√©m custos menores e repassa pre√ßos mais baixos",
           "isCorrect": true
         },
         {
-          "textMd": "O preÁo sobe com o volume de uso",
+          "textMd": "O pre√ßo sobe com o volume de uso",
           "isCorrect": false
         },
         {
@@ -153,7 +153,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "BenefÌcios da nuvem AWS",
+      "topic": "Benef√≠cios da nuvem AWS",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -163,11 +163,11 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Escalabilidade e elasticidade s„o exatamente a mesma coisa: ambas significam apenas poder crescer.",
+      "statementMd": "Escalabilidade e elasticidade s√£o exatamente a mesma coisa: ambas significam apenas poder crescer.",
       "correctAnswer": false,
       "difficulty": "medium",
-      "explanationMd": "Escalabilidade È a capacidade de crescer para suportar mais carga; elasticidade inclui crescer E encolher automaticamente conforme a demanda.",
-      "topic": "BenefÌcios da nuvem AWS",
+      "explanationMd": "Escalabilidade √© a capacidade de crescer para suportar mais carga; elasticidade inclui crescer E encolher automaticamente conforme a demanda.",
+      "topic": "Benef√≠cios da nuvem AWS",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -177,12 +177,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual das alternativas N√O È um pilar do AWS Well-Architected Framework?",
+      "statementMd": "Qual das alternativas N√ÉO √© um pilar do AWS Well-Architected Framework?",
       "difficulty": "easy",
-      "explanationMd": "Os seis pilares s„o: ExcelÍncia operacional, SeguranÁa, Confiabilidade, EficiÍncia de desempenho, OtimizaÁ„o de custos e Sustentabilidade.",
+      "explanationMd": "Os seis pilares s√£o: Excel√™ncia operacional, Seguran√ßa, Confiabilidade, Efici√™ncia de desempenho, Otimiza√ß√£o de custos e Sustentabilidade.",
       "options": [
         {
-          "textMd": "SeguranÁa",
+          "textMd": "Seguran√ßa",
           "isCorrect": false
         },
         {
@@ -190,11 +190,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "ExcelÍncia operacional",
+          "textMd": "Excel√™ncia operacional",
           "isCorrect": false
         },
         {
-          "textMd": "Conformidade regulatÛria",
+          "textMd": "Conformidade regulat√≥ria",
           "isCorrect": true
         }
       ],
@@ -208,12 +208,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual pilar do Well-Architected trata da capacidade de um sistema se recuperar de falhas e atender ‡ demanda?",
+      "statementMd": "Qual pilar do Well-Architected trata da capacidade de um sistema se recuperar de falhas e atender √† demanda?",
       "difficulty": "easy",
-      "explanationMd": "Confiabilidade: recuperar-se de falhas de infraestrutura/serviÁo, adquirir recursos para a demanda e mitigar interrupÁıes.",
+      "explanationMd": "Confiabilidade: recuperar-se de falhas de infraestrutura/servi√ßo, adquirir recursos para a demanda e mitigar interrup√ß√µes.",
       "options": [
         {
-          "textMd": "OtimizaÁ„o de custos",
+          "textMd": "Otimiza√ß√£o de custos",
           "isCorrect": false
         },
         {
@@ -225,7 +225,7 @@
           "isCorrect": true
         },
         {
-          "textMd": "ExcelÍncia operacional",
+          "textMd": "Excel√™ncia operacional",
           "isCorrect": false
         }
       ],
@@ -239,9 +239,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual ferramenta da AWS ajuda a revisar suas cargas de trabalho comparando-as com as boas pr·ticas do Well-Architected?",
+      "statementMd": "Qual ferramenta da AWS ajuda a revisar suas cargas de trabalho comparando-as com as boas pr√°ticas do Well-Architected?",
       "difficulty": "easy",
-      "explanationMd": "A Well-Architected Tool, no console, orienta uma revis„o da arquitetura e sugere melhorias por pilar.",
+      "explanationMd": "A Well-Architected Tool, no console, orienta uma revis√£o da arquitetura e sugere melhorias por pilar.",
       "options": [
         {
           "textMd": "AWS Artifact",
@@ -270,7 +270,7 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Sustentabilidade È um dos seis pilares do Well-Architected Framework.",
+      "statementMd": "Sustentabilidade √© um dos seis pilares do Well-Architected Framework.",
       "correctAnswer": true,
       "difficulty": "easy",
       "explanationMd": "Sim: o pilar de Sustentabilidade foi adicionado e foca em minimizar o impacto ambiental de executar cargas na nuvem.",
@@ -284,20 +284,20 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual princÌpio de projeto de arquitetura na nuvem recomenda tratar falhas como algo esperado?",
+      "statementMd": "Qual princ√≠pio de projeto de arquitetura na nuvem recomenda tratar falhas como algo esperado?",
       "difficulty": "medium",
-      "explanationMd": "Em sistemas distribuÌdos, componentes falham. Projete para toler‚ncia a falhas (v·rias AZs, auto recuperaÁ„o) e automatize a recuperaÁ„o.",
+      "explanationMd": "Em sistemas distribu√≠dos, componentes falham. Projete para toler√¢ncia a falhas (v√°rias AZs, auto recupera√ß√£o) e automatize a recupera√ß√£o.",
       "options": [
         {
-          "textMd": "Depender de um ˙nico componente muito potente",
+          "textMd": "Depender de um √∫nico componente muito potente",
           "isCorrect": false
         },
         {
-          "textMd": "Evitar qualquer automaÁ„o",
+          "textMd": "Evitar qualquer automa√ß√£o",
           "isCorrect": false
         },
         {
-          "textMd": "Provisionar sempre para o pico m·ximo",
+          "textMd": "Provisionar sempre para o pico m√°ximo",
           "isCorrect": false
         },
         {
@@ -315,9 +315,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual estratÈgia de migraÁ„o (\"R\") move uma aplicaÁ„o para a nuvem com o mÌnimo de alteraÁıes, o chamado lift-and-shift?",
+      "statementMd": "Qual estrat√©gia de migra√ß√£o (\"R\") move uma aplica√ß√£o para a nuvem com o m√≠nimo de altera√ß√µes, o chamado lift-and-shift?",
       "difficulty": "easy",
-      "explanationMd": "Rehost leva a aplicaÁ„o como est· para a AWS. Refactor reescreve para arquitetura nativa de nuvem; Retire desativa; Repurchase troca por um produto SaaS.",
+      "explanationMd": "Rehost leva a aplica√ß√£o como est√° para a AWS. Refactor reescreve para arquitetura nativa de nuvem; Retire desativa; Repurchase troca por um produto SaaS.",
       "options": [
         {
           "textMd": "Refactor",
@@ -336,7 +336,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "MigraÁ„o e adoÁ„o (CAF)",
+      "topic": "Migra√ß√£o e ado√ß√£o (CAF)",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -346,9 +346,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Uma empresa vai reescrever sua aplicaÁ„o monolÌtica usando microsserviÁos e serviÁos gerenciados da AWS. Qual estratÈgia de migraÁ„o È essa?",
+      "statementMd": "Uma empresa vai reescrever sua aplica√ß√£o monol√≠tica usando microsservi√ßos e servi√ßos gerenciados da AWS. Qual estrat√©gia de migra√ß√£o √© essa?",
       "difficulty": "medium",
-      "explanationMd": "Refactor/re-architect altera o cÛdigo e a arquitetura para aproveitar recursos nativos de nuvem, com mais esforÁo e maior ganho.",
+      "explanationMd": "Refactor/re-architect altera o c√≥digo e a arquitetura para aproveitar recursos nativos de nuvem, com mais esfor√ßo e maior ganho.",
       "options": [
         {
           "textMd": "Rehost",
@@ -367,7 +367,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "MigraÁ„o e adoÁ„o (CAF)",
+      "topic": "Migra√ß√£o e ado√ß√£o (CAF)",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -377,9 +377,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo AWS ajuda a migrar bancos de dados para a AWS com tempo de inatividade mÌnimo?",
+      "statementMd": "Qual servi√ßo AWS ajuda a migrar bancos de dados para a AWS com tempo de inatividade m√≠nimo?",
       "difficulty": "easy",
-      "explanationMd": "O DMS replica dados continuamente entre origem e destino, permitindo migraÁıes homogÍneas ou heterogÍneas com pouca indisponibilidade.",
+      "explanationMd": "O DMS replica dados continuamente entre origem e destino, permitindo migra√ß√µes homog√™neas ou heterog√™neas com pouca indisponibilidade.",
       "options": [
         {
           "textMd": "AWS Database Migration Service (DMS)",
@@ -398,7 +398,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "MigraÁ„o e adoÁ„o (CAF)",
+      "topic": "Migra√ß√£o e ado√ß√£o (CAF)",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -408,9 +408,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Uma empresa precisa transferir centenas de terabytes de dados para a AWS e a conex„o de internet È lenta. Qual soluÁ„o È adequada?",
+      "statementMd": "Uma empresa precisa transferir centenas de terabytes de dados para a AWS e a conex√£o de internet √© lenta. Qual solu√ß√£o √© adequada?",
       "difficulty": "easy",
-      "explanationMd": "Dispositivos Snow transportam dados fisicamente (offline) para a AWS, evitando semanas ou meses de transferÍncia pela rede.",
+      "explanationMd": "Dispositivos Snow transportam dados fisicamente (offline) para a AWS, evitando semanas ou meses de transfer√™ncia pela rede.",
       "options": [
         {
           "textMd": "Amazon Route 53",
@@ -425,11 +425,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "FamÌlia AWS Snow (por exemplo, Snowball)",
+          "textMd": "Fam√≠lia AWS Snow (por exemplo, Snowball)",
           "isCorrect": true
         }
       ],
-      "topic": "MigraÁ„o e adoÁ„o (CAF)",
+      "topic": "Migra√ß√£o e ado√ß√£o (CAF)",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -439,9 +439,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual das opÁıes È uma perspectiva do AWS Cloud Adoption Framework (CAF)?",
+      "statementMd": "Qual das op√ß√µes √© uma perspectiva do AWS Cloud Adoption Framework (CAF)?",
       "difficulty": "medium",
-      "explanationMd": "As perspectivas do CAF s„o: NegÛcios, Pessoas, GovernanÁa, Plataforma, SeguranÁa e OperaÁıes.",
+      "explanationMd": "As perspectivas do CAF s√£o: Neg√≥cios, Pessoas, Governan√ßa, Plataforma, Seguran√ßa e Opera√ß√µes.",
       "options": [
         {
           "textMd": "Marketing",
@@ -452,7 +452,7 @@
           "isCorrect": false
         },
         {
-          "textMd": "GovernanÁa",
+          "textMd": "Governan√ßa",
           "isCorrect": true
         },
         {
@@ -460,7 +460,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "MigraÁ„o e adoÁ„o (CAF)",
+      "topic": "Migra√ß√£o e ado√ß√£o (CAF)",
       "tags": [
         "clf-c02",
         "d1-conceitos"
@@ -470,9 +470,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual ferramenta permite estimar o custo mensal de uma arquitetura na AWS ANTES de cri·-la?",
+      "statementMd": "Qual ferramenta permite estimar o custo mensal de uma arquitetura na AWS ANTES de cri√°-la?",
       "difficulty": "easy",
-      "explanationMd": "O Pricing Calculator monta estimativas de custo para serviÁos e configuraÁıes planejadas. O Cost Explorer analisa custos j· incorridos.",
+      "explanationMd": "O Pricing Calculator monta estimativas de custo para servi√ßos e configura√ß√µes planejadas. O Cost Explorer analisa custos j√° incorridos.",
       "options": [
         {
           "textMd": "AWS Cost Explorer",
@@ -501,16 +501,16 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual modelo de precificaÁ„o b·sico da nuvem descreve pagar apenas pelos recursos consumidos?",
+      "statementMd": "Qual modelo de precifica√ß√£o b√°sico da nuvem descreve pagar apenas pelos recursos consumidos?",
       "difficulty": "easy",
-      "explanationMd": "Pay-as-you-go: sem contratos longos nem compromissos iniciais, vocÍ paga pelo que consome.",
+      "explanationMd": "Pay-as-you-go: sem contratos longos nem compromissos iniciais, voc√™ paga pelo que consome.",
       "options": [
         {
           "textMd": "Pague conforme o uso (pay-as-you-go)",
           "isCorrect": true
         },
         {
-          "textMd": "LicenÁa perpÈtua antecipada",
+          "textMd": "Licen√ßa perp√©tua antecipada",
           "isCorrect": false
         },
         {
@@ -532,10 +532,10 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Ao usar a nuvem, a empresa deixa de se preocupar com o custo de energia, refrigeraÁ„o e espaÁo fÌsico do data center.",
+      "statementMd": "Ao usar a nuvem, a empresa deixa de se preocupar com o custo de energia, refrigera√ß√£o e espa√ßo f√≠sico do data center.",
       "correctAnswer": true,
       "difficulty": "easy",
-      "explanationMd": "Esses custos de infraestrutura fÌsica passam a ser da AWS e j· est„o embutidos no preÁo dos serviÁos.",
+      "explanationMd": "Esses custos de infraestrutura f√≠sica passam a ser da AWS e j√° est√£o embutidos no pre√ßo dos servi√ßos.",
       "topic": "Economia da nuvem",
       "tags": [
         "clf-c02",
@@ -546,9 +546,9 @@
     },
     {
       "type": "single",
-      "statementMd": "No modelo de responsabilidade compartilhada, quem È respons·vel por aplicar patches no sistema operacional convidado de uma inst‚ncia Amazon EC2?",
+      "statementMd": "No modelo de responsabilidade compartilhada, quem √© respons√°vel por aplicar patches no sistema operacional convidado de uma inst√¢ncia Amazon EC2?",
       "difficulty": "easy",
-      "explanationMd": "A AWS cuida da seguranÁa \"DA\" nuvem (hardware, hypervisor, instalaÁıes). O cliente cuida da seguranÁa \"NA\" nuvem: SO convidado, aplicaÁıes, dados e configuraÁ„o de rede.",
+      "explanationMd": "A AWS cuida da seguran√ßa \"DA\" nuvem (hardware, hypervisor, instala√ß√µes). O cliente cuida da seguran√ßa \"NA\" nuvem: SO convidado, aplica√ß√µes, dados e configura√ß√£o de rede.",
       "options": [
         {
           "textMd": "A AWS",
@@ -577,16 +577,16 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual destas tarefas È de responsabilidade da AWS no modelo de responsabilidade compartilhada?",
+      "statementMd": "Qual destas tarefas √© de responsabilidade da AWS no modelo de responsabilidade compartilhada?",
       "difficulty": "easy",
-      "explanationMd": "InstalaÁıes fÌsicas, hardware e infraestrutura global s„o da AWS. Identidades, dados e configuraÁıes s„o do cliente.",
+      "explanationMd": "Instala√ß√µes f√≠sicas, hardware e infraestrutura global s√£o da AWS. Identidades, dados e configura√ß√µes s√£o do cliente.",
       "options": [
         {
-          "textMd": "Gerenciar usu·rios e permissıes do IAM",
+          "textMd": "Gerenciar usu√°rios e permiss√µes do IAM",
           "isCorrect": false
         },
         {
-          "textMd": "SeguranÁa fÌsica dos data centers",
+          "textMd": "Seguran√ßa f√≠sica dos data centers",
           "isCorrect": true
         },
         {
@@ -608,12 +608,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Ao usar o Amazon RDS, quem aplica patches no sistema operacional da inst‚ncia subjacente e no software do motor de banco de dados?",
+      "statementMd": "Ao usar o Amazon RDS, quem aplica patches no sistema operacional da inst√¢ncia subjacente e no software do motor de banco de dados?",
       "difficulty": "medium",
-      "explanationMd": "Em serviÁos gerenciados, a AWS assume mais responsabilidades (SO e patching do motor). O cliente continua respons·vel pelos dados, acessos e pela configuraÁ„o do banco.",
+      "explanationMd": "Em servi√ßos gerenciados, a AWS assume mais responsabilidades (SO e patching do motor). O cliente continua respons√°vel pelos dados, acessos e pela configura√ß√£o do banco.",
       "options": [
         {
-          "textMd": "A AWS, por ser um serviÁo gerenciado",
+          "textMd": "A AWS, por ser um servi√ßo gerenciado",
           "isCorrect": true
         },
         {
@@ -625,7 +625,7 @@
           "isCorrect": false
         },
         {
-          "textMd": "NinguÈm: n„o È necess·rio aplicar patches",
+          "textMd": "Ningu√©m: n√£o √© necess√°rio aplicar patches",
           "isCorrect": false
         }
       ],
@@ -639,16 +639,16 @@
     },
     {
       "type": "multiple",
-      "statementMd": "Quais DOIS itens s„o responsabilidade do cliente na AWS? (Escolha duas.)",
+      "statementMd": "Quais DOIS itens s√£o responsabilidade do cliente na AWS? (Escolha duas.)",
       "difficulty": "medium",
-      "explanationMd": "Configurar firewalls virtuais e controlar acesso a dados È do cliente; energia, discos e hypervisor s„o da AWS.",
+      "explanationMd": "Configurar firewalls virtuais e controlar acesso a dados √© do cliente; energia, discos e hypervisor s√£o da AWS.",
       "options": [
         {
           "textMd": "Manter a energia e o resfriamento dos data centers",
           "isCorrect": false
         },
         {
-          "textMd": "Substituir discos fÌsicos com falha",
+          "textMd": "Substituir discos f√≠sicos com falha",
           "isCorrect": false
         },
         {
@@ -660,7 +660,7 @@
           "isCorrect": false
         },
         {
-          "textMd": "Gerenciar as permissıes de acesso aos dados armazenados",
+          "textMd": "Gerenciar as permiss√µes de acesso aos dados armazenados",
           "isCorrect": true
         }
       ],
@@ -674,10 +674,10 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Se um bucket S3 foi deixado p˙blico por engano, a AWS È a respons·vel por esse vazamento.",
+      "statementMd": "Se um bucket S3 foi deixado p√∫blico por engano, a AWS √© a respons√°vel por esse vazamento.",
       "correctAnswer": false,
       "difficulty": "medium",
-      "explanationMd": "A configuraÁ„o de acesso do bucket È responsabilidade do cliente. A AWS fornece as ferramentas para proteger.",
+      "explanationMd": "A configura√ß√£o de acesso do bucket √© responsabilidade do cliente. A AWS fornece as ferramentas para proteger.",
       "topic": "Responsabilidade compartilhada",
       "tags": [
         "clf-c02",
@@ -688,20 +688,20 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual È a melhor pr·tica para o usu·rio root de uma conta AWS?",
+      "statementMd": "Qual √© a melhor pr√°tica para o usu√°rio root de uma conta AWS?",
       "difficulty": "easy",
-      "explanationMd": "O root tem acesso irrestrito. Proteja com MFA, n„o crie access keys e use usu·rios/papÈis do IAM no cotidiano.",
+      "explanationMd": "O root tem acesso irrestrito. Proteja com MFA, n√£o crie access keys e use usu√°rios/pap√©is do IAM no cotidiano.",
       "options": [
         {
           "textMd": "Compartilhar a senha com a equipe",
           "isCorrect": false
         },
         {
-          "textMd": "Ativar MFA e us·-lo apenas em tarefas que exigem root",
+          "textMd": "Ativar MFA e us√°-lo apenas em tarefas que exigem root",
           "isCorrect": true
         },
         {
-          "textMd": "Criar access keys e us·-las no dia a dia",
+          "textMd": "Criar access keys e us√°-las no dia a dia",
           "isCorrect": false
         },
         {
@@ -719,12 +719,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual princÌpio recomenda conceder somente as permissıes necess·rias para realizar uma tarefa?",
+      "statementMd": "Qual princ√≠pio recomenda conceder somente as permiss√µes necess√°rias para realizar uma tarefa?",
       "difficulty": "easy",
-      "explanationMd": "PrincÌpio do menor privilÈgio: comece com nenhuma permiss„o e adicione apenas o necess·rio.",
+      "explanationMd": "Princ√≠pio do menor privil√©gio: comece com nenhuma permiss√£o e adicione apenas o necess√°rio.",
       "options": [
         {
-          "textMd": "PrivilÈgio mÌnimo",
+          "textMd": "Privil√©gio m√≠nimo",
           "isCorrect": true
         },
         {
@@ -750,24 +750,24 @@
     },
     {
       "type": "single",
-      "statementMd": "Uma aplicaÁ„o em uma inst‚ncia EC2 precisa ler objetos de um bucket S3. Qual È a forma mais segura de dar esse acesso?",
+      "statementMd": "Uma aplica√ß√£o em uma inst√¢ncia EC2 precisa ler objetos de um bucket S3. Qual √© a forma mais segura de dar esse acesso?",
       "difficulty": "medium",
-      "explanationMd": "FunÁıes do IAM fornecem credenciais tempor·rias, sem guardar segredos fixos em cÛdigo ou disco.",
+      "explanationMd": "Fun√ß√µes do IAM fornecem credenciais tempor√°rias, sem guardar segredos fixos em c√≥digo ou disco.",
       "options": [
         {
-          "textMd": "Gravar access keys no cÛdigo da aplicaÁ„o",
+          "textMd": "Gravar access keys no c√≥digo da aplica√ß√£o",
           "isCorrect": false
         },
         {
-          "textMd": "Usar as credenciais do usu·rio root",
+          "textMd": "Usar as credenciais do usu√°rio root",
           "isCorrect": false
         },
         {
-          "textMd": "Tornar o bucket p˙blico",
+          "textMd": "Tornar o bucket p√∫blico",
           "isCorrect": false
         },
         {
-          "textMd": "Anexar uma funÁ„o (role) do IAM ‡ inst‚ncia",
+          "textMd": "Anexar uma fun√ß√£o (role) do IAM √† inst√¢ncia",
           "isCorrect": true
         }
       ],
@@ -781,20 +781,20 @@
     },
     {
       "type": "single",
-      "statementMd": "O que È um grupo do IAM?",
+      "statementMd": "O que √© um grupo do IAM?",
       "difficulty": "easy",
-      "explanationMd": "Grupos facilitam a administraÁ„o: vocÍ anexa polÌticas ao grupo e todos os usu·rios dele herdam as permissıes.",
+      "explanationMd": "Grupos facilitam a administra√ß√£o: voc√™ anexa pol√≠ticas ao grupo e todos os usu√°rios dele herdam as permiss√µes.",
       "options": [
         {
-          "textMd": "Um conjunto de regiıes",
+          "textMd": "Um conjunto de regi√µes",
           "isCorrect": false
         },
         {
-          "textMd": "Um tipo de inst‚ncia EC2",
+          "textMd": "Um tipo de inst√¢ncia EC2",
           "isCorrect": false
         },
         {
-          "textMd": "Uma coleÁ„o de usu·rios IAM ‡ qual se aplicam polÌticas",
+          "textMd": "Uma cole√ß√£o de usu√°rios IAM √† qual se aplicam pol√≠ticas",
           "isCorrect": true
         },
         {
@@ -812,12 +812,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo oferece login ˙nico (SSO) centralizado para acessar v·rias contas AWS e aplicaÁıes da forÁa de trabalho?",
+      "statementMd": "Qual servi√ßo oferece login √∫nico (SSO) centralizado para acessar v√°rias contas AWS e aplica√ß√µes da for√ßa de trabalho?",
       "difficulty": "medium",
-      "explanationMd": "O IAM Identity Center (sucessor do AWS SSO) centraliza acesso a m˙ltiplas contas e aplicaÁıes com a sua base de identidades.",
+      "explanationMd": "O IAM Identity Center (sucessor do AWS SSO) centraliza acesso a m√∫ltiplas contas e aplica√ß√µes com a sua base de identidades.",
       "options": [
         {
-          "textMd": "Amazon Cognito para clientes de um app mÛvel apenas",
+          "textMd": "Amazon Cognito para clientes de um app m√≥vel apenas",
           "isCorrect": false
         },
         {
@@ -843,10 +843,10 @@
     },
     {
       "type": "true_false",
-      "statementMd": "PolÌticas do IAM s„o documentos em formato JSON que definem permissıes.",
+      "statementMd": "Pol√≠ticas do IAM s√£o documentos em formato JSON que definem permiss√µes.",
       "correctAnswer": true,
       "difficulty": "easy",
-      "explanationMd": "Sim: cada polÌtica contÈm declaraÁıes (Effect, Action, Resource, Condition) em JSON.",
+      "explanationMd": "Sim: cada pol√≠tica cont√©m declara√ß√µes (Effect, Action, Resource, Condition) em JSON.",
       "topic": "IAM",
       "tags": [
         "clf-c02",
@@ -857,24 +857,24 @@
     },
     {
       "type": "multiple",
-      "statementMd": "Quais DOIS mÈtodos adicionam uma camada de seguranÁa ‡ autenticaÁ„o de usu·rios? (Escolha duas.)",
+      "statementMd": "Quais DOIS m√©todos adicionam uma camada de seguran√ßa √† autentica√ß√£o de usu√°rios? (Escolha duas.)",
       "difficulty": "medium",
       "explanationMd": "MFA e senhas fortes reduzem o risco de credenciais comprometidas. Contas e senhas compartilhadas fazem o oposto.",
       "options": [
         {
-          "textMd": "Exigir uma polÌtica de senhas forte",
+          "textMd": "Exigir uma pol√≠tica de senhas forte",
           "isCorrect": true
         },
         {
-          "textMd": "AutenticaÁ„o multifator (MFA)",
+          "textMd": "Autentica√ß√£o multifator (MFA)",
           "isCorrect": true
         },
         {
-          "textMd": "Compartilhar uma conta entre v·rios usu·rios",
+          "textMd": "Compartilhar uma conta entre v√°rios usu√°rios",
           "isCorrect": false
         },
         {
-          "textMd": "Reutilizar a mesma senha em todos os serviÁos",
+          "textMd": "Reutilizar a mesma senha em todos os servi√ßos",
           "isCorrect": false
         }
       ],
@@ -888,9 +888,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo cria e gerencia chaves de criptografia para proteger seus dados?",
+      "statementMd": "Qual servi√ßo cria e gerencia chaves de criptografia para proteger seus dados?",
       "difficulty": "easy",
-      "explanationMd": "O KMS permite criar, rotacionar e controlar o uso de chaves de criptografia, integrando-se a muitos serviÁos AWS.",
+      "explanationMd": "O KMS permite criar, rotacionar e controlar o uso de chaves de criptografia, integrando-se a muitos servi√ßos AWS.",
       "options": [
         {
           "textMd": "AWS Artifact",
@@ -909,7 +909,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -919,7 +919,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo faz detecÁ„o inteligente de ameaÁas, analisando logs como CloudTrail, VPC Flow Logs e DNS?",
+      "statementMd": "Qual servi√ßo faz detec√ß√£o inteligente de amea√ßas, analisando logs como CloudTrail, VPC Flow Logs e DNS?",
       "difficulty": "easy",
       "explanationMd": "O GuardDuty identifica atividades suspeitas ou maliciosas (por exemplo, credenciais comprometidas) sem exigir agentes.",
       "options": [
@@ -940,7 +940,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -950,9 +950,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo protege aplicaÁıes contra ataques DDoS?",
+      "statementMd": "Qual servi√ßo protege aplica√ß√µes contra ataques DDoS?",
       "difficulty": "easy",
-      "explanationMd": "O Shield Standard È ativado sem custo extra; o Shield Advanced oferece proteÁ„o reforÁada e suporte especializado.",
+      "explanationMd": "O Shield Standard √© ativado sem custo extra; o Shield Advanced oferece prote√ß√£o refor√ßada e suporte especializado.",
       "options": [
         {
           "textMd": "AWS Shield",
@@ -971,7 +971,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -981,9 +981,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo filtra tr·fego web e bloqueia ataques de camada 7, como injeÁ„o de SQL e cross-site scripting?",
+      "statementMd": "Qual servi√ßo filtra tr√°fego web e bloqueia ataques de camada 7, como inje√ß√£o de SQL e cross-site scripting?",
       "difficulty": "medium",
-      "explanationMd": "O WAF (firewall de aplicaÁıes web) usa regras para permitir ou bloquear requisiÁıes HTTP/HTTPS, protegendo CloudFront, ALB e API Gateway.",
+      "explanationMd": "O WAF (firewall de aplica√ß√µes web) usa regras para permitir ou bloquear requisi√ß√µes HTTP/HTTPS, protegendo CloudFront, ALB e API Gateway.",
       "options": [
         {
           "textMd": "AWS Shield Standard",
@@ -1002,7 +1002,7 @@
           "isCorrect": true
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1012,9 +1012,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo descobre e protege dados sensÌveis (como dados pessoais) armazenados no Amazon S3 usando machine learning?",
+      "statementMd": "Qual servi√ßo descobre e protege dados sens√≠veis (como dados pessoais) armazenados no Amazon S3 usando machine learning?",
       "difficulty": "medium",
-      "explanationMd": "O Macie identifica dados sensÌveis (PII) em buckets S3 e alerta sobre riscos de exposiÁ„o.",
+      "explanationMd": "O Macie identifica dados sens√≠veis (PII) em buckets S3 e alerta sobre riscos de exposi√ß√£o.",
       "options": [
         {
           "textMd": "Amazon Inspector",
@@ -1033,7 +1033,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1043,9 +1043,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo verifica automaticamente inst‚ncias EC2, imagens de contÍiner e funÁıes Lambda em busca de vulnerabilidades de software?",
+      "statementMd": "Qual servi√ßo verifica automaticamente inst√¢ncias EC2, imagens de cont√™iner e fun√ß√µes Lambda em busca de vulnerabilidades de software?",
       "difficulty": "medium",
-      "explanationMd": "O Inspector faz gest„o automatizada de vulnerabilidades e exposiÁ„o de rede.",
+      "explanationMd": "O Inspector faz gest√£o automatizada de vulnerabilidades e exposi√ß√£o de rede.",
       "options": [
         {
           "textMd": "Amazon Macie",
@@ -1064,7 +1064,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1074,9 +1074,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Onde o cliente pode baixar relatÛrios de conformidade da AWS (como SOC e ISO) sob demanda?",
+      "statementMd": "Onde o cliente pode baixar relat√≥rios de conformidade da AWS (como SOC e ISO) sob demanda?",
       "difficulty": "easy",
-      "explanationMd": "O Artifact È o portal de autoatendimento para relatÛrios de auditoria e acordos de conformidade.",
+      "explanationMd": "O Artifact √© o portal de autoatendimento para relat√≥rios de auditoria e acordos de conformidade.",
       "options": [
         {
           "textMd": "AWS Artifact",
@@ -1095,7 +1095,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1105,7 +1105,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo armazena e rotaciona automaticamente segredos, como senhas de banco de dados e chaves de API?",
+      "statementMd": "Qual servi√ßo armazena e rotaciona automaticamente segredos, como senhas de banco de dados e chaves de API?",
       "difficulty": "medium",
       "explanationMd": "O Secrets Manager guarda segredos de forma segura, controla o acesso e pode rotacionar credenciais automaticamente.",
       "options": [
@@ -1126,7 +1126,7 @@
           "isCorrect": true
         }
       ],
-      "topic": "ServiÁos de seguranÁa (KMS, GuardDuty, Shield, WAF, Artifact)",
+      "topic": "Servi√ßos de seguran√ßa (KMS, GuardDuty, Shield, WAF, Artifact)",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1136,9 +1136,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo registra as chamadas de API feitas na sua conta AWS (quem fez o quÍ e quando)?",
+      "statementMd": "Qual servi√ßo registra as chamadas de API feitas na sua conta AWS (quem fez o qu√™ e quando)?",
       "difficulty": "easy",
-      "explanationMd": "O CloudTrail registra eventos de gerenciamento e de dados para auditoria, governanÁa e investigaÁ„o de incidentes.",
+      "explanationMd": "O CloudTrail registra eventos de gerenciamento e de dados para auditoria, governan√ßa e investiga√ß√£o de incidentes.",
       "options": [
         {
           "textMd": "Amazon CloudWatch Metrics",
@@ -1157,7 +1157,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "Conformidade e governanÁa",
+      "topic": "Conformidade e governan√ßa",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1167,9 +1167,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo avalia continuamente se as configuraÁıes dos recursos est„o em conformidade com regras definidas?",
+      "statementMd": "Qual servi√ßo avalia continuamente se as configura√ß√µes dos recursos est√£o em conformidade com regras definidas?",
       "difficulty": "medium",
-      "explanationMd": "O Config registra o histÛrico de configuraÁıes e verifica a conformidade com regras (por exemplo, volumes EBS devem ser criptografados).",
+      "explanationMd": "O Config registra o hist√≥rico de configura√ß√µes e verifica a conformidade com regras (por exemplo, volumes EBS devem ser criptografados).",
       "options": [
         {
           "textMd": "Amazon Polly",
@@ -1188,7 +1188,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "Conformidade e governanÁa",
+      "topic": "Conformidade e governan√ßa",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1198,12 +1198,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual recurso do AWS Organizations permite restringir quais aÁıes as contas-membro podem executar, mesmo que um usu·rio tenha permiss„o no IAM?",
+      "statementMd": "Qual recurso do AWS Organizations permite restringir quais a√ß√µes as contas-membro podem executar, mesmo que um usu√°rio tenha permiss√£o no IAM?",
       "difficulty": "hard",
-      "explanationMd": "SCPs definem o limite m·ximo de permissıes para contas ou unidades organizacionais (OUs).",
+      "explanationMd": "SCPs definem o limite m√°ximo de permiss√µes para contas ou unidades organizacionais (OUs).",
       "options": [
         {
-          "textMd": "PolÌticas de controle de serviÁo (SCPs)",
+          "textMd": "Pol√≠ticas de controle de servi√ßo (SCPs)",
           "isCorrect": true
         },
         {
@@ -1215,11 +1215,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "PolÌticas de bucket",
+          "textMd": "Pol√≠ticas de bucket",
           "isCorrect": false
         }
       ],
-      "topic": "Conformidade e governanÁa",
+      "topic": "Conformidade e governan√ßa",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1229,11 +1229,11 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Os dados que vocÍ armazena em uma Regi„o AWS n„o saem dela, a menos que vocÍ mesmo os mova ou replique.",
+      "statementMd": "Os dados que voc√™ armazena em uma Regi√£o AWS n√£o saem dela, a menos que voc√™ mesmo os mova ou replique.",
       "correctAnswer": true,
       "difficulty": "medium",
-      "explanationMd": "A AWS n„o move seu conte˙do entre Regiıes sem sua aÁ„o. Isso ajuda no cumprimento de requisitos de residÍncia de dados.",
-      "topic": "Conformidade e governanÁa",
+      "explanationMd": "A AWS n√£o move seu conte√∫do entre Regi√µes sem sua a√ß√£o. Isso ajuda no cumprimento de requisitos de resid√™ncia de dados.",
+      "topic": "Conformidade e governan√ßa",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1243,9 +1243,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo ajuda a configurar e governar um ambiente multi-conta seguro, aplicando guardrails automaticamente?",
+      "statementMd": "Qual servi√ßo ajuda a configurar e governar um ambiente multi-conta seguro, aplicando guardrails automaticamente?",
       "difficulty": "hard",
-      "explanationMd": "O Control Tower automatiza a criaÁ„o de uma landing zone multi-conta com guardrails baseados em boas pr·ticas.",
+      "explanationMd": "O Control Tower automatiza a cria√ß√£o de uma landing zone multi-conta com guardrails baseados em boas pr√°ticas.",
       "options": [
         {
           "textMd": "Amazon Lightsail",
@@ -1264,7 +1264,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "Conformidade e governanÁa",
+      "topic": "Conformidade e governan√ßa",
       "tags": [
         "clf-c02",
         "d2-seguranca"
@@ -1274,20 +1274,20 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual È a definiÁ„o de uma Zona de Disponibilidade (AZ)?",
+      "statementMd": "Qual √© a defini√ß√£o de uma Zona de Disponibilidade (AZ)?",
       "difficulty": "easy",
-      "explanationMd": "Cada Regi„o tem v·rias AZs, isoladas entre si mas conectadas por links de baixa latÍncia.",
+      "explanationMd": "Cada Regi√£o tem v√°rias AZs, isoladas entre si mas conectadas por links de baixa lat√™ncia.",
       "options": [
         {
-          "textMd": "Um paÌs inteiro com v·rios provedores",
+          "textMd": "Um pa√≠s inteiro com v√°rios provedores",
           "isCorrect": false
         },
         {
-          "textMd": "Um ou mais data centers discretos, com energia e rede redundantes, em uma Regi„o",
+          "textMd": "Um ou mais data centers discretos, com energia e rede redundantes, em uma Regi√£o",
           "isCorrect": true
         },
         {
-          "textMd": "Um ponto de presenÁa de CDN",
+          "textMd": "Um ponto de presen√ßa de CDN",
           "isCorrect": false
         },
         {
@@ -1295,7 +1295,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "Infraestrutura global (Regiıes, AZs, Edge)",
+      "topic": "Infraestrutura global (Regi√µes, AZs, Edge)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1305,28 +1305,28 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual È a forma recomendada de tornar uma aplicaÁ„o altamente disponÌvel dentro de uma Regi„o?",
+      "statementMd": "Qual √© a forma recomendada de tornar uma aplica√ß√£o altamente dispon√≠vel dentro de uma Regi√£o?",
       "difficulty": "easy",
       "explanationMd": "Se uma AZ falhar, os recursos em outras AZs continuam atendendo.",
       "options": [
         {
-          "textMd": "DistribuÌ-la em v·rias Zonas de Disponibilidade",
+          "textMd": "Distribu√≠-la em v√°rias Zonas de Disponibilidade",
           "isCorrect": true
         },
         {
-          "textMd": "Execut·-la em uma ˙nica AZ",
+          "textMd": "Execut√°-la em uma √∫nica AZ",
           "isCorrect": false
         },
         {
-          "textMd": "Execut·-la em uma ˙nica inst‚ncia grande",
+          "textMd": "Execut√°-la em uma √∫nica inst√¢ncia grande",
           "isCorrect": false
         },
         {
-          "textMd": "Usar apenas o usu·rio root",
+          "textMd": "Usar apenas o usu√°rio root",
           "isCorrect": false
         }
       ],
-      "topic": "Infraestrutura global (Regiıes, AZs, Edge)",
+      "topic": "Infraestrutura global (Regi√µes, AZs, Edge)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1336,9 +1336,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo usa pontos de presenÁa (edge locations) para entregar conte˙do com baixa latÍncia a usu·rios no mundo todo?",
+      "statementMd": "Qual servi√ßo usa pontos de presen√ßa (edge locations) para entregar conte√∫do com baixa lat√™ncia a usu√°rios no mundo todo?",
       "difficulty": "easy",
-      "explanationMd": "O CloudFront È uma CDN que faz cache do conte˙do nas edge locations prÛximas aos usu·rios.",
+      "explanationMd": "O CloudFront √© uma CDN que faz cache do conte√∫do nas edge locations pr√≥ximas aos usu√°rios.",
       "options": [
         {
           "textMd": "Amazon RDS",
@@ -1357,7 +1357,7 @@
           "isCorrect": true
         }
       ],
-      "topic": "Infraestrutura global (Regiıes, AZs, Edge)",
+      "topic": "Infraestrutura global (Regi√µes, AZs, Edge)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1367,28 +1367,28 @@
     },
     {
       "type": "multiple",
-      "statementMd": "Quais DOIS fatores devem ser considerados ao escolher uma Regi„o AWS? (Escolha duas.)",
+      "statementMd": "Quais DOIS fatores devem ser considerados ao escolher uma Regi√£o AWS? (Escolha duas.)",
       "difficulty": "medium",
-      "explanationMd": "TambÈm contam o preÁo (varia por Regi„o) e a disponibilidade dos serviÁos necess·rios.",
+      "explanationMd": "Tamb√©m contam o pre√ßo (varia por Regi√£o) e a disponibilidade dos servi√ßos necess√°rios.",
       "options": [
         {
           "textMd": "A cor do console da AWS",
           "isCorrect": false
         },
         {
-          "textMd": "Requisitos de conformidade e residÍncia de dados",
+          "textMd": "Requisitos de conformidade e resid√™ncia de dados",
           "isCorrect": true
         },
         {
-          "textMd": "O n˙mero de funcion·rios da AWS na Regi„o",
+          "textMd": "O n√∫mero de funcion√°rios da AWS na Regi√£o",
           "isCorrect": false
         },
         {
-          "textMd": "LatÍncia para os usu·rios finais",
+          "textMd": "Lat√™ncia para os usu√°rios finais",
           "isCorrect": true
         }
       ],
-      "topic": "Infraestrutura global (Regiıes, AZs, Edge)",
+      "topic": "Infraestrutura global (Regi√µes, AZs, Edge)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1398,11 +1398,11 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Todos os serviÁos da AWS est„o disponÌveis em todas as Regiıes ao mesmo tempo.",
+      "statementMd": "Todos os servi√ßos da AWS est√£o dispon√≠veis em todas as Regi√µes ao mesmo tempo.",
       "correctAnswer": false,
       "difficulty": "medium",
-      "explanationMd": "A disponibilidade de serviÁos varia por Regi„o; verifique antes de planejar a arquitetura.",
-      "topic": "Infraestrutura global (Regiıes, AZs, Edge)",
+      "explanationMd": "A disponibilidade de servi√ßos varia por Regi√£o; verifique antes de planejar a arquitetura.",
+      "topic": "Infraestrutura global (Regi√µes, AZs, Edge)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1412,9 +1412,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo oferece servidores virtuais redimension·veis na nuvem?",
+      "statementMd": "Qual servi√ßo oferece servidores virtuais redimension√°veis na nuvem?",
       "difficulty": "easy",
-      "explanationMd": "O EC2 fornece inst‚ncias (m·quinas virtuais) com controle sobre SO, rede e armazenamento.",
+      "explanationMd": "O EC2 fornece inst√¢ncias (m√°quinas virtuais) com controle sobre SO, rede e armazenamento.",
       "options": [
         {
           "textMd": "Amazon EC2",
@@ -1433,7 +1433,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1443,9 +1443,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo executa cÛdigo em resposta a eventos, sem provisionar nem gerenciar servidores, cobrando por requisiÁ„o e tempo de execuÁ„o?",
+      "statementMd": "Qual servi√ßo executa c√≥digo em resposta a eventos, sem provisionar nem gerenciar servidores, cobrando por requisi√ß√£o e tempo de execu√ß√£o?",
       "difficulty": "easy",
-      "explanationMd": "Lambda È computaÁ„o serverless orientada a eventos, com cobranÁa por n˙mero de invocaÁıes e duraÁ„o.",
+      "explanationMd": "Lambda √© computa√ß√£o serverless orientada a eventos, com cobran√ßa por n√∫mero de invoca√ß√µes e dura√ß√£o.",
       "options": [
         {
           "textMd": "Amazon EC2 Dedicated Host",
@@ -1464,7 +1464,7 @@
           "isCorrect": true
         }
       ],
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1474,9 +1474,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo distribui automaticamente o tr·fego de entrada entre v·rias inst‚ncias EC2?",
+      "statementMd": "Qual servi√ßo distribui automaticamente o tr√°fego de entrada entre v√°rias inst√¢ncias EC2?",
       "difficulty": "easy",
-      "explanationMd": "O ELB distribui o tr·fego entre destinos saud·veis, em uma ou mais AZs, aumentando a disponibilidade.",
+      "explanationMd": "O ELB distribui o tr√°fego entre destinos saud√°veis, em uma ou mais AZs, aumentando a disponibilidade.",
       "options": [
         {
           "textMd": "Amazon Route 53 Resolver apenas",
@@ -1495,7 +1495,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1505,9 +1505,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual recurso adiciona ou remove inst‚ncias EC2 automaticamente conforme a demanda?",
+      "statementMd": "Qual recurso adiciona ou remove inst√¢ncias EC2 automaticamente conforme a demanda?",
       "difficulty": "easy",
-      "explanationMd": "O Auto Scaling mantÈm a disponibilidade e ajusta a capacidade com base em polÌticas e mÈtricas.",
+      "explanationMd": "O Auto Scaling mant√©m a disponibilidade e ajusta a capacidade com base em pol√≠ticas e m√©tricas.",
       "options": [
         {
           "textMd": "AWS Artifact",
@@ -1526,7 +1526,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1536,9 +1536,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo executa contÍineres sem que vocÍ gerencie servidores ou clusters de inst‚ncias?",
+      "statementMd": "Qual servi√ßo executa cont√™ineres sem que voc√™ gerencie servidores ou clusters de inst√¢ncias?",
       "difficulty": "medium",
-      "explanationMd": "O Fargate È um mecanismo de computaÁ„o serverless para contÍineres, compatÌvel com o ECS e o EKS.",
+      "explanationMd": "O Fargate √© um mecanismo de computa√ß√£o serverless para cont√™ineres, compat√≠vel com o ECS e o EKS.",
       "options": [
         {
           "textMd": "AWS Fargate",
@@ -1557,7 +1557,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1567,9 +1567,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo gerenciado executa Kubernetes na AWS?",
+      "statementMd": "Qual servi√ßo gerenciado executa Kubernetes na AWS?",
       "difficulty": "medium",
-      "explanationMd": "O EKS (Elastic Kubernetes Service) executa o plano de controle do Kubernetes. O ECS È o orquestrador de contÍineres prÛprio da AWS.",
+      "explanationMd": "O EKS (Elastic Kubernetes Service) executa o plano de controle do Kubernetes. O ECS √© o orquestrador de cont√™ineres pr√≥prio da AWS.",
       "options": [
         {
           "textMd": "Amazon ECS apenas",
@@ -1588,7 +1588,7 @@
           "isCorrect": true
         }
       ],
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1598,11 +1598,11 @@
     },
     {
       "type": "true_false",
-      "statementMd": "O AWS Lambda È adequado para executar tarefas que duram v·rias horas continuamente.",
+      "statementMd": "O AWS Lambda √© adequado para executar tarefas que duram v√°rias horas continuamente.",
       "correctAnswer": false,
       "difficulty": "hard",
-      "explanationMd": "O Lambda tem tempo m·ximo de execuÁ„o de 15 minutos por invocaÁ„o. Para tarefas longas, considere EC2, contÍineres ou AWS Batch.",
-      "topic": "ComputaÁ„o (EC2, Lambda, ECS)",
+      "explanationMd": "O Lambda tem tempo m√°ximo de execu√ß√£o de 15 minutos por invoca√ß√£o. Para tarefas longas, considere EC2, cont√™ineres ou AWS Batch.",
+      "topic": "Computa√ß√£o (EC2, Lambda, ECS)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -1612,7 +1612,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo oferece armazenamento de objetos com alta durabilidade e escalabilidade praticamente ilimitada?",
+      "statementMd": "Qual servi√ßo oferece armazenamento de objetos com alta durabilidade e escalabilidade praticamente ilimitada?",
       "difficulty": "easy",
       "explanationMd": "O S3 armazena objetos em buckets, com durabilidade de 99,999999999% (11 noves).",
       "options": [
@@ -1643,9 +1643,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual tipo de armazenamento fornece volumes de bloco que s„o anexados a inst‚ncias EC2?",
+      "statementMd": "Qual tipo de armazenamento fornece volumes de bloco que s√£o anexados a inst√¢ncias EC2?",
       "difficulty": "easy",
-      "explanationMd": "O EBS È armazenamento em bloco persistente, atrelado a uma AZ e usado como disco da inst‚ncia.",
+      "explanationMd": "O EBS √© armazenamento em bloco persistente, atrelado a uma AZ e usado como disco da inst√¢ncia.",
       "options": [
         {
           "textMd": "Amazon EBS",
@@ -1674,9 +1674,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo oferece um sistema de arquivos compartilhado (NFS) que v·rias inst‚ncias Linux podem montar ao mesmo tempo?",
+      "statementMd": "Qual servi√ßo oferece um sistema de arquivos compartilhado (NFS) que v√°rias inst√¢ncias Linux podem montar ao mesmo tempo?",
       "difficulty": "medium",
-      "explanationMd": "O EFS È um sistema de arquivos el·stico e compartilhado entre v·rias inst‚ncias e AZs.",
+      "explanationMd": "O EFS √© um sistema de arquivos el√°stico e compartilhado entre v√°rias inst√¢ncias e AZs.",
       "options": [
         {
           "textMd": "Amazon EBS",
@@ -1705,9 +1705,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual classe de armazenamento do S3 È indicada para arquivamento de longo prazo com o menor custo, aceitando recuperaÁ„o em horas?",
+      "statementMd": "Qual classe de armazenamento do S3 √© indicada para arquivamento de longo prazo com o menor custo, aceitando recupera√ß√£o em horas?",
       "difficulty": "medium",
-      "explanationMd": "O Glacier Deep Archive È a classe de menor custo, para dados raramente acessados (retenÁ„o de anos).",
+      "explanationMd": "O Glacier Deep Archive √© a classe de menor custo, para dados raramente acessados (reten√ß√£o de anos).",
       "options": [
         {
           "textMd": "S3 Standard",
@@ -1736,7 +1736,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Os dados tÍm padr„o de acesso desconhecido ou que muda ao longo do tempo. Qual classe do S3 move automaticamente os objetos entre camadas para otimizar o custo?",
+      "statementMd": "Os dados t√™m padr√£o de acesso desconhecido ou que muda ao longo do tempo. Qual classe do S3 move automaticamente os objetos entre camadas para otimizar o custo?",
       "difficulty": "medium",
       "explanationMd": "O Intelligent-Tiering monitora o acesso e move objetos entre camadas de acesso frequente e infrequente automaticamente.",
       "options": [
@@ -1767,10 +1767,10 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Um volume EBS pode ser anexado a uma inst‚ncia EC2 localizada em uma AZ diferente da do volume.",
+      "statementMd": "Um volume EBS pode ser anexado a uma inst√¢ncia EC2 localizada em uma AZ diferente da do volume.",
       "correctAnswer": false,
       "difficulty": "hard",
-      "explanationMd": "Volumes EBS vivem em uma ˙nica AZ e sÛ podem ser anexados a inst‚ncias na mesma AZ. Para mover, use snapshots.",
+      "explanationMd": "Volumes EBS vivem em uma √∫nica AZ e s√≥ podem ser anexados a inst√¢ncias na mesma AZ. Para mover, use snapshots.",
       "topic": "Armazenamento (S3, EBS, EFS)",
       "tags": [
         "clf-c02",
@@ -1781,9 +1781,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual recurso do S3 move ou expira objetos automaticamente depois de um perÌodo, para reduzir custos?",
+      "statementMd": "Qual recurso do S3 move ou expira objetos automaticamente depois de um per√≠odo, para reduzir custos?",
       "difficulty": "medium",
-      "explanationMd": "Regras de ciclo de vida fazem a transiÁ„o entre classes de armazenamento ou a exclus„o de objetos apÛs certo tempo.",
+      "explanationMd": "Regras de ciclo de vida fazem a transi√ß√£o entre classes de armazenamento ou a exclus√£o de objetos ap√≥s certo tempo.",
       "options": [
         {
           "textMd": "Security groups",
@@ -1812,7 +1812,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo oferece bancos de dados relacionais gerenciados (como MySQL, PostgreSQL e SQL Server) com backups e patches automatizados?",
+      "statementMd": "Qual servi√ßo oferece bancos de dados relacionais gerenciados (como MySQL, PostgreSQL e SQL Server) com backups e patches automatizados?",
       "difficulty": "easy",
       "explanationMd": "O RDS gerencia provisionamento, backup, patching e Multi-AZ para bancos relacionais.",
       "options": [
@@ -1843,7 +1843,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo È um banco de dados NoSQL de chave-valor e documentos, serverless, com latÍncia de milissegundos de um dÌgito?",
+      "statementMd": "Qual servi√ßo √© um banco de dados NoSQL de chave-valor e documentos, serverless, com lat√™ncia de milissegundos de um d√≠gito?",
       "difficulty": "easy",
       "explanationMd": "O DynamoDB escala horizontalmente e oferece desempenho consistente em qualquer volume.",
       "options": [
@@ -1874,9 +1874,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo È um data warehouse para an·lises SQL em grande escala?",
+      "statementMd": "Qual servi√ßo √© um data warehouse para an√°lises SQL em grande escala?",
       "difficulty": "medium",
-      "explanationMd": "O Redshift È otimizado para consultas analÌticas (OLAP) sobre grandes volumes de dados.",
+      "explanationMd": "O Redshift √© otimizado para consultas anal√≠ticas (OLAP) sobre grandes volumes de dados.",
       "options": [
         {
           "textMd": "Amazon Redshift",
@@ -1905,9 +1905,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo acelera aplicaÁıes mantendo dados em memÛria (Redis ou Memcached)?",
+      "statementMd": "Qual servi√ßo acelera aplica√ß√µes mantendo dados em mem√≥ria (Redis ou Memcached)?",
       "difficulty": "easy",
-      "explanationMd": "O ElastiCache reduz a latÍncia e a carga do banco ao guardar dados acessados com frequÍncia em memÛria.",
+      "explanationMd": "O ElastiCache reduz a lat√™ncia e a carga do banco ao guardar dados acessados com frequ√™ncia em mem√≥ria.",
       "options": [
         {
           "textMd": "Amazon Aurora",
@@ -1936,9 +1936,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual È o principal objetivo de habilitar o Multi-AZ em uma inst‚ncia do Amazon RDS?",
+      "statementMd": "Qual √© o principal objetivo de habilitar o Multi-AZ em uma inst√¢ncia do Amazon RDS?",
       "difficulty": "medium",
-      "explanationMd": "O Multi-AZ mantÈm uma rÈplica sÌncrona em outra AZ e faz failover se a prim·ria falhar. Para escalar leituras use rÈplicas de leitura.",
+      "explanationMd": "O Multi-AZ mant√©m uma r√©plica s√≠ncrona em outra AZ e faz failover se a prim√°ria falhar. Para escalar leituras use r√©plicas de leitura.",
       "options": [
         {
           "textMd": "Aumentar o desempenho de leitura",
@@ -1949,11 +1949,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "Alta disponibilidade com failover autom·tico",
+          "textMd": "Alta disponibilidade com failover autom√°tico",
           "isCorrect": true
         },
         {
-          "textMd": "Executar o banco em outra Regi„o",
+          "textMd": "Executar o banco em outra Regi√£o",
           "isCorrect": false
         }
       ],
@@ -1967,9 +1967,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo de banco de dados È prÛprio para dados altamente conectados, como redes sociais e detecÁ„o de fraude (grafos)?",
+      "statementMd": "Qual servi√ßo de banco de dados √© pr√≥prio para dados altamente conectados, como redes sociais e detec√ß√£o de fraude (grafos)?",
       "difficulty": "medium",
-      "explanationMd": "O Neptune È um banco de dados de grafos gerenciado.",
+      "explanationMd": "O Neptune √© um banco de dados de grafos gerenciado.",
       "options": [
         {
           "textMd": "Amazon Redshift",
@@ -1998,10 +1998,10 @@
     },
     {
       "type": "true_false",
-      "statementMd": "O Amazon Aurora È compatÌvel com MySQL e PostgreSQL e foi projetado para a nuvem.",
+      "statementMd": "O Amazon Aurora √© compat√≠vel com MySQL e PostgreSQL e foi projetado para a nuvem.",
       "correctAnswer": true,
       "difficulty": "medium",
-      "explanationMd": "Aurora È um banco relacional nativo da AWS, compatÌvel com MySQL e PostgreSQL.",
+      "explanationMd": "Aurora √© um banco relacional nativo da AWS, compat√≠vel com MySQL e PostgreSQL.",
       "topic": "Bancos de dados (RDS, DynamoDB)",
       "tags": [
         "clf-c02",
@@ -2012,16 +2012,16 @@
     },
     {
       "type": "single",
-      "statementMd": "O que È uma Amazon VPC?",
+      "statementMd": "O que √© uma Amazon VPC?",
       "difficulty": "easy",
-      "explanationMd": "Na VPC vocÍ define faixas de IP, sub-redes, tabelas de rotas e gateways.",
+      "explanationMd": "Na VPC voc√™ define faixas de IP, sub-redes, tabelas de rotas e gateways.",
       "options": [
         {
-          "textMd": "Um serviÁo de e-mail",
+          "textMd": "Um servi√ßo de e-mail",
           "isCorrect": false
         },
         {
-          "textMd": "Um tipo de inst‚ncia EC2",
+          "textMd": "Um tipo de inst√¢ncia EC2",
           "isCorrect": false
         },
         {
@@ -2029,7 +2029,7 @@
           "isCorrect": false
         },
         {
-          "textMd": "Uma rede virtual logicamente isolada na AWS, que vocÍ controla",
+          "textMd": "Uma rede virtual logicamente isolada na AWS, que voc√™ controla",
           "isCorrect": true
         }
       ],
@@ -2043,9 +2043,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo de DNS altamente disponÌvel e escal·vel traduz nomes de domÌnio para endereÁos IP?",
+      "statementMd": "Qual servi√ßo de DNS altamente dispon√≠vel e escal√°vel traduz nomes de dom√≠nio para endere√ßos IP?",
       "difficulty": "easy",
-      "explanationMd": "O Route 53 tambÈm faz registro de domÌnios e verificaÁıes de integridade com roteamento por latÍncia, geolocalizaÁ„o, etc.",
+      "explanationMd": "O Route 53 tamb√©m faz registro de dom√≠nios e verifica√ß√µes de integridade com roteamento por lat√™ncia, geolocaliza√ß√£o, etc.",
       "options": [
         {
           "textMd": "Amazon CloudFront",
@@ -2074,9 +2074,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo cria uma conex„o de rede privada e dedicada entre o data center da empresa e a AWS, sem passar pela internet p˙blica?",
+      "statementMd": "Qual servi√ßo cria uma conex√£o de rede privada e dedicada entre o data center da empresa e a AWS, sem passar pela internet p√∫blica?",
       "difficulty": "medium",
-      "explanationMd": "O Direct Connect oferece conex„o dedicada, com largura de banda consistente. A VPN Site-to-Site È criptografada, mas trafega pela internet.",
+      "explanationMd": "O Direct Connect oferece conex√£o dedicada, com largura de banda consistente. A VPN Site-to-Site √© criptografada, mas trafega pela internet.",
       "options": [
         {
           "textMd": "AWS Site-to-Site VPN",
@@ -2105,24 +2105,24 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual diferenÁa descreve corretamente security groups e network ACLs?",
+      "statementMd": "Qual diferen√ßa descreve corretamente security groups e network ACLs?",
       "difficulty": "hard",
-      "explanationMd": "Security groups sÛ tÍm regras de permiss„o e lembram o estado da conex„o. NACLs avaliam entrada e saÌda separadamente.",
+      "explanationMd": "Security groups s√≥ t√™m regras de permiss√£o e lembram o estado da conex√£o. NACLs avaliam entrada e sa√≠da separadamente.",
       "options": [
         {
-          "textMd": "Security groups s„o stateful e atuam na inst‚ncia; NACLs s„o stateless e atuam na sub-rede",
+          "textMd": "Security groups s√£o stateful e atuam na inst√¢ncia; NACLs s√£o stateless e atuam na sub-rede",
           "isCorrect": true
         },
         {
-          "textMd": "Security groups s„o stateless e atuam na sub-rede",
+          "textMd": "Security groups s√£o stateless e atuam na sub-rede",
           "isCorrect": false
         },
         {
-          "textMd": "Ambos atuam sÛ na camada de aplicaÁ„o",
+          "textMd": "Ambos atuam s√≥ na camada de aplica√ß√£o",
           "isCorrect": false
         },
         {
-          "textMd": "NACLs s„o stateful e atuam na inst‚ncia",
+          "textMd": "NACLs s√£o stateful e atuam na inst√¢ncia",
           "isCorrect": false
         }
       ],
@@ -2136,12 +2136,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Inst‚ncias em uma sub-rede privada precisam baixar atualizaÁıes da internet sem ficarem acessÌveis de fora. O que usar?",
+      "statementMd": "Inst√¢ncias em uma sub-rede privada precisam baixar atualiza√ß√µes da internet sem ficarem acess√≠veis de fora. O que usar?",
       "difficulty": "hard",
-      "explanationMd": "O NAT Gateway permite conexıes de saÌda iniciadas pelas inst‚ncias privadas e bloqueia conexıes iniciadas de fora.",
+      "explanationMd": "O NAT Gateway permite conex√µes de sa√≠da iniciadas pelas inst√¢ncias privadas e bloqueia conex√µes iniciadas de fora.",
       "options": [
         {
-          "textMd": "Internet Gateway ligado diretamente ‡s inst‚ncias privadas",
+          "textMd": "Internet Gateway ligado diretamente √†s inst√¢ncias privadas",
           "isCorrect": false
         },
         {
@@ -2167,9 +2167,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual componente permite a comunicaÁ„o entre uma VPC e a internet p˙blica?",
+      "statementMd": "Qual componente permite a comunica√ß√£o entre uma VPC e a internet p√∫blica?",
       "difficulty": "medium",
-      "explanationMd": "O Internet Gateway È anexado ‡ VPC e, com rotas adequadas, d· acesso ‡ internet ‡s sub-redes p˙blicas.",
+      "explanationMd": "O Internet Gateway √© anexado √† VPC e, com rotas adequadas, d√° acesso √† internet √†s sub-redes p√∫blicas.",
       "options": [
         {
           "textMd": "Virtual Private Gateway apenas",
@@ -2198,9 +2198,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo identifica objetos, pessoas e texto em imagens e vÌdeos?",
+      "statementMd": "Qual servi√ßo identifica objetos, pessoas e texto em imagens e v√≠deos?",
       "difficulty": "easy",
-      "explanationMd": "O Rekognition faz an·lise de imagem e vÌdeo, como detecÁ„o de rostos e objetos, sem exigir conhecimento de ML.",
+      "explanationMd": "O Rekognition faz an√°lise de imagem e v√≠deo, como detec√ß√£o de rostos e objetos, sem exigir conhecimento de ML.",
       "options": [
         {
           "textMd": "Amazon Polly",
@@ -2229,7 +2229,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo converte texto em fala natural?",
+      "statementMd": "Qual servi√ßo converte texto em fala natural?",
       "difficulty": "easy",
       "explanationMd": "Polly = texto em fala. Transcribe = fala em texto.",
       "options": [
@@ -2260,9 +2260,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo extrai texto e dados de documentos digitalizados, como formul·rios e tabelas?",
+      "statementMd": "Qual servi√ßo extrai texto e dados de documentos digitalizados, como formul√°rios e tabelas?",
       "difficulty": "medium",
-      "explanationMd": "O Textract vai alÈm do OCR: identifica formul·rios, tabelas e campos.",
+      "explanationMd": "O Textract vai al√©m do OCR: identifica formul√°rios, tabelas e campos.",
       "options": [
         {
           "textMd": "Amazon Rekognition Video",
@@ -2291,7 +2291,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo permite criar, treinar e implantar modelos de machine learning em escala?",
+      "statementMd": "Qual servi√ßo permite criar, treinar e implantar modelos de machine learning em escala?",
       "difficulty": "easy",
       "explanationMd": "O SageMaker cobre o fluxo completo de ML: preparar dados, treinar, ajustar e implantar modelos.",
       "options": [
@@ -2322,9 +2322,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo d· acesso a modelos de base (foundation models) de IA generativa por meio de uma API?",
+      "statementMd": "Qual servi√ßo d√° acesso a modelos de base (foundation models) de IA generativa por meio de uma API?",
       "difficulty": "medium",
-      "explanationMd": "O Bedrock oferece modelos de v·rias empresas por uma API gerenciada, sem gerenciar infraestrutura.",
+      "explanationMd": "O Bedrock oferece modelos de v√°rias empresas por uma API gerenciada, sem gerenciar infraestrutura.",
       "options": [
         {
           "textMd": "Amazon Textract",
@@ -2353,9 +2353,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo permite consultar dados no Amazon S3 usando SQL padr„o, sem provisionar servidores?",
+      "statementMd": "Qual servi√ßo permite consultar dados no Amazon S3 usando SQL padr√£o, sem provisionar servidores?",
       "difficulty": "medium",
-      "explanationMd": "O Athena È serverless e cobra por quantidade de dados verificados nas consultas.",
+      "explanationMd": "O Athena √© serverless e cobra por quantidade de dados verificados nas consultas.",
       "options": [
         {
           "textMd": "Amazon Athena",
@@ -2384,9 +2384,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo de business intelligence cria painÈis e visualizaÁıes interativas?",
+      "statementMd": "Qual servi√ßo de business intelligence cria pain√©is e visualiza√ß√µes interativas?",
       "difficulty": "easy",
-      "explanationMd": "O QuickSight È o serviÁo de BI da AWS para dashboards e an·lises.",
+      "explanationMd": "O QuickSight √© o servi√ßo de BI da AWS para dashboards e an√°lises.",
       "options": [
         {
           "textMd": "Amazon Kinesis",
@@ -2415,7 +2415,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo processa e analisa dados em streaming em tempo real?",
+      "statementMd": "Qual servi√ßo processa e analisa dados em streaming em tempo real?",
       "difficulty": "medium",
       "explanationMd": "O Kinesis coleta, processa e analisa fluxos de dados em tempo real, como logs e telemetria.",
       "options": [
@@ -2446,9 +2446,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo permite provisionar recursos da AWS por meio de modelos de cÛdigo (infraestrutura como cÛdigo)?",
+      "statementMd": "Qual servi√ßo permite provisionar recursos da AWS por meio de modelos de c√≥digo (infraestrutura como c√≥digo)?",
       "difficulty": "easy",
-      "explanationMd": "O CloudFormation cria e atualiza pilhas de recursos a partir de modelos JSON ou YAML de forma repetÌvel.",
+      "explanationMd": "O CloudFormation cria e atualiza pilhas de recursos a partir de modelos JSON ou YAML de forma repet√≠vel.",
       "options": [
         {
           "textMd": "Amazon Inspector",
@@ -2467,7 +2467,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ImplantaÁ„o e acesso (Console, CLI, SDK)",
+      "topic": "Implanta√ß√£o e acesso (Console, CLI, SDK)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -2477,9 +2477,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual ferramenta permite gerenciar serviÁos da AWS por comandos em um terminal e em scripts?",
+      "statementMd": "Qual ferramenta permite gerenciar servi√ßos da AWS por comandos em um terminal e em scripts?",
       "difficulty": "easy",
-      "explanationMd": "A CLI permite automatizar tarefas com comandos. O console È a interface web; os SDKs s„o para usar a AWS dentro de cÛdigo.",
+      "explanationMd": "A CLI permite automatizar tarefas com comandos. O console √© a interface web; os SDKs s√£o para usar a AWS dentro de c√≥digo.",
       "options": [
         {
           "textMd": "AWS Command Line Interface (CLI)",
@@ -2498,7 +2498,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ImplantaÁ„o e acesso (Console, CLI, SDK)",
+      "topic": "Implanta√ß√£o e acesso (Console, CLI, SDK)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -2508,9 +2508,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Um desenvolvedor quer chamar serviÁos da AWS a partir do cÛdigo de uma aplicaÁ„o em Python. O que usar?",
+      "statementMd": "Um desenvolvedor quer chamar servi√ßos da AWS a partir do c√≥digo de uma aplica√ß√£o em Python. O que usar?",
       "difficulty": "medium",
-      "explanationMd": "Os SDKs (como o Boto3 para Python) oferecem bibliotecas para integrar serviÁos AWS ao cÛdigo.",
+      "explanationMd": "Os SDKs (como o Boto3 para Python) oferecem bibliotecas para integrar servi√ßos AWS ao c√≥digo.",
       "options": [
         {
           "textMd": "AWS Management Console",
@@ -2529,7 +2529,7 @@
           "isCorrect": true
         }
       ],
-      "topic": "ImplantaÁ„o e acesso (Console, CLI, SDK)",
+      "topic": "Implanta√ß√£o e acesso (Console, CLI, SDK)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -2539,9 +2539,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo permite enviar o cÛdigo da aplicaÁ„o e deixa que a AWS cuide do provisionamento, balanceamento e escalonamento?",
+      "statementMd": "Qual servi√ßo permite enviar o c√≥digo da aplica√ß√£o e deixa que a AWS cuide do provisionamento, balanceamento e escalonamento?",
       "difficulty": "medium",
-      "explanationMd": "O Elastic Beanstalk implanta e gerencia a aplicaÁ„o, enquanto vocÍ mantÈm o controle dos recursos subjacentes.",
+      "explanationMd": "O Elastic Beanstalk implanta e gerencia a aplica√ß√£o, enquanto voc√™ mant√©m o controle dos recursos subjacentes.",
       "options": [
         {
           "textMd": "AWS CloudTrail",
@@ -2560,7 +2560,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ImplantaÁ„o e acesso (Console, CLI, SDK)",
+      "topic": "Implanta√ß√£o e acesso (Console, CLI, SDK)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -2570,9 +2570,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo coleta mÈtricas, registros e cria alarmes para monitorar recursos e aplicaÁıes?",
+      "statementMd": "Qual servi√ßo coleta m√©tricas, registros e cria alarmes para monitorar recursos e aplica√ß√µes?",
       "difficulty": "easy",
-      "explanationMd": "CloudWatch = desempenho e operaÁ„o (mÈtricas, logs, alarmes). CloudTrail = quem chamou qual API (auditoria).",
+      "explanationMd": "CloudWatch = desempenho e opera√ß√£o (m√©tricas, logs, alarmes). CloudTrail = quem chamou qual API (auditoria).",
       "options": [
         {
           "textMd": "AWS CloudTrail",
@@ -2591,7 +2591,7 @@
           "isCorrect": false
         }
       ],
-      "topic": "ImplantaÁ„o e acesso (Console, CLI, SDK)",
+      "topic": "Implanta√ß√£o e acesso (Console, CLI, SDK)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -2601,11 +2601,11 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Para usar a AWS por programaÁ„o (CLI ou SDK), vocÍ precisa de credenciais, como uma funÁ„o IAM ou access keys.",
+      "statementMd": "Para usar a AWS por programa√ß√£o (CLI ou SDK), voc√™ precisa de credenciais, como uma fun√ß√£o IAM ou access keys.",
       "correctAnswer": true,
       "difficulty": "medium",
-      "explanationMd": "As chamadas ‡ API da AWS s„o autenticadas; prefira credenciais tempor·rias de funÁıes sempre que possÌvel.",
-      "topic": "ImplantaÁ„o e acesso (Console, CLI, SDK)",
+      "explanationMd": "As chamadas √† API da AWS s√£o autenticadas; prefira credenciais tempor√°rias de fun√ß√µes sempre que poss√≠vel.",
+      "topic": "Implanta√ß√£o e acesso (Console, CLI, SDK)",
       "tags": [
         "clf-c02",
         "d3-tecnologia"
@@ -2615,9 +2615,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual modelo de compra do EC2 oferece desconto de atÈ cerca de 90%, mas as inst‚ncias podem ser interrompidas pela AWS?",
+      "statementMd": "Qual modelo de compra do EC2 oferece desconto de at√© cerca de 90%, mas as inst√¢ncias podem ser interrompidas pela AWS?",
       "difficulty": "easy",
-      "explanationMd": "Spot usa capacidade ociosa, com grande desconto. Adequado a cargas tolerantes a falhas e flexÌveis (processamento em lote, por exemplo).",
+      "explanationMd": "Spot usa capacidade ociosa, com grande desconto. Adequado a cargas tolerantes a falhas e flex√≠veis (processamento em lote, por exemplo).",
       "options": [
         {
           "textMd": "On-Demand",
@@ -2646,9 +2646,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Uma carga de trabalho est·vel e previsÌvel rodar· por 3 anos. Qual opÁ„o tende a ser a mais econÙmica?",
+      "statementMd": "Uma carga de trabalho est√°vel e previs√≠vel rodar√° por 3 anos. Qual op√ß√£o tende a ser a mais econ√¥mica?",
       "difficulty": "medium",
-      "explanationMd": "Compromissos de 1 ou 3 anos concedem descontos significativos em relaÁ„o ao On-Demand.",
+      "explanationMd": "Compromissos de 1 ou 3 anos concedem descontos significativos em rela√ß√£o ao On-Demand.",
       "options": [
         {
           "textMd": "On-Demand",
@@ -2663,7 +2663,7 @@
           "isCorrect": true
         },
         {
-          "textMd": "Inst‚ncias de teste gratuitas",
+          "textMd": "Inst√¢ncias de teste gratuitas",
           "isCorrect": false
         }
       ],
@@ -2677,9 +2677,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual modelo È indicado para cargas de trabalho curtas, imprevisÌveis e sem compromisso de longo prazo?",
+      "statementMd": "Qual modelo √© indicado para cargas de trabalho curtas, imprevis√≠veis e sem compromisso de longo prazo?",
       "difficulty": "easy",
-      "explanationMd": "On-Demand: sem compromisso, pagamento por segundo ou por hora. Mais caro por hora, porÈm flexÌvel.",
+      "explanationMd": "On-Demand: sem compromisso, pagamento por segundo ou por hora. Mais caro por hora, por√©m flex√≠vel.",
       "options": [
         {
           "textMd": "Reserved de 3 anos",
@@ -2708,7 +2708,7 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual opÁ„o de compra oferece desconto em troca de um compromisso de gasto por hora (US$/h) durante 1 ou 3 anos, com flexibilidade entre tipos de inst‚ncia?",
+      "statementMd": "Qual op√ß√£o de compra oferece desconto em troca de um compromisso de gasto por hora (US$/h) durante 1 ou 3 anos, com flexibilidade entre tipos de inst√¢ncia?",
       "difficulty": "medium",
       "explanationMd": "Savings Plans compromete um valor por hora e aplica o desconto automaticamente, com mais flexibilidade que Reserved Instances.",
       "options": [
@@ -2739,12 +2739,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual das alternativas costuma gerar cobranÁa na AWS?",
+      "statementMd": "Qual das alternativas costuma gerar cobran√ßa na AWS?",
       "difficulty": "medium",
-      "explanationMd": "Dados que entram na AWS geralmente s„o gratuitos; dados que saem para a internet s„o cobrados. IAM n„o tem custo.",
+      "explanationMd": "Dados que entram na AWS geralmente s√£o gratuitos; dados que saem para a internet s√£o cobrados. IAM n√£o tem custo.",
       "options": [
         {
-          "textMd": "TransferÍncia de dados de entrada na AWS",
+          "textMd": "Transfer√™ncia de dados de entrada na AWS",
           "isCorrect": false
         },
         {
@@ -2752,11 +2752,11 @@
           "isCorrect": false
         },
         {
-          "textMd": "Criar usu·rios do IAM",
+          "textMd": "Criar usu√°rios do IAM",
           "isCorrect": false
         },
         {
-          "textMd": "TransferÍncia de dados de saÌda para a internet",
+          "textMd": "Transfer√™ncia de dados de sa√≠da para a internet",
           "isCorrect": true
         }
       ],
@@ -2772,14 +2772,14 @@
       "type": "multiple",
       "statementMd": "Quais DOIS fatores influenciam diretamente o custo do Amazon S3? (Escolha duas.)",
       "difficulty": "medium",
-      "explanationMd": "O S3 cobra por armazenamento, requisiÁıes e saÌda de dados, entre outros.",
+      "explanationMd": "O S3 cobra por armazenamento, requisi√ß√µes e sa√≠da de dados, entre outros.",
       "options": [
         {
-          "textMd": "O n˙mero de usu·rios IAM criados",
+          "textMd": "O n√∫mero de usu√°rios IAM criados",
           "isCorrect": false
         },
         {
-          "textMd": "N˙mero de requisiÁıes e transferÍncia de dados de saÌda",
+          "textMd": "N√∫mero de requisi√ß√µes e transfer√™ncia de dados de sa√≠da",
           "isCorrect": true
         },
         {
@@ -2801,10 +2801,10 @@
     },
     {
       "type": "true_false",
-      "statementMd": "Uma inst‚ncia EC2 parada (stopped) continua gerando cobranÁa pelos volumes EBS anexados.",
+      "statementMd": "Uma inst√¢ncia EC2 parada (stopped) continua gerando cobran√ßa pelos volumes EBS anexados.",
       "correctAnswer": true,
       "difficulty": "hard",
-      "explanationMd": "A inst‚ncia parada n„o gera cobranÁa de computaÁ„o, mas os volumes EBS continuam sendo cobrados.",
+      "explanationMd": "A inst√¢ncia parada n√£o gera cobran√ßa de computa√ß√£o, mas os volumes EBS continuam sendo cobrados.",
       "topic": "Modelos de compra (On-Demand, Reserved, Spot, Savings Plans)",
       "tags": [
         "clf-c02",
@@ -2815,24 +2815,24 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual È uma caracterÌstica do AWS Free Tier?",
+      "statementMd": "Qual √© uma caracter√≠stica do AWS Free Tier?",
       "difficulty": "medium",
-      "explanationMd": "As ofertas e os limites variam por serviÁo. Acompanhe o uso para n„o ultrapassar os limites gratuitos.",
+      "explanationMd": "As ofertas e os limites variam por servi√ßo. Acompanhe o uso para n√£o ultrapassar os limites gratuitos.",
       "options": [
         {
-          "textMd": "Inclui ofertas gratuitas por prazo limitado, ofertas sempre gratuitas e testes de curta duraÁ„o",
+          "textMd": "Inclui ofertas gratuitas por prazo limitado, ofertas sempre gratuitas e testes de curta dura√ß√£o",
           "isCorrect": true
         },
         {
-          "textMd": "D· acesso gratuito e ilimitado a todos os serviÁos",
+          "textMd": "D√° acesso gratuito e ilimitado a todos os servi√ßos",
           "isCorrect": false
         },
         {
-          "textMd": "SÛ vale para contas root",
+          "textMd": "S√≥ vale para contas root",
           "isCorrect": false
         },
         {
-          "textMd": "SÛ vale para clientes empresariais",
+          "textMd": "S√≥ vale para clientes empresariais",
           "isCorrect": false
         }
       ],
@@ -2846,16 +2846,16 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual benefÌcio o faturamento consolidado do AWS Organizations oferece?",
+      "statementMd": "Qual benef√≠cio o faturamento consolidado do AWS Organizations oferece?",
       "difficulty": "easy",
-      "explanationMd": "A conta de gerenciamento recebe a fatura e o uso combinado pode alcanÁar faixas de desconto por volume.",
+      "explanationMd": "A conta de gerenciamento recebe a fatura e o uso combinado pode alcan√ßar faixas de desconto por volume.",
       "options": [
         {
-          "textMd": "Acesso gratuito a todos os serviÁos",
+          "textMd": "Acesso gratuito a todos os servi√ßos",
           "isCorrect": false
         },
         {
-          "textMd": "RemoÁ„o da cobranÁa de transferÍncia de dados",
+          "textMd": "Remo√ß√£o da cobran√ßa de transfer√™ncia de dados",
           "isCorrect": false
         },
         {
@@ -2863,7 +2863,7 @@
           "isCorrect": false
         },
         {
-          "textMd": "Uma fatura ˙nica e descontos por volume agregando o uso de todas as contas",
+          "textMd": "Uma fatura √∫nica e descontos por volume agregando o uso de todas as contas",
           "isCorrect": true
         }
       ],
@@ -2877,9 +2877,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo permite visualizar, analisar e prever os custos e o uso da AWS ao longo do tempo?",
+      "statementMd": "Qual servi√ßo permite visualizar, analisar e prever os custos e o uso da AWS ao longo do tempo?",
       "difficulty": "easy",
-      "explanationMd": "O Cost Explorer analisa gastos passados e projeta tendÍncias. O Pricing Calculator estima custos futuros.",
+      "explanationMd": "O Cost Explorer analisa gastos passados e projeta tend√™ncias. O Pricing Calculator estima custos futuros.",
       "options": [
         {
           "textMd": "AWS Pricing Calculator",
@@ -2908,9 +2908,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo envia alertas quando o gasto real ou previsto ultrapassa um limite definido?",
+      "statementMd": "Qual servi√ßo envia alertas quando o gasto real ou previsto ultrapassa um limite definido?",
       "difficulty": "easy",
-      "explanationMd": "O AWS Budgets permite definir orÁamentos de custo ou de uso e receber notificaÁıes.",
+      "explanationMd": "O AWS Budgets permite definir or√ßamentos de custo ou de uso e receber notifica√ß√µes.",
       "options": [
         {
           "textMd": "AWS CloudTrail",
@@ -2939,12 +2939,12 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual recurso permite associar custos a projetos ou departamentos, classificando os recursos com rÛtulos?",
+      "statementMd": "Qual recurso permite associar custos a projetos ou departamentos, classificando os recursos com r√≥tulos?",
       "difficulty": "easy",
-      "explanationMd": "Tags permitem agrupar e filtrar custos em relatÛrios, como o Cost Explorer.",
+      "explanationMd": "Tags permitem agrupar e filtrar custos em relat√≥rios, como o Cost Explorer.",
       "options": [
         {
-          "textMd": "Tags de alocaÁ„o de custos",
+          "textMd": "Tags de aloca√ß√£o de custos",
           "isCorrect": true
         },
         {
@@ -2970,20 +2970,20 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual relatÛrio oferece o conjunto de dados de custo e uso mais detalhado disponÌvel na AWS?",
+      "statementMd": "Qual relat√≥rio oferece o conjunto de dados de custo e uso mais detalhado dispon√≠vel na AWS?",
       "difficulty": "hard",
-      "explanationMd": "O CUR contÈm os dados mais completos de cobranÁa, com granularidade por recurso, e pode ser consultado com o Athena.",
+      "explanationMd": "O CUR cont√©m os dados mais completos de cobran√ßa, com granularidade por recurso, e pode ser consultado com o Athena.",
       "options": [
         {
           "textMd": "AWS Artifact",
           "isCorrect": false
         },
         {
-          "textMd": "RelatÛrio do Trusted Advisor",
+          "textMd": "Relat√≥rio do Trusted Advisor",
           "isCorrect": false
         },
         {
-          "textMd": "RelatÛrio de integridade do AWS Health",
+          "textMd": "Relat√≥rio de integridade do AWS Health",
           "isCorrect": false
         },
         {
@@ -3003,7 +3003,7 @@
       "type": "single",
       "statementMd": "Qual plano de suporte oferece um Technical Account Manager (TAM) designado?",
       "difficulty": "easy",
-      "explanationMd": "O TAM designado È parte do Enterprise Support (e o Enterprise On-Ramp oferece um conjunto de TAMs compartilhado).",
+      "explanationMd": "O TAM designado √© parte do Enterprise Support (e o Enterprise On-Ramp oferece um conjunto de TAMs compartilhado).",
       "options": [
         {
           "textMd": "Basic",
@@ -3032,9 +3032,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Qual serviÁo fornece recomendaÁıes em tempo real para otimizar custos, desempenho, seguranÁa, toler‚ncia a falhas e limites de serviÁo?",
+      "statementMd": "Qual servi√ßo fornece recomenda√ß√µes em tempo real para otimizar custos, desempenho, seguran√ßa, toler√¢ncia a falhas e limites de servi√ßo?",
       "difficulty": "medium",
-      "explanationMd": "O Trusted Advisor inspeciona o ambiente e sugere melhorias nessas categorias. O conjunto completo de verificaÁıes exige Business ou superior.",
+      "explanationMd": "O Trusted Advisor inspeciona o ambiente e sugere melhorias nessas categorias. O conjunto completo de verifica√ß√µes exige Business ou superior.",
       "options": [
         {
           "textMd": "AWS CloudTrail",
@@ -3066,7 +3066,7 @@
       "statementMd": "O plano Basic inclui suporte por telefone 24 horas por dia, 7 dias por semana.",
       "correctAnswer": false,
       "difficulty": "medium",
-      "explanationMd": "O Basic inclui atendimento de contas e cobranÁa, documentaÁ„o e fÛruns. Suporte tÈcnico 24/7 por telefone e chat comeÁa no plano Business.",
+      "explanationMd": "O Basic inclui atendimento de contas e cobran√ßa, documenta√ß√£o e f√≥runs. Suporte t√©cnico 24/7 por telefone e chat come√ßa no plano Business.",
       "topic": "Planos de suporte e Trusted Advisor",
       "tags": [
         "clf-c02",
@@ -3077,9 +3077,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Uma empresa roda cargas de produÁ„o e precisa de suporte tÈcnico 24/7 e tempo de resposta menor que 1 hora para problemas crÌticos. Qual È o plano mais baixo adequado?",
+      "statementMd": "Uma empresa roda cargas de produ√ß√£o e precisa de suporte t√©cnico 24/7 e tempo de resposta menor que 1 hora para problemas cr√≠ticos. Qual √© o plano mais baixo adequado?",
       "difficulty": "hard",
-      "explanationMd": "O Business oferece suporte 24/7 e respostas em atÈ 1 hora para casos de produÁ„o com impacto crÌtico (confira os tempos atuais no site da AWS).",
+      "explanationMd": "O Business oferece suporte 24/7 e respostas em at√© 1 hora para casos de produ√ß√£o com impacto cr√≠tico (confira os tempos atuais no site da AWS).",
       "options": [
         {
           "textMd": "Basic",
@@ -3108,9 +3108,9 @@
     },
     {
       "type": "single",
-      "statementMd": "Onde o cliente encontra avisos sobre eventos de serviÁo que podem afetar seus recursos?",
+      "statementMd": "Onde o cliente encontra avisos sobre eventos de servi√ßo que podem afetar seus recursos?",
       "difficulty": "medium",
-      "explanationMd": "O Health Dashboard mostra o status dos serviÁos e eventos que afetam sua conta.",
+      "explanationMd": "O Health Dashboard mostra o status dos servi√ßos e eventos que afetam sua conta.",
       "options": [
         {
           "textMd": "AWS Pricing Calculator",

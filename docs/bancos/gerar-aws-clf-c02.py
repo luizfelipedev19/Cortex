@@ -4,11 +4,11 @@ Questões ORIGINAIS escritas para estudo do AWS Certified Cloud Practitioner (CL
 não reproduzem questões reais de prova. Confira detalhes e limites no site da AWS, pois
 serviços e preços mudam.
 
-Uso: python gerar-aws-clf-c02.py > aws-clf-c02.json
+Uso: python gerar-aws-clf-c02.py (grava aws-clf-c02.json ao lado do script, em UTF-8)
 Se os nomes dos seus temas forem diferentes, ajuste o dicionário T abaixo e gere de novo.
 """
 import json
-import sys
+import os
 from datetime import datetime, timezone
 
 # chave curta -> nome do tema na trilha (precisa bater com o nome cadastrado em Trilhas)
@@ -423,8 +423,10 @@ def main():
         "exportedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
         "questions": Q,
     }
-    json.dump(doc, sys.stdout, ensure_ascii=False, indent=2)
-    print(f"\n{len(Q)} questões", file=sys.stderr)
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "aws-clf-c02.json")
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(doc, f, ensure_ascii=False, indent=2)
+    print(f"{len(Q)} questoes gravadas em {out}")
 
 
 if __name__ == "__main__":
