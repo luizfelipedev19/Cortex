@@ -6,7 +6,7 @@ import { listTracks } from '../api/tracks';
 import { flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 24;
 const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 export function NotesListPage() {
@@ -53,7 +53,7 @@ export function NotesListPage() {
     : 1;
 
   return (
-    <div className="page">
+    <div className="page page-wide">
       <div className="page-head">
         <h1>Notas</h1>
         <Link to="/notes/new" className="button primary">

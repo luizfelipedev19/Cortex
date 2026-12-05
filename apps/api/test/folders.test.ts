@@ -150,3 +150,31 @@ describe('notas em pastas', () => {
     expect(res.json().items.map((n: { id: string }) => n.id)).toEqual([inside.id]);
   });
 });
+
+describe('cor da pasta', () => {
+  it('cria com cor, troca, limpa e preserva ao renomear', async () => {
+    const res = await h.api('POST', '/folders', { name: uniq('cor'), color: '#0E7C86' });
+    expect(res.statusCode).toBe(201);
+    const f = folderSchema.parse(res.json());
+    folderIds.add(f.id);
+    expect(f.color).toBe('#0E7C86');
+
+    const renamed = await h.api('PATCH', `/folders/${f.id}`, { name: 'Outro' });
+    expect(folderSchema.parse(renamed.json()).color).toBe('#0E7C86');
+
+    const changed = await h.api('PATCH', `/folders/${f.id}`, { color: '#c23b3b' });
+    expect(folderSchema.parse(changed.json()).color).toBe('#c23b3b');
+
+    const cleared = await h.api('PATCH', `/folders/${f.id}`, { color: null });
+    expect(folderSchema.parse(cleared.json()).color).toBeNull();
+  });
+
+  it('sem cor por padrão; rejeita formatos inválidos', async () => {
+    const f = await mkFolder(uniq('semcor'));
+    expect(f.color).toBeNull();
+    for (const color of ['red', '#fff', '#GGGGGG', '0E7C86', '#0E7C86; x']) {
+      const res = await h.api('PATCH', `/folders/${f.id}`, { color });
+      expect(res.statusCode, color).toBe(400);
+    }
+  });
+});

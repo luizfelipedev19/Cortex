@@ -4,6 +4,7 @@ import {
   ChevronRight,
   FilePlus2,
   FileText,
+  Folder as FolderIcon,
   FolderPlus,
   Pencil,
   Trash2,
@@ -12,6 +13,7 @@ import {
 import type { Folder, NoteSummary } from '@cortex/shared';
 import { createFolder, deleteFolder, listAllNotes, listFolders, updateFolder } from '../api/folders';
 import { getNote } from '../api/notes';
+import { FolderDialog } from '../components/FolderDialog';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { ancestorsOf, buildTree, extractHeadings } from '../lib/docsTree';
@@ -43,7 +45,7 @@ interface TreeProps {
   activeId: string;
   onToggle: (id: string) => void;
   onAddFolder: (parent: Folder) => void;
-  onRename: (folder: Folder) => void;
+  onEdit: (folder: Folder) => void;
   onDelete: (folder: Folder) => void;
 }
 
@@ -79,7 +81,14 @@ function Tree({ nodes, depth, open, activeId, ...actions }: TreeProps) {
                 aria-expanded={isOpen}
                 onClick={() => actions.onToggle(folder.id)}
               >
-                <span>{folder.name}</span>
+                <FolderIcon
+                  className="docs-folder-icon"
+                  size={18}
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                  style={folder.color ? { color: folder.color, fill: `${folder.color}33` } : undefined}
+                />
+                <span className="docs-folder-name">{folder.name}</span>
                 <ChevronRight className="docs-chevron" size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <span className="docs-tools">
@@ -89,7 +98,7 @@ function Tree({ nodes, depth, open, activeId, ...actions }: TreeProps) {
                 <Link to={`/notes/new?folder=${folder.id}`} aria-label={`Nova nota em ${folder.name}`}>
                   <FilePlus2 size={15} strokeWidth={1.75} aria-hidden="true" />
                 </Link>
-                <button type="button" aria-label={`Renomear ${folder.name}`} onClick={() => actions.onRename(folder)}>
+                <button type="button" aria-label={`Editar ${folder.name} (nome e cor)`} onClick={() => actions.onEdit(folder)}>
                   <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
                 </button>
                 <button type="button" aria-label={`Excluir ${folder.name}`} onClick={() => actions.onDelete(folder)}>
@@ -222,25 +231,32 @@ export function DocsPage() {
     }
   }
 
-  const addFolder = (parent: Folder | null) => {
-    const name = window.prompt(parent ? `Nova pasta dentro de "${parent.name}":` : 'Nome da nova pasta:');
-    if (!name?.trim()) return;
+  const [dialog, setDialog] = useState<
+    { mode: 'create'; parent: Folder | null } | { mode: 'edit'; folder: Folder } | null
+  >(null);
+  const addFolder = (parent: Folder | null) => setDialog({ mode: 'create', parent });
+  const editFolder = (folder: Folder) => setDialog({ mode: 'edit', folder });
+
+  function submitDialog(value: { name: string; color: string | null }) {
+    const d = dialog;
+    setDialog(null);
+    if (!d) return;
+    if (d.mode === 'edit') {
+      void run(() => updateFolder(d.folder.id, value));
+      return;
+    }
     void run(async () => {
-      await createFolder({ name, parentId: parent?.id ?? null });
-      if (parent) {
+      await createFolder({ ...value, parentId: d.parent?.id ?? null });
+      if (d.parent) {
+        const parentId = d.parent.id;
         setOpen((prev) => {
-          const next = new Set(prev).add(parent.id);
+          const next = new Set(prev).add(parentId);
           saveOpen(next);
           return next;
         });
       }
     });
-  };
-  const rename = (f: Folder) => {
-    const name = window.prompt('Novo nome da pasta:', f.name);
-    if (!name?.trim() || name.trim() === f.name) return;
-    void run(() => updateFolder(f.id, { name }));
-  };
+  }
   const remove = (f: Folder) => {
     if (!window.confirm(`Excluir a pasta "${f.name}"? Ela precisa estar vazia.`)) return;
     void run(() => deleteFolder(f.id));
@@ -252,6 +268,26 @@ export function DocsPage() {
 
   return (
     <div className="docs">
+      {dialog && (
+        <FolderDialog
+          key={dialog.mode === 'edit' ? dialog.folder.id : 'new'}
+          title={
+            dialog.mode === 'edit'
+              ? 'Editar pasta'
+              : dialog.parent
+                ? `Nova pasta em “${dialog.parent.name}”`
+                : 'Nova pasta'
+          }
+          initial={
+            dialog.mode === 'edit'
+              ? { name: dialog.folder.name, color: dialog.folder.color }
+              : { name: '', color: dialog.parent?.color ?? null }
+          }
+          submitLabel={dialog.mode === 'edit' ? 'Salvar' : 'Criar pasta'}
+          onSubmit={submitDialog}
+          onClose={() => setDialog(null)}
+        />
+      )}
       <aside className="docs-side" aria-label="Documentação">
         <div className="docs-actions">
           <button type="button" onClick={() => addFolder(null)}>
@@ -285,7 +321,7 @@ export function DocsPage() {
               activeId={id}
               onToggle={toggle}
               onAddFolder={addFolder}
-              onRename={rename}
+              onEdit={editFolder}
               onDelete={remove}
             />
           </nav>

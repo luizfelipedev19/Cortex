@@ -109,6 +109,7 @@ model Folder {
   children  Folder[] @relation("FolderTree")
   name      String   @db.NVarChar(120)
   position  Int      @default(0)
+  color     String?  @db.NVarChar(7)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   notes     Note[]

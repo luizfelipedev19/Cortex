@@ -7,6 +7,7 @@ const folder = (id: string, name: string, parentId: string | null = null, positi
   name,
   parentId,
   position,
+  color: null,
 });
 const note = (id: string, title: string, folderId: string | null = null, position = 0): NoteSummary => ({
   id,

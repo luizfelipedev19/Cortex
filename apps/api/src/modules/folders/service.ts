@@ -3,16 +3,17 @@ import type { CreateFolder, Folder, UpdateFolder } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 
-type Row = { id: string; parentId: string | null; name: string; position: number };
+type Row = { id: string; parentId: string | null; name: string; position: number; color: string | null };
 
 const toFolder = (f: Row): Folder => ({
   id: f.id,
   parentId: f.parentId,
   name: f.name,
   position: f.position,
+  color: f.color,
 });
 
-const select = { id: true, parentId: true, name: true, position: true } as const;
+const select = { id: true, parentId: true, name: true, position: true, color: true } as const;
 
 /** Profundidade da pasta (raiz = 1) e se `ancestorId` está entre seus ancestrais (ou é ela). */
 function walk(all: Row[], id: string, ancestorId?: string) {
@@ -56,7 +57,12 @@ export function createFoldersService(prisma: PrismaClient) {
       }
       const last = await prisma.folder.aggregate({ where: { parentId }, _max: { position: true } });
       const created = await prisma.folder.create({
-        data: { name: input.name, parentId, position: (last._max.position ?? -1) + 1 },
+        data: {
+          name: input.name,
+          parentId,
+          color: input.color ?? null,
+          position: (last._max.position ?? -1) + 1,
+        },
         select,
       });
       return toFolder(created);
@@ -76,7 +82,12 @@ export function createFoldersService(prisma: PrismaClient) {
       }
       const updated = await prisma.folder.update({
         where: { id },
-        data: { name: input.name, parentId: input.parentId, position: input.position },
+        data: {
+          name: input.name,
+          parentId: input.parentId,
+          position: input.position,
+          color: input.color,
+        },
         select,
       });
       return toFolder(updated);
