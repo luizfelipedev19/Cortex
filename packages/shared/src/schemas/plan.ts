@@ -31,6 +31,7 @@ export const generatePlanResponseSchema = z.object({
   items: z.array(planItemSchema),
   skippedTopics: z.number().int(),
   studyDays: z.number().int(),
+  needsQuestions: z.boolean(),
 });
 
 export const updatePlanItemSchema = z.object({ done: z.boolean() });

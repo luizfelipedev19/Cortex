@@ -17,6 +17,7 @@ const base = (over: Partial<PlanInput> = {}): PlanInput => ({
   dailyMinutes: 60,
   weekdays: [0, 1, 2, 3, 4, 5, 6],
   topics: [topic('a'), topic('b'), topic('c')],
+  questionCount: 100,
   ...over,
 });
 
@@ -103,5 +104,24 @@ describe('buildStudyPlan', () => {
   it('sem temas: só simulados', () => {
     const { items } = buildStudyPlan(base({ topics: [] }));
     expect(items.every((i) => i.kind === 'mock')).toBe(true);
+  });
+
+  it('prova distante: simulados só nas últimas 8 semanas', () => {
+    const { items } = buildStudyPlan(base({ examDate: '2026-09-01' }));
+    const mocks = items.filter((i) => i.kind === 'mock').map((i) => i.date);
+    expect(mocks.length).toBeGreaterThan(0);
+    expect(mocks.every((d) => d >= '2026-07-06')).toBe(true);
+    expect(mocks.length).toBeLessThanOrEqual(9);
+  });
+
+  it('sem questões suficientes: nenhum simulado e needsQuestions', () => {
+    const r = buildStudyPlan(base({ questionCount: 3 }));
+    expect(r.items.some((i) => i.kind === 'mock')).toBe(false);
+    expect(r.needsQuestions).toBe(true);
+    expect(buildStudyPlan(base()).needsQuestions).toBe(false);
+  });
+
+  it('prazo curto sem questões não pede questões (não haveria simulado mesmo)', () => {
+    expect(buildStudyPlan(base({ examDate: '2026-01-05', questionCount: 0 })).needsQuestions).toBe(false);
   });
 });

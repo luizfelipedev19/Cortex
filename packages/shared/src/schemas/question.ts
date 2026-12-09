@@ -154,6 +154,8 @@ export const attemptResultSchema = z.object({
     explanationMd: z.string(),
     answerMd: z.string().nullable(),
   }),
+  /** Um card de revisão foi criado a partir deste erro. */
+  errorCardCreated: z.boolean().default(false),
 });
 
 export const attemptsPageSchema = paginated(attemptEntrySchema);

@@ -439,6 +439,11 @@ export function QuestionPracticePage() {
           >
             {result.correction.isCorrect ? '✓ Você acertou.' : '✗ Você errou.'}
           </p>
+          {result.errorCardCreated && (
+            <p className="muted" role="status">
+              Criamos um card com esta questão para você revisar depois. <Link to="/review">Revisar agora</Link>
+            </p>
+          )}
           {isEssay && result.correction.answerMd && (
             <div className="panel stack">
               <h2>Resposta modelo</h2>

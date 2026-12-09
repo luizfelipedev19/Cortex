@@ -1,4 +1,5 @@
 import {
+  examItemToCardMd,
   gradeChoice,
   localDayKey,
   selectCountOf,
@@ -21,8 +22,11 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { deriveQuestionFields } from '../../lib/question-derived.js';
 import { resolveTopicIdSets } from '../../lib/topic-scope.js';
+import { markdownPreview } from '../../lib/preview.js';
+import { insertCardTx } from '../cards/repository.js';
 import { studyDayDate } from '../review/service.js';
 import { getSettings } from '../settings/service.js';
+import { upsertTagIds } from '../tags/repository.js';
 import { normalizeTagName } from '../tags/repository.js';
 import {
   createQuestionsRepository,
@@ -94,6 +98,24 @@ function correctionOf(q: AttemptQuestion, isCorrect: boolean): AttemptResult['co
 
 const invalidOptions = () => new AppError(400, 'invalid_options');
 
+const MAX_CARD_MD = 20_000;
+
+/** Frente e verso do card de erro: enunciado com as alternativas e a resposta com a explicação. */
+function errorCardMd(q: AttemptQuestion): { frontMd: string; backMd: string } | null {
+  if (q.type === 'essay') {
+    const answer = q.answerMd?.trim();
+    if (!answer) return null;
+    const back = q.explanationMd.trim() ? `${answer}\n\n${q.explanationMd}` : answer;
+    return { frontMd: q.statementMd, backMd: back };
+  }
+  return examItemToCardMd({
+    statementMd: q.statementMd,
+    options: q.options.map((o) => ({ id: o.id, textMd: o.textMd })),
+    correctIds: q.options.filter((o) => o.isCorrect).map((o) => o.id),
+    explanationMd: q.explanationMd,
+  });
+}
+
 export function createQuestionsService(prisma: PrismaClient) {
   const repo = createQuestionsRepository(prisma);
 
@@ -116,6 +138,7 @@ export function createQuestionsService(prisma: PrismaClient) {
     return {
       attempt: toAttemptEntry(attempt, q.version),
       correction: correctionOf(q, attempt.isCorrect),
+      errorCardCreated: false,
     };
   }
 
@@ -319,7 +342,8 @@ export function createQuestionsService(prisma: PrismaClient) {
           }
 
           const now = new Date();
-          const { timezone } = await getSettings(tx);
+          const settings = await getSettings(tx);
+          const { timezone } = settings;
           const row = await repo.insertAttempt(tx, {
             id: input.attemptId,
             questionId,
@@ -331,7 +355,29 @@ export function createQuestionsService(prisma: PrismaClient) {
             answeredAt: now,
             studyDay: studyDayDate(localDayKey(now, timezone)),
           });
-          return { result: { attempt: toAttemptEntry(row, q.version), correction: correctionOf(q, isCorrect) } };
+
+          // Um card por questão: errar de novo não duplica. Card apagado conta como ausente e pode ser recriado.
+          let errorCardCreated = false;
+          if (!isCorrect && settings.autoCardOnWrong && !(await repo.hasErrorCard(tx, questionId))) {
+            const md = errorCardMd(q);
+            if (md && md.frontMd.length <= MAX_CARD_MD && md.backMd.length <= MAX_CARD_MD) {
+              await insertCardTx(tx, {
+                type: 'basic',
+                frontMd: md.frontMd,
+                backMd: md.backMd,
+                preview: markdownPreview(md.frontMd),
+                topicId: q.topicId,
+                noteId: q.noteId,
+                tagIds: await upsertTagIds(tx, ['erro']),
+                variants: ['fwd'],
+                sourceQuestionId: questionId,
+              });
+              errorCardCreated = true;
+            }
+          }
+          return {
+            result: { attempt: toAttemptEntry(row, q.version), correction: correctionOf(q, isCorrect), errorCardCreated },
+          };
         });
         if ('replayOf' in out) return { result: await replay(out.replayOf, questionId), created: false };
         return { result: out.result, created: true };

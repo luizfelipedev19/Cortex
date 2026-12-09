@@ -34,6 +34,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [reviewLimit, setReviewLimit] = useState(String(initial.dailyReviewLimit));
   const [goal, setGoal] = useState(String(initial.dailyStudyGoalMin));
   const [tz, setTz] = useState(initial.timezone);
+  const [autoCard, setAutoCard] = useState(initial.autoCardOnWrong);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -51,11 +52,13 @@ function SettingsForm({ initial }: { initial: Settings }) {
         dailyReviewLimit: Number(reviewLimit),
         timezone: tz,
         dailyStudyGoalMin: Number(goal),
+        autoCardOnWrong: autoCard,
       });
       setNewLimit(String(s.dailyNewLimit));
       setReviewLimit(String(s.dailyReviewLimit));
       setGoal(String(s.dailyStudyGoalMin));
       setTz(s.timezone);
+      setAutoCard(s.autoCardOnWrong);
       setSaved(true);
     } catch (err) {
       setError(errorText(err));
@@ -116,6 +119,10 @@ function SettingsForm({ initial }: { initial: Settings }) {
       <p className="muted">
         O fuso define o início do dia de estudo. Trocar afeta só revisões futuras.
       </p>
+      <label className="check">
+        <input type="checkbox" checked={autoCard} onChange={(e) => setAutoCard(e.target.checked)} />
+        Criar um card de revisão automaticamente quando eu errar uma questão
+      </label>
       {error && (
         <p className="error" role="alert">
           {error}

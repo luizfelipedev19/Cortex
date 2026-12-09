@@ -309,9 +309,19 @@ export function createQuestionsRepository(prisma: PrismaClient) {
           version: true,
           explanationMd: true,
           answerMd: true,
-          options: { where: { deletedAt: null }, select: { id: true, isCorrect: true } },
+          statementMd: true,
+          topicId: true,
+          noteId: true,
+          options: {
+            where: { deletedAt: null },
+            orderBy: { position: 'asc' },
+            select: { id: true, isCorrect: true, textMd: true },
+          },
         },
       }),
+
+    hasErrorCard: async (db: Db, questionId: string) =>
+      (await db.card.count({ where: { sourceQuestionId: questionId, deletedAt: null } })) > 0,
 
     findAttempt: (db: Db, id: string) => db.questionAttempt.findUnique({ where: { id } }),
 

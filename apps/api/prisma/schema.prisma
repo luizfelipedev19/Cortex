@@ -171,6 +171,7 @@ model Card {
   note          Note?          @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   topicId       String?        @map("topic_id") @db.UniqueIdentifier
   topic         Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  sourceQuestionId String?     @map("source_question_id") @db.UniqueIdentifier
   createdAt     DateTime       @default(now()) @map("created_at")
   updatedAt     DateTime       @updatedAt @map("updated_at")
   deletedAt     DateTime?      @map("deleted_at")
@@ -182,6 +183,7 @@ model Card {
   @@index([deletedAt, createdAt], map: "cards_deleted_at_created_at_idx")
   @@index([noteId], map: "cards_note_id_idx")
   @@index([topicId], map: "cards_topic_id_idx")
+  @@index([sourceQuestionId], map: "cards_source_question_id_idx")
   @@map("cards")
 }
 

@@ -47,7 +47,11 @@ export function createPlanService(prisma: PrismaClient) {
       if (!track) throw notFound();
       if (!track.examDate) throw new AppError(400, 'no_exam_date');
 
-      const [progress, settings] = await Promise.all([stats.progress(trackId), getSettings(prisma)]);
+      const [progress, settings, questionCount] = await Promise.all([
+        stats.progress(trackId),
+        getSettings(prisma),
+        prisma.question.count({ where: { deletedAt: null, topic: { trackId } } }),
+      ]);
       const today = localDayKey(new Date(), settings.timezone);
       const examDate = track.examDate.toISOString().slice(0, 10);
       if (examDate <= today) throw new AppError(400, 'exam_in_past');
@@ -68,6 +72,7 @@ export function createPlanService(prisma: PrismaClient) {
         examDate,
         dailyMinutes: input.dailyMinutes,
         weekdays: input.weekdays,
+        questionCount,
         topics: leaves.map((t) => ({
           id: t.topicId,
           name: t.name,
@@ -101,7 +106,12 @@ export function createPlanService(prisma: PrismaClient) {
       });
 
       const items = await this.list({ trackId, from: today, to: examDate });
-      return { items, skippedTopics: plan.skippedTopics, studyDays: plan.studyDays };
+      return {
+        items,
+        skippedTopics: plan.skippedTopics,
+        studyDays: plan.studyDays,
+        needsQuestions: plan.needsQuestions,
+      };
     },
 
     async setDone(id: string, done: boolean): Promise<PlanItem> {

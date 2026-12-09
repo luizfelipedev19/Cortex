@@ -32,6 +32,18 @@ async function mkTrack(examInDays: number | null) {
   return { id: t.id, topics };
 }
 
+async function addQuestions(topicId: string, n: number) {
+  for (let i = 0; i < n; i++) {
+    const res = await h.api('POST', '/questions', {
+      type: 'true_false',
+      statementMd: uniq(`pergunta ${i}`),
+      correctAnswer: true,
+      topicId,
+    });
+    expect(res.statusCode).toBe(201);
+  }
+}
+
 beforeAll(async () => {
   h = await setupHarness();
 });
@@ -66,6 +78,7 @@ describe('cronograma', () => {
 
   it('gera o plano até a véspera da prova, com os dois temas e simulados', async () => {
     const t = await mkTrack(21);
+    await addQuestions(t.topics[0]!.id, 10);
     const res = await h.api('POST', `/tracks/${t.id}/plan/generate`, { dailyMinutes: 60 });
     expect(res.statusCode).toBe(200);
     const out = generatePlanResponseSchema.parse(res.json());
@@ -74,6 +87,16 @@ describe('cronograma', () => {
     const ids = new Set(out.items.map((i) => i.topicId));
     for (const topic of t.topics) expect(ids.has(topic.id)).toBe(true);
     expect(out.items.some((i) => i.kind === 'mock')).toBe(true);
+  });
+
+  it('sem questões na trilha: não marca simulados e avisa needsQuestions', async () => {
+    const t = await mkTrack(21);
+    const out = generatePlanResponseSchema.parse(
+      (await h.api('POST', `/tracks/${t.id}/plan/generate`, { dailyMinutes: 60 })).json(),
+    );
+    expect(out.needsQuestions).toBe(true);
+    expect(out.items.some((i) => i.kind === 'mock')).toBe(false);
+    expect(out.items.length).toBeGreaterThan(10);
   });
 
   it('regerar preserva o que já foi concluído e não duplica', async () => {

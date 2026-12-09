@@ -9,6 +9,7 @@ const patchBodySchema = z.object({
   dailyReviewLimit: settingsSchema.shape.dailyReviewLimit.optional(),
   timezone: z.string().trim().min(1).max(64).optional(),
   dailyStudyGoalMin: settingsSchema.shape.dailyStudyGoalMin.optional(),
+  autoCardOnWrong: settingsSchema.shape.autoCardOnWrong.optional(),
 });
 
 export const settingsRoutes: FastifyPluginAsyncZod = async (app) => {

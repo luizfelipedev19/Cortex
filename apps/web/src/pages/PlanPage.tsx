@@ -27,13 +27,18 @@ function GenerateForm({ track, defaultMinutes, hasPlan, onDone }: {
     setMsg(null);
     try {
       const r = await generatePlan(track.id, { dailyMinutes: minutes, weekdays: days });
-      setMsg({
-        kind: 'ok',
-        text:
-          r.skippedTopics > 0
-            ? `Plano gerado, mas ${r.skippedTopics} ${r.skippedTopics === 1 ? 'tema não coube' : 'temas não couberam'} no tempo disponível. Aumente os minutos por dia ou os dias de estudo.`
-            : 'Plano gerado.',
-      });
+      const notes = ['Plano gerado.'];
+      if (r.skippedTopics > 0) {
+        notes.push(
+          `${r.skippedTopics} ${r.skippedTopics === 1 ? 'tema não coube' : 'temas não couberam'} no tempo disponível: aumente os minutos por dia ou os dias de estudo.`,
+        );
+      }
+      if (r.needsQuestions) {
+        notes.push(
+          'Os simulados ainda não foram marcados: cadastre ao menos 10 questões nesta trilha e gere de novo.',
+        );
+      }
+      setMsg({ kind: 'ok', text: notes.join(' ') });
       onDone();
     } catch (err) {
       setMsg({ kind: 'error', text: errorText(err) });

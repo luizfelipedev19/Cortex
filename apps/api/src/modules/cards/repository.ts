@@ -218,7 +218,7 @@ export function createCardsRepository(prisma: PrismaClient) {
 // Insere card + tags + itens de revisão numa transação já aberta (usada também pelo simulado).
 export async function insertCardTx(
   tx: Prisma.TransactionClient,
-  data: CardData & { tags?: string[]; tagIds?: string[]; variants: string[] },
+  data: CardData & { tags?: string[]; tagIds?: string[]; variants: string[]; sourceQuestionId?: string | null },
 ): Promise<string> {
   const card = await tx.card.create({
     data: {
@@ -228,6 +228,7 @@ export async function insertCardTx(
       preview: data.preview,
       noteId: data.noteId ?? null,
       topicId: data.topicId ?? null,
+      sourceQuestionId: data.sourceQuestionId ?? null,
     },
   });
   // Card novo: não há tags a apagar. `tagIds` (já resolvidos) evita o upsert por card em chamadas em lote.

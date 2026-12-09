@@ -19,6 +19,8 @@ export interface PlanInput {
   /** Dias da semana de estudo (0 = domingo … 6 = sábado). */
   weekdays: number[];
   topics: PlanTopicInput[];
+  /** Questões cadastradas na trilha: sem um mínimo, não há o que usar num simulado. */
+  questionCount: number;
 }
 
 export interface PlanDraftItem {
@@ -35,11 +37,17 @@ export interface PlanResult {
   skippedTopics: number;
   /** Dias de estudo disponíveis até a prova (sem contar simulados). */
   studyDays: number;
+  /** Simulados deixaram de ser agendados por falta de questões na trilha. */
+  needsQuestions: boolean;
 }
 
 const UNIT = 15;
 const MAX_UNITS_PER_BLOCK = 3;
 const MOCK_MIN_MINUTES = 90;
+/** Mínimo de questões na trilha para o plano marcar simulados. */
+export const MIN_MOCK_QUESTIONS = 10;
+/** Simulados só entram nas últimas semanas antes da prova. */
+const MOCK_WINDOW_DAYS = 56;
 const DAY_MS = 86_400_000;
 
 const STATUS_NEED: Record<TopicStatus, number> = {
@@ -82,7 +90,7 @@ export function buildStudyPlan(input: PlanInput): PlanResult {
   const exam = toMs(input.examDate);
   const dailyUnits = Math.floor(input.dailyMinutes / UNIT);
   const weekdays = new Set(input.weekdays);
-  const empty: PlanResult = { items: [], skippedTopics: 0, studyDays: 0 };
+  const empty: PlanResult = { items: [], skippedTopics: 0, studyDays: 0, needsQuestions: false };
   if (!(exam > today) || dailyUnits < 1 || weekdays.size === 0) return empty;
 
   const days: string[] = [];
@@ -92,10 +100,13 @@ export function buildStudyPlan(input: PlanInput): PlanResult {
   if (days.length === 0) return empty;
   const daySet = new Set(days);
 
-  // Simulados: 3 dias antes da prova e a cada 7 dias para trás (ajusta para o dia de estudo anterior).
+  // Simulados: 3 dias antes da prova e a cada 7 dias para trás, só na janela final
+  // (ajusta para o dia de estudo anterior) e só se a trilha tiver questões.
   const mockDays = new Set<string>();
-  if (days.length >= 7) {
-    for (let t = exam - 3 * DAY_MS; t >= today; t -= 7 * DAY_MS) {
+  const wantsMocks = days.length >= 7;
+  const hasQuestions = input.questionCount >= MIN_MOCK_QUESTIONS;
+  if (wantsMocks && hasQuestions) {
+    for (let t = exam - 3 * DAY_MS; t >= today && t >= exam - MOCK_WINDOW_DAYS * DAY_MS; t -= 7 * DAY_MS) {
       for (let back = 0; back < 3; back++) {
         const d = fromMs(t - back * DAY_MS);
         if (toMs(d) >= today && daySet.has(d) && !mockDays.has(d)) {
@@ -176,5 +187,5 @@ export function buildStudyPlan(input: PlanInput): PlanResult {
 
   const order: Record<PlanKind, number> = { mock: 0, study: 1, review: 2 };
   items.sort((a, b) => a.date.localeCompare(b.date) || order[a.kind] - order[b.kind]);
-  return { items, skippedTopics, studyDays: free.length };
+  return { items, skippedTopics, studyDays: free.length, needsQuestions: wantsMocks && !hasQuestions };
 }

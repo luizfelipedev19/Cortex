@@ -21,6 +21,8 @@ export const settingsSchema = z.object({
   dailyReviewLimit: z.number().int().min(0).max(99999),
   timezone: timezoneSchema,
   dailyStudyGoalMin: z.number().int().min(0).max(1440),
+  /** Criar um card automaticamente quando a resposta a uma questão estiver errada. */
+  autoCardOnWrong: z.boolean(),
 });
 
 export const updateSettingsSchema = settingsSchema.partial();
@@ -33,4 +35,5 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyReviewLimit: 200,
   timezone: 'America/Sao_Paulo',
   dailyStudyGoalMin: 0,
+  autoCardOnWrong: true,
 };
