@@ -2,6 +2,8 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
   achievementsCheckResponseSchema,
   achievementsResponseSchema,
+  activityQuerySchema,
+  activityResponseSchema,
   weeklySummarySchema,
 } from '@cortex/shared';
 import { createEngagementService } from './service.js';
@@ -15,6 +17,12 @@ export const engagementRoutes: FastifyPluginAsyncZod = async (app) => {
     '/achievements/check',
     { schema: { response: { 200: achievementsCheckResponseSchema } } },
     () => service.check(),
+  );
+
+  app.get(
+    '/stats/activity',
+    { schema: { querystring: activityQuerySchema, response: { 200: activityResponseSchema } } },
+    (req) => service.activity(req.query.days),
   );
 
   app.get('/stats/weekly', { schema: { response: { 200: weeklySummarySchema } } }, () => service.weekly());

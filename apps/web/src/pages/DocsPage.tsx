@@ -18,6 +18,7 @@ import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { ancestorsOf, buildTree, extractHeadings } from '../lib/docsTree';
 import type { TreeNode } from '../lib/docsTree';
+import { Loading } from '../components/Loading';
 
 const STORE_KEY = 'cortex.docs.open';
 
@@ -134,9 +135,7 @@ function DocContent({ id }: { id: string }) {
 
   if (loading && !note) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (error !== null || !note) {
@@ -303,9 +302,7 @@ export function DocsPage() {
           </p>
         )}
         {loading && (
-          <p className="status" role="status">
-            Carregando…
-          </p>
+          <Loading />
         )}
         {loadError !== null && (
           <p className="error" role="alert">

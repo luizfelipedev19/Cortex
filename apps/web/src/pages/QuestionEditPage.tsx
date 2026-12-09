@@ -20,6 +20,7 @@ import {
   validateQuestionForm,
 } from './questionValidation';
 import type { QuestionFormState, QuestionPrefill } from './questionValidation';
+import { Loading } from '../components/Loading';
 
 export function QuestionEditPage() {
   const { id } = useParams();
@@ -33,9 +34,7 @@ export function QuestionEditPage() {
   const current = data?.id === id ? data : undefined;
   if (id && !current && error === null) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (id && error !== null) {

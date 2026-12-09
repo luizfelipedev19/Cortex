@@ -6,6 +6,7 @@ import { checkAchievements } from '../api/engagement';
 import { listPlan } from '../api/plan';
 import { getSettings } from '../api/settings';
 import { dayKey } from '../lib/calendar';
+import { fireConfetti } from '../lib/confetti';
 import { reminderMessage, shouldRemind } from '../lib/reminder';
 
 const DISMISS_KEY = 'cortex.reminder.dismissed';
@@ -50,7 +51,10 @@ export function EngagementLayer() {
     lastCheck.current = now;
     checkAchievements()
       .then((r) => {
-        if (r.newlyUnlocked.length) setUnlocked((u) => [...u, ...r.newlyUnlocked]);
+        if (r.newlyUnlocked.length) {
+          setUnlocked((u) => [...u, ...r.newlyUnlocked]);
+          fireConfetti();
+        }
       })
       .catch(() => {
         /* incentivo é um extra: falha de rede não deve atrapalhar o estudo */

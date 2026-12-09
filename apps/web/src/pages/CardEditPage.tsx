@@ -12,6 +12,7 @@ import { TopicPicker } from '../components/TopicPicker';
 import { ApiError } from '../api/client';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { validateNewCard } from './cardValidation';
+import { Loading } from '../components/Loading';
 
 const TYPE_LABEL: Record<CardType, string> = {
   basic: 'Básico (frente e verso)',
@@ -38,9 +39,7 @@ export function CardEditPage() {
 
   if (id && loading && !data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (id && error !== null) {
@@ -235,9 +234,7 @@ function CardHistory({ cardId }: { cardId: string }) {
     <section className="subsection" aria-labelledby="history-title" id="historico">
       <h2 id="history-title">Histórico de revisões</h2>
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {error !== null && (
         <div className="error" role="alert">

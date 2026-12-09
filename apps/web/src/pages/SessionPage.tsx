@@ -8,6 +8,7 @@ import { PlanTaskList } from '../components/PlanTaskList';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { dayKey } from '../lib/calendar';
 import { buildSessionSteps, nextStep, requiredDone } from '../lib/session';
+import { Loading } from '../components/Loading';
 
 export function SessionPage() {
   const today = dayKey(new Date());
@@ -34,9 +35,7 @@ export function SessionPage() {
 
   if (loading && !data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (error !== null || !data) {

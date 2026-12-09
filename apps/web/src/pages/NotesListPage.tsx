@@ -5,6 +5,8 @@ import { listTopics } from '../api/topics';
 import { listTracks } from '../api/tracks';
 import { flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { Loading } from '../components/Loading';
+import { EmptyState } from '../components/EmptyState';
 
 const PAGE_SIZE = 24;
 const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -113,9 +115,7 @@ export function NotesListPage() {
       </form>
 
       {notes.loading && !notes.data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {notes.error !== null && (
         <p className="error" role="alert">
@@ -123,7 +123,16 @@ export function NotesListPage() {
         </p>
       )}
       {notes.data && notes.data.items.length === 0 && (
-        <p className="muted">Nenhuma nota encontrada.</p>
+        <EmptyState
+          title="Nenhuma nota por aqui"
+          actions={
+            <Link to="/notes/new" className="button primary">
+              Escrever uma nota
+            </Link>
+          }
+        >
+          Anote o que você está estudando. Dá até para importar um Word ou PDF inteiro.
+        </EmptyState>
       )}
       {notes.data && notes.data.items.length > 0 && (
         <ul className="list notes" aria-busy={notes.loading}>

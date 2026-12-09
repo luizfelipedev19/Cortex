@@ -8,6 +8,8 @@ import { flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { useTopicNames } from '../hooks/useTopicNames';
 import { DIFFICULTY_LABEL, QUESTION_TYPE_LABEL } from './questionLabels';
+import { Loading } from '../components/Loading';
+import { EmptyState } from '../components/EmptyState';
 
 const PAGE_SIZE = 20;
 
@@ -183,9 +185,7 @@ export function QuestionsListPage() {
         </p>
       )}
       {questions.loading && !questions.data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {questions.error !== null && (
         <div className="error" role="alert">
@@ -193,7 +193,21 @@ export function QuestionsListPage() {
         </div>
       )}
       {questions.data && questions.data.items.length === 0 && (
-        <p className="muted">Nenhuma questão encontrada.</p>
+        <EmptyState
+          title="Nenhuma questão encontrada"
+          actions={
+            <>
+              <Link to="/questions/new" className="button primary">
+                Nova questão
+              </Link>
+              <Link to="/questions/transfer" className="button">
+                Importar
+              </Link>
+            </>
+          }
+        >
+          Cadastre questões ou importe um arquivo para treinar e montar simulados.
+        </EmptyState>
       )}
       {questions.data && questions.data.items.length > 0 && (
         <ul className="list" aria-busy={questions.loading}>

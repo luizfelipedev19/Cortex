@@ -8,6 +8,7 @@ import { listTracks } from '../api/tracks';
 import { PlanTaskList } from '../components/PlanTaskList';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { dayKey, dayLabel, formatMinutes, monthGrid, monthLabel, shiftMonth } from '../lib/calendar';
+import { Loading } from '../components/Loading';
 
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -145,9 +146,7 @@ export function PlanPage() {
 
   if (tracksQ.loading && !tracksQ.data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (tracksQ.error !== null) {

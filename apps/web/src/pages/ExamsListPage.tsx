@@ -5,6 +5,8 @@ import { abandonExam, listExams } from '../api/exams';
 import { listTracks } from '../api/tracks';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { examStatusLabel } from './examLogic';
+import { Loading } from '../components/Loading';
+import { EmptyState } from '../components/EmptyState';
 
 type Filter = 'active' | 'finished' | 'abandoned';
 
@@ -159,11 +161,20 @@ export function ExamsListPage() {
         </p>
       )}
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
-      {data && data.items.length === 0 && <p className="muted">Nenhum simulado nesta lista.</p>}
+      {data && data.items.length === 0 && (
+        <EmptyState
+          title="Nenhum simulado nesta lista"
+          actions={
+            <Link to="/exams/new" className="button primary">
+              Montar um simulado
+            </Link>
+          }
+        >
+          Faça um simulado para ver sua nota aproximada e onde focar.
+        </EmptyState>
+      )}
       {data && data.items.length > 0 && (
         <div className="table-wrap">
           <table className="table" aria-busy={loading}>

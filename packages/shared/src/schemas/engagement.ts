@@ -40,7 +40,17 @@ export const weeklySummarySchema = z.object({
   previous: weekStats,
 });
 
+export const activityQuerySchema = z.object({ days: z.coerce.number().int().min(7).max(366).default(84) });
+
+/** Tempo de estudo por dia (só dias com atividade), para o mapa de calor. */
+export const activityResponseSchema = z.object({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  items: z.array(z.object({ date: z.iso.date(), ms: z.number().int() })),
+});
+
 export type Achievement = z.infer<typeof achievementSchema>;
+export type ActivityResponse = z.infer<typeof activityResponseSchema>;
 export type AchievementsResponse = z.infer<typeof achievementsResponseSchema>;
 export type AchievementsCheckResponse = z.infer<typeof achievementsCheckResponseSchema>;
 export type WeekStats = z.infer<typeof weekStats>;

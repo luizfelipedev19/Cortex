@@ -18,6 +18,7 @@ import {
   statusIcon,
   statusLabel,
 } from './progressLogic';
+import { Loading } from '../components/Loading';
 
 const CHART_W = 480;
 const CHART_H = 200;
@@ -122,9 +123,7 @@ function Evolution({ trackId }: { trackId: string }) {
     <section className="panel stack" aria-labelledby="evo-h">
       <h2 id="evo-h">Evolução da nota</h2>
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {error !== null && (
         <div className="error" role="alert">
@@ -197,9 +196,7 @@ export function ProgressPage() {
 
   if (tracks.loading && !tracks.data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (tracks.error !== null || !tracks.data) {
@@ -275,9 +272,7 @@ function TrackProgress({ track }: { track: Track }) {
   return (
     <>
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {error !== null && (
         <div className="error" role="alert">

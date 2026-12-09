@@ -94,6 +94,28 @@ export function createEngagementRepository(prisma: PrismaClient) {
       };
     },
 
+    /** Tempo de estudo por dia (cards, prática e sessões) desde `fromDay`; simulados vêm de `examDurations`. */
+    async dailyMs(fromDay: Date): Promise<{ d: Date; ms: number }[]> {
+      const uid = currentUserId();
+      const rows = await prisma.$queryRaw<{ d: Date; ms: unknown }[]>(Prisma.sql`
+        SELECT d, SUM(ms) AS ms FROM (
+          SELECT study_day AS d, SUM(CAST(response_ms AS bigint)) AS ms FROM card_reviews
+            WHERE user_id = ${uid} AND study_day >= ${fromDay} GROUP BY study_day
+          UNION ALL SELECT study_day, SUM(CAST(response_ms AS bigint)) FROM question_attempts
+            WHERE user_id = ${uid} AND source = 'practice' AND study_day >= ${fromDay} GROUP BY study_day
+          UNION ALL SELECT study_day, SUM(CAST(duration_s AS bigint)) * 1000 FROM study_sessions
+            WHERE user_id = ${uid} AND study_day >= ${fromDay} GROUP BY study_day
+        ) x GROUP BY d`);
+      return rows.map((r) => ({ d: r.d, ms: num(r.ms) }));
+    },
+
+    async examDurations(since: Date): Promise<{ t: Date; ms: number }[]> {
+      const rows = await prisma.$queryRaw<{ t: Date; ms: unknown }[]>(Prisma.sql`
+        SELECT finished_at AS t, elapsed_ms AS ms FROM exams
+        WHERE user_id = ${currentUserId()} AND status = 'finished' AND finished_at >= ${since}`);
+      return rows.map((r) => ({ t: r.t, ms: num(r.ms) }));
+    },
+
     storedAchievements: () => prisma.achievement.findMany(),
     unlock: (code: string) => prisma.achievement.create({ data: { code, userId: currentUserId() } }),
   };

@@ -9,6 +9,7 @@ import type { TextSelection } from '../components/MarkdownEditor';
 import { TagInput } from '../components/TagInput';
 import { TopicPicker } from '../components/TopicPicker';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { Loading } from '../components/Loading';
 
 export function NoteEditPage() {
   const { id } = useParams();
@@ -19,9 +20,7 @@ export function NoteEditPage() {
 
   if (id && loading && !data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (id && error !== null) {

@@ -4,6 +4,7 @@ import { deleteNote, getNote } from '../api/notes';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { useTopicNames } from '../hooks/useTopicNames';
+import { Loading } from '../components/Loading';
 
 const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -47,9 +48,7 @@ export function NoteViewPage() {
 
   if (loading && !note) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (error !== null || !note) {

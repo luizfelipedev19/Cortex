@@ -10,12 +10,15 @@ import {
 import { Link } from 'react-router';
 import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
+import { ActivityHeatmap } from '../components/ActivityHeatmap';
+import { Onboarding } from '../components/Onboarding';
 import { TodayPlan } from '../components/TodayPlan';
 import { WeeklySummary } from '../components/WeeklySummary';
 import { WelcomePopup } from '../components/WelcomePopup';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { greetingFor, motivationFor } from './greeting';
 import { formatDuration, goalProgress } from './progressLogic';
+import { Loading } from '../components/Loading';
 
 const RING_R = 54;
 const RING_LEN = 2 * Math.PI * RING_R;
@@ -129,10 +132,10 @@ export function HomePage() {
         <p className="muted">{motivationFor(new Date())}</p>
       </header>
 
+      <Onboarding />
+
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {error !== null && (
         <div className="error" role="alert">
@@ -201,6 +204,7 @@ export function HomePage() {
           <TodayPlan />
           <GoalBlock goal={data.studyGoal} />
           <WeeklySummary />
+          <ActivityHeatmap />
         </>
       )}
 

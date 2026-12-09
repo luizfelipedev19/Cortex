@@ -16,6 +16,7 @@ import {
   sessionInputToBody,
   toLocalDateTimeValue,
 } from './progressLogic';
+import { Loading } from '../components/Loading';
 
 const STORAGE_KEY = 'cortex.studyTimer';
 
@@ -531,9 +532,7 @@ function SessionsList({ tracks, version }: { tracks: Track[]; version: number })
         </p>
       )}
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {data && data.items.length === 0 && <p className="muted">Nenhuma sessão neste filtro.</p>}
       {data && data.items.length > 0 && (
@@ -596,9 +595,7 @@ export function StudySessionsPage() {
 
   if (tracks.loading && !tracks.data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (tracks.error !== null || !tracks.data) {

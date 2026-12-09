@@ -10,6 +10,7 @@ import { TopicPicker } from '../components/TopicPicker';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { planWarningText, toTimeLimitS } from './examLogic';
 import { DIFFICULTY_LABEL } from './questionLabels';
+import { Loading } from '../components/Loading';
 
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
 const DEFAULT_COUNT = '20';
@@ -191,9 +192,7 @@ export function ExamNewPage() {
       </div>
 
       {tracksLoad.loading && !tracksLoad.data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {tracksLoad.error !== null && (
         <p className="error" role="alert">

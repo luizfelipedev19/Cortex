@@ -18,6 +18,7 @@ import { isTextTarget, toggleSelection } from './practiceLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { createSaveQueue } from './requestGate';
 import type { SaveOutcome } from './requestGate';
+import { Loading } from '../components/Loading';
 
 interface Local {
   selected: string[];
@@ -353,9 +354,7 @@ function ExamRun({ id }: { id: string }) {
       );
     }
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
 

@@ -16,6 +16,7 @@ import { createTopic, deleteTopic, listTopics, updateTopic } from '../api/topics
 import { descendantIds, flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { diffExamConfig, toTimeLimitS } from './examLogic';
+import { Loading } from '../components/Loading';
 
 export function TracksPage() {
   const { data, error, loading, reload } = useLoad(listTracks, []);
@@ -68,9 +69,7 @@ export function TracksPage() {
         </p>
       )}
       {loading && !data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {error !== null && (
         <p className="error" role="alert">

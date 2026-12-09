@@ -28,6 +28,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { isFieldTarget } from '../pages/reviewKeys';
 import { useTheme } from '../theme';
+import { Loading } from './Loading';
 
 const ICON = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -262,17 +263,36 @@ export function Layout() {
         )}
         <main id="conteudo" className="content" tabIndex={-1}>
           {!focus && <EngagementLayer />}
-          <Suspense
-            fallback={
-              <p className="status" role="status">
-                Carregando…
-              </p>
-            }
-          >
-            <Outlet />
-          </Suspense>
+          <div key={pathname} className="route">
+            <Suspense fallback={<Loading />}>
+              <Outlet />
+            </Suspense>
+          </div>
         </main>
       </div>
+
+      <nav className="tabbar" aria-label="Navegação principal">
+        <NavLink to="/" end>
+          <House {...ICON} />
+          Início
+        </NavLink>
+        <NavLink to="/session">
+          <Play {...ICON} />
+          Estudar
+        </NavLink>
+        <NavLink to="/review">
+          <Brain {...ICON} />
+          Revisar
+        </NavLink>
+        <NavLink to="/plan">
+          <CalendarDays {...ICON} />
+          Plano
+        </NavLink>
+        <button type="button" aria-label="Abrir menu completo" onClick={() => setMenuOpen(true)}>
+          <Menu {...ICON} />
+          Menu
+        </button>
+      </nav>
     </div>
   );
 }

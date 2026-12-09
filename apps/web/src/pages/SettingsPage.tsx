@@ -4,6 +4,7 @@ import type { Settings } from '@cortex/shared';
 import { getSettings, updateSettings } from '../api/settings';
 import { AccountSection } from '../components/AccountSection';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { Loading } from '../components/Loading';
 
 function timezones(current: string): string[] {
   const list =
@@ -15,9 +16,7 @@ export function SettingsPage() {
   const { data, error, loading } = useLoad(getSettings, []);
   if (loading && !data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (error !== null || !data) {

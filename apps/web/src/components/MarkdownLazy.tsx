@@ -1,4 +1,5 @@
 import { lazy, memo, Suspense } from 'react';
+import { Loading } from './Loading';
 
 // Em módulo separado de Markdown.tsx para o highlight.js ficar fora do bundle inicial.
 const Markdown = lazy(() => import('./Markdown'));
@@ -8,9 +9,7 @@ export const LazyMarkdown = memo(function LazyMarkdown({ source }: { source: str
   return (
     <Suspense
       fallback={
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       }
     >
       <Markdown source={source} />

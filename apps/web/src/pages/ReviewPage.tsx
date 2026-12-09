@@ -6,6 +6,7 @@ import { getQueue, answerItem } from '../api/review';
 import { CardFace } from '../components/CardFace';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { isFieldTarget, keyToAction } from './reviewKeys';
+import { Loading } from '../components/Loading';
 
 type Rating = AnswerBody['rating'];
 
@@ -157,9 +158,7 @@ export function ReviewPage() {
     }
     if (queue.loading || !queue.data) {
       return (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       );
     }
     return (

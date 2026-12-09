@@ -2,6 +2,7 @@ import { Award, Lock } from 'lucide-react';
 import { getAchievements } from '../api/engagement';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { formatMinutes } from '../lib/calendar';
+import { Loading } from '../components/Loading';
 
 const TIER_LABEL = { bronze: 'Bronze', silver: 'Prata', gold: 'Ouro' } as const;
 const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' });
@@ -11,9 +12,7 @@ export function AchievementsPage() {
 
   if (loading && !data) {
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
   if (error !== null || !data) {

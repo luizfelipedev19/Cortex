@@ -6,6 +6,8 @@ import { listTopics } from '../api/topics';
 import { listTracks } from '../api/tracks';
 import { flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { Loading } from '../components/Loading';
+import { EmptyState } from '../components/EmptyState';
 
 const PAGE_SIZE = 20;
 const fmt = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -186,9 +188,7 @@ export function CardsListPage() {
         </p>
       )}
       {cards.loading && !cards.data && (
-        <p className="status" role="status">
-          Carregando…
-        </p>
+        <Loading />
       )}
       {cards.error !== null && (
         <div className="error" role="alert">
@@ -196,7 +196,16 @@ export function CardsListPage() {
         </div>
       )}
       {cards.data && cards.data.items.length === 0 && (
-        <p className="muted">Nenhum card encontrado.</p>
+        <EmptyState
+          title="Nenhum card ainda"
+          actions={
+            <Link to="/cards/new" className="button primary">
+              Criar um card
+            </Link>
+          }
+        >
+          Flashcards fixam o que você aprende. Crie o primeiro a partir de uma anotação.
+        </EmptyState>
       )}
       {cards.data && cards.data.items.length > 0 && (
         <ul className="list" aria-busy={cards.loading}>

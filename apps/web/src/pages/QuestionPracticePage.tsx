@@ -17,6 +17,7 @@ import {
 } from './practiceLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { shuffle } from './shuffle';
+import { Loading } from '../components/Loading';
 
 interface Pending {
   key: string;
@@ -282,9 +283,7 @@ export function QuestionPracticePage() {
       );
     }
     return (
-      <p className="status" role="status">
-        Carregando…
-      </p>
+      <Loading />
     );
   }
 

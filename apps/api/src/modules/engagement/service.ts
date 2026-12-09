@@ -7,6 +7,7 @@ import {
   progressOf,
   type AchievementsCheckResponse,
   type AchievementsResponse,
+  type ActivityResponse,
   type EngagementMetrics,
   type WeeklySummary,
 } from '@cortex/shared';
@@ -94,6 +95,28 @@ export function createEngagementService(prisma: PrismaClient) {
         };
       });
       return { items, unlocked: items.filter((i) => i.unlockedAt !== null).length, total: items.length };
+    },
+
+    /** Minutos de estudo por dia nos últimos `days` dias (só dias com atividade). */
+    async activity(days: number): Promise<ActivityResponse> {
+      const { timezone } = await getSettings(prisma);
+      const today = localDayKey(new Date(), timezone);
+      const from = addDays(today, -(days - 1));
+      const [daily, exams] = await Promise.all([
+        repo.dailyMs(studyDayDate(from)),
+        repo.examDurations(localDayRangeUtc(from, timezone).start),
+      ]);
+      const byDay = new Map<string, number>();
+      for (const r of daily) byDay.set(r.d.toISOString().slice(0, 10), (byDay.get(r.d.toISOString().slice(0, 10)) ?? 0) + r.ms);
+      for (const e of exams) {
+        const key = localDayKey(e.t, timezone);
+        byDay.set(key, (byDay.get(key) ?? 0) + e.ms);
+      }
+      const items = [...byDay]
+        .filter(([date, ms]) => date >= from && date <= today && ms > 0)
+        .map(([date, ms]) => ({ date, ms: Math.round(ms) }))
+        .sort((a, b) => a.date.localeCompare(b.date));
+      return { from, to: today, items };
     },
 
     /** Últimos 7 dias (incluindo hoje) contra os 7 anteriores. */

@@ -157,3 +157,20 @@ describe('lembretes (configuração)', () => {
     await h.api('PATCH', '/settings', { reminderEnabled: false, reminderTime: '19:00' });
   });
 });
+
+describe('atividade por dia (mapa de calor)', () => {
+  it('soma o tempo de hoje e valida o intervalo pedido', async () => {
+    const q = await mkQuestion();
+    await answer(q, true);
+    const res = await h.api('GET', '/stats/activity?days=14');
+    expect(res.statusCode).toBe(200);
+    const body = res.json() as { from: string; to: string; items: { date: string; ms: number }[] };
+    const today = body.items.find((i) => i.date === body.to);
+    expect(today?.ms ?? 0).toBeGreaterThanOrEqual(2000);
+    expect(body.items.every((i) => i.date >= body.from && i.date <= body.to && i.ms > 0)).toBe(true);
+    expect((Date.parse(body.to) - Date.parse(body.from)) / 86_400_000).toBe(13);
+    for (const days of ['6', '367', 'abc']) {
+      expect((await h.api('GET', `/stats/activity?days=${days}`)).statusCode, days).toBe(400);
+    }
+  });
+});
