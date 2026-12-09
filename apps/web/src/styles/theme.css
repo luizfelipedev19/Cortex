@@ -2980,3 +2980,153 @@ form.stack,
   flex: 1;
   gap: 0.15rem;
 }
+
+/* Incentivos: conquistas, lembrete e resumo semanal */
+.achievement-toast {
+  top: auto;
+  bottom: 1.25rem;
+  border-left-color: var(--warning);
+}
+
+.achievement-toast .welcome-icon {
+  color: var(--warning);
+}
+
+.reminder-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--warning-soft);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius-lg);
+}
+
+.reminder-banner svg {
+  flex: none;
+  color: var(--warning-ink);
+}
+
+.reminder-banner span {
+  flex: 1 1 16rem;
+  color: var(--ink);
+}
+
+.reminder-banner > button {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  padding: 0;
+  place-items: center;
+}
+
+.weekly {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.weekly > div {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.weekly dt {
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.weekly dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+
+.delta {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+  font-size: var(--text-xs);
+}
+
+.delta-up {
+  color: var(--success-ink);
+}
+
+.delta-down {
+  color: var(--danger-ink);
+}
+
+.delta-flat {
+  color: var(--ink-2);
+}
+
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.achievements > li {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.achievements > li[data-done='false'] {
+  opacity: 0.85;
+}
+
+.achievement-icon {
+  display: grid;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  color: var(--ink-2);
+  background: var(--surface-2);
+  border-radius: var(--radius-pill);
+}
+
+.achievements > li[data-done='true'][data-tier='bronze'] .achievement-icon {
+  color: #8a5a2b;
+  background: #f3e1cf;
+}
+
+.achievements > li[data-done='true'][data-tier='silver'] .achievement-icon {
+  color: #4d5d68;
+  background: #e1e8ec;
+}
+
+.achievements > li[data-done='true'][data-tier='gold'] .achievement-icon {
+  color: var(--warning-ink);
+  background: var(--warning-soft);
+}
+
+.achievement-body {
+  display: grid;
+  flex: 1;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.achievement-meta {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}

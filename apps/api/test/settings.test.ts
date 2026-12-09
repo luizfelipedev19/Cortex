@@ -30,7 +30,7 @@ async function getSettings(): Promise<Settings> {
   const res = await h.api('GET', '/settings');
   expect(res.statusCode).toBe(200);
   const body = res.json() as Record<string, unknown>;
-  expect(Object.keys(body).sort()).toEqual(['autoCardOnWrong', 'dailyNewLimit', 'dailyReviewLimit', 'dailyStudyGoalMin', 'timezone']);
+  expect(Object.keys(body).sort()).toEqual(['autoCardOnWrong', 'dailyNewLimit', 'dailyReviewLimit', 'dailyStudyGoalMin', 'reminderEnabled', 'reminderTime', 'timezone']);
   return settingsSchema.parse(body);
 }
 
@@ -67,6 +67,8 @@ describe('GET /settings', () => {
         timezone: 'America/Sao_Paulo',
         dailyStudyGoalMin: 0,
         autoCardOnWrong: true,
+        reminderEnabled: false,
+        reminderTime: '19:00',
       });
       expect(s).toEqual(DEFAULT_SETTINGS);
     } finally {
@@ -126,6 +128,8 @@ describe('PATCH /settings', () => {
       timezone: 'UTC',
       dailyStudyGoalMin: 0,
       autoCardOnWrong: true,
+      reminderEnabled: false,
+      reminderTime: '19:00',
     });
   });
 

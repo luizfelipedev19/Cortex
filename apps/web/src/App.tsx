@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
+import { AchievementsPage } from './pages/AchievementsPage';
 import { CardEditPage } from './pages/CardEditPage';
 import { CardsListPage } from './pages/CardsListPage';
 import { DocsPage } from './pages/DocsPage';
@@ -73,6 +74,7 @@ export function App() {
         <Route path="exams/:id" element={<ExamRunPage />} />
         <Route path="exams/:id/result" element={<ExamResultPage />} />
         <Route path="progress" element={<ProgressPage />} />
+        <Route path="achievements" element={<AchievementsPage />} />
         <Route path="plan" element={<PlanPage />} />
         <Route path="session" element={<SessionPage />} />
         <Route path="study" element={<StudySessionsPage />} />

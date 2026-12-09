@@ -23,6 +23,10 @@ export const settingsSchema = z.object({
   dailyStudyGoalMin: z.number().int().min(0).max(1440),
   /** Criar um card automaticamente quando a resposta a uma questão estiver errada. */
   autoCardOnWrong: z.boolean(),
+  /** Lembrete diário dentro do app (banner e notificação do navegador). */
+  reminderEnabled: z.boolean(),
+  /** Horário do lembrete, HH:MM no fuso configurado. */
+  reminderTime: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
 });
 
 export const updateSettingsSchema = settingsSchema.partial();
@@ -36,4 +40,6 @@ export const DEFAULT_SETTINGS: Settings = {
   timezone: 'America/Sao_Paulo',
   dailyStudyGoalMin: 0,
   autoCardOnWrong: true,
+  reminderEnabled: false,
+  reminderTime: '19:00',
 };

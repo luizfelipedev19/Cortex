@@ -35,6 +35,11 @@ function SettingsForm({ initial }: { initial: Settings }) {
   const [goal, setGoal] = useState(String(initial.dailyStudyGoalMin));
   const [tz, setTz] = useState(initial.timezone);
   const [autoCard, setAutoCard] = useState(initial.autoCardOnWrong);
+  const [remind, setRemind] = useState(initial.reminderEnabled);
+  const [remindAt, setRemindAt] = useState(initial.reminderTime);
+  const [perm, setPerm] = useState<NotificationPermission | 'unsupported'>(
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
@@ -53,12 +58,16 @@ function SettingsForm({ initial }: { initial: Settings }) {
         timezone: tz,
         dailyStudyGoalMin: Number(goal),
         autoCardOnWrong: autoCard,
+        reminderEnabled: remind,
+        reminderTime: remindAt,
       });
       setNewLimit(String(s.dailyNewLimit));
       setReviewLimit(String(s.dailyReviewLimit));
       setGoal(String(s.dailyStudyGoalMin));
       setTz(s.timezone);
       setAutoCard(s.autoCardOnWrong);
+      setRemind(s.reminderEnabled);
+      setRemindAt(s.reminderTime);
       setSaved(true);
     } catch (err) {
       setError(errorText(err));
@@ -123,6 +132,34 @@ function SettingsForm({ initial }: { initial: Settings }) {
         <input type="checkbox" checked={autoCard} onChange={(e) => setAutoCard(e.target.checked)} />
         Criar um card de revisão automaticamente quando eu errar uma questão
       </label>
+      <fieldset className="stack">
+        <legend>Lembrete diário</legend>
+        <label className="check">
+          <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} />
+          Lembrar-me de estudar
+        </label>
+        <label htmlFor="s-remind-time">Horário do lembrete</label>
+        <input
+          id="s-remind-time"
+          type="time"
+          value={remindAt}
+          disabled={!remind}
+          onChange={(e) => setRemindAt(e.target.value)}
+          required
+        />
+        <p className="muted">
+          O aviso aparece dentro do Cortex enquanto ele estiver aberto, e só se ainda houver algo a fazer hoje.
+          {perm === 'granted' && ' As notificações do navegador estão permitidas.'}
+        </p>
+        {perm === 'default' && (
+          <button type="button" onClick={() => void Notification.requestPermission().then(setPerm)}>
+            Permitir notificações do navegador
+          </button>
+        )}
+        {perm === 'denied' && (
+          <p className="muted">As notificações estão bloqueadas no navegador; o aviso só aparece dentro do app.</p>
+        )}
+      </fieldset>
       {error && (
         <p className="error" role="alert">
           {error}

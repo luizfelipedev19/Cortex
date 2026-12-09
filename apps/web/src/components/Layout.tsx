@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { EngagementLayer } from './EngagementLayer';
 import {
   ArrowLeft,
   BookOpen,
@@ -20,6 +21,7 @@ import {
   Settings,
   Sun,
   Timer,
+  Trophy,
   X,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
@@ -64,6 +66,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Acompanhar',
     items: [
       { to: '/progress', label: 'Progresso', icon: <ChartNoAxesColumn {...ICON} /> },
+      { to: '/achievements', label: 'Conquistas', icon: <Trophy {...ICON} /> },
       { to: '/study', label: 'Estudo', icon: <Hourglass {...ICON} /> },
     ],
   },
@@ -258,6 +261,7 @@ export function Layout() {
           </div>
         )}
         <main id="conteudo" className="content" tabIndex={-1}>
+          {!focus && <EngagementLayer />}
           <Suspense
             fallback={
               <p className="status" role="status">

@@ -1,0 +1,93 @@
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+
+const num = (v: unknown): number => Number(v ?? 0);
+
+export interface WindowStats {
+  studyMs: number;
+  reviews: number;
+  attempts: number;
+  correct: number;
+  exams: number;
+  planDone: number;
+}
+
+export function createEngagementRepository(prisma: PrismaClient) {
+  return {
+    /** Dias de estudo com revisão de card, questão respondida ou sessão registrada (mais recentes primeiro). */
+    async studyDays(): Promise<Date[]> {
+      const rows = await prisma.$queryRaw<{ d: Date }[]>`
+        SELECT TOP 1000 d FROM (
+          SELECT study_day AS d FROM card_reviews
+          UNION SELECT study_day FROM question_attempts
+          UNION SELECT study_day FROM study_sessions
+        ) x ORDER BY d DESC`;
+      return rows.map((r) => r.d);
+    },
+
+    async examFinishTimes(): Promise<Date[]> {
+      const rows = await prisma.$queryRaw<{ t: Date }[]>`
+        SELECT TOP 1000 finished_at AS t FROM exams
+        WHERE status = 'finished' AND finished_at IS NOT NULL ORDER BY finished_at DESC`;
+      return rows.map((r) => r.t);
+    },
+
+    async planDoneTimes(): Promise<Date[]> {
+      const rows = await prisma.$queryRaw<{ t: Date }[]>`
+        SELECT TOP 1000 done_at AS t FROM plan_items WHERE done_at IS NOT NULL ORDER BY done_at DESC`;
+      return rows.map((r) => r.t);
+    },
+
+    /** Totais de sempre (cards, questões, simulados, notas, plano e tempo de estudo). */
+    async totals() {
+      const [r] = await prisma.$queryRaw<Record<string, unknown>[]>`
+        SELECT
+          (SELECT COUNT(*) FROM card_reviews) AS reviews,
+          (SELECT COUNT(*) FROM question_attempts) AS attempts,
+          (SELECT COUNT(*) FROM question_attempts WHERE is_correct = 1) AS correct,
+          (SELECT COUNT(*) FROM exams WHERE status = 'finished') AS exams,
+          (SELECT COUNT(*) FROM exams WHERE status = 'finished' AND passed = 1) AS passed,
+          (SELECT COUNT(*) FROM notes WHERE deleted_at IS NULL) AS notes,
+          (SELECT COUNT(*) FROM plan_items WHERE done_at IS NOT NULL) AS plan_done,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews) AS ms_cards,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE source = 'practice') AS ms_practice,
+          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE status = 'finished') AS ms_exams,
+          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions) AS s_sessions`;
+      return {
+        reviews: num(r?.reviews),
+        attempts: num(r?.attempts),
+        correct: num(r?.correct),
+        exams: num(r?.exams),
+        passed: num(r?.passed),
+        notes: num(r?.notes),
+        planDone: num(r?.plan_done),
+        studyMs: num(r?.ms_cards) + num(r?.ms_practice) + num(r?.ms_exams) + num(r?.s_sessions) * 1000,
+      };
+    },
+
+    /** Estatísticas de uma janela de dias: [fromDay, toDay] em study_day e [start, end) em UTC. */
+    async window(fromDay: Date, toDay: Date, start: Date, end: Date): Promise<WindowStats> {
+      const [r] = await prisma.$queryRaw<Record<string, unknown>[]>(Prisma.sql`
+        SELECT
+          (SELECT COUNT(*) FROM card_reviews WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS reviews,
+          (SELECT COUNT(*) FROM question_attempts WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS attempts,
+          (SELECT COUNT(*) FROM question_attempts WHERE is_correct = 1 AND study_day BETWEEN ${fromDay} AND ${toDay}) AS correct,
+          (SELECT COUNT(*) FROM exams WHERE status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}) AS exams,
+          (SELECT COUNT(*) FROM plan_items WHERE done_at >= ${start} AND done_at < ${end}) AS plan_done,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS ms_cards,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE source = 'practice' AND study_day BETWEEN ${fromDay} AND ${toDay}) AS ms_practice,
+          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}) AS ms_exams,
+          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS s_sessions`);
+      return {
+        reviews: num(r?.reviews),
+        attempts: num(r?.attempts),
+        correct: num(r?.correct),
+        exams: num(r?.exams),
+        planDone: num(r?.plan_done),
+        studyMs: num(r?.ms_cards) + num(r?.ms_practice) + num(r?.ms_exams) + num(r?.s_sessions) * 1000,
+      };
+    },
+
+    storedAchievements: () => prisma.achievement.findMany(),
+    unlock: (code: string) => prisma.achievement.create({ data: { code } }),
+  };
+}

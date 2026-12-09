@@ -1,0 +1,127 @@
+import {
+  ACHIEVEMENTS,
+  computeStreak,
+  localDayKey,
+  localDayRangeUtc,
+  longestStreak,
+  progressOf,
+  type AchievementsCheckResponse,
+  type AchievementsResponse,
+  type EngagementMetrics,
+  type WeeklySummary,
+} from '@cortex/shared';
+import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { studyDayDate } from '../review/service.js';
+import { getSettings } from '../settings/service.js';
+import { createEngagementRepository } from './repository.js';
+
+const DAY_MS = 86_400_000;
+const addDays = (key: string, n: number) =>
+  new Date(Date.parse(`${key}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+
+export function createEngagementService(prisma: PrismaClient) {
+  const repo = createEngagementRepository(prisma);
+
+  /** Dias com qualquer atividade de estudo (cards, questões, sessões, simulados e plano), mais recentes primeiro. */
+  async function activeDayKeys(tz: string): Promise<string[]> {
+    const [study, exams, plan] = await Promise.all([repo.studyDays(), repo.examFinishTimes(), repo.planDoneTimes()]);
+    const set = new Set(study.map((d) => d.toISOString().slice(0, 10)));
+    for (const t of [...exams, ...plan]) set.add(localDayKey(t, tz));
+    return [...set].sort().reverse();
+  }
+
+  async function metrics(tz: string): Promise<EngagementMetrics> {
+    const [t, days] = await Promise.all([repo.totals(), activeDayKeys(tz)]);
+    return {
+      reviews: t.reviews,
+      attempts: t.attempts,
+      correctAttempts: t.correct,
+      examsFinished: t.exams,
+      examsPassed: t.passed,
+      bestStreak: longestStreak(days),
+      studyMs: t.studyMs,
+      notes: t.notes,
+      planDone: t.planDone,
+    };
+  }
+
+  /** Registra as conquistas atingidas que ainda não estavam salvas; devolve as novas e o conjunto salvo. */
+  async function check(tz: string) {
+    const [m, stored] = await Promise.all([metrics(tz), repo.storedAchievements()]);
+    const have = new Map(stored.map((s) => [s.code, s.unlockedAt]));
+    const newly: AchievementsCheckResponse['newlyUnlocked'] = [];
+    for (const def of ACHIEVEMENTS) {
+      if (have.has(def.code) || !progressOf(def, m).unlocked) continue;
+      try {
+        const row = await repo.unlock(def.code);
+        have.set(def.code, row.unlockedAt);
+        newly.push({ code: def.code, title: def.title, tier: def.tier });
+      } catch (e) {
+        // Outra requisição desbloqueou a mesma conquista ao mesmo tempo: já está salva.
+        if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;
+      }
+    }
+    return { metrics: m, stored: have, newly };
+  }
+
+  return {
+    activeDayKeys,
+
+    async streak(today: string, tz: string): Promise<number> {
+      return computeStreak(await activeDayKeys(tz), today);
+    },
+
+    async check(): Promise<AchievementsCheckResponse> {
+      const { timezone } = await getSettings(prisma);
+      return { newlyUnlocked: (await check(timezone)).newly };
+    },
+
+    async list(): Promise<AchievementsResponse> {
+      const { timezone } = await getSettings(prisma);
+      const { metrics: m, stored } = await check(timezone);
+      const items = ACHIEVEMENTS.map((def) => {
+        const p = progressOf(def, m);
+        // Tempo de estudo vem em ms; a tela mostra em minutos.
+        const unit = def.metric === 'studyMs' ? 60_000 : 1;
+        return {
+          code: def.code,
+          title: def.title,
+          description: def.description,
+          tier: def.tier,
+          progress: Math.floor(p.progress / unit),
+          target: Math.floor(def.target / unit),
+          unlockedAt: stored.get(def.code)?.toISOString() ?? null,
+        };
+      });
+      return { items, unlocked: items.filter((i) => i.unlockedAt !== null).length, total: items.length };
+    },
+
+    /** Últimos 7 dias (incluindo hoje) contra os 7 anteriores. */
+    async weekly(): Promise<WeeklySummary> {
+      const { timezone } = await getSettings(prisma);
+      const today = localDayKey(new Date(), timezone);
+      const from = addDays(today, -6);
+      const prevTo = addDays(from, -1);
+      const prevFrom = addDays(prevTo, -6);
+      const win = (a: string, b: string) =>
+        repo.window(
+          studyDayDate(a),
+          studyDayDate(b),
+          localDayRangeUtc(a, timezone).start,
+          localDayRangeUtc(b, timezone).end,
+        );
+      const [current, previous, days] = await Promise.all([
+        win(from, today),
+        win(prevFrom, prevTo),
+        activeDayKeys(timezone),
+      ]);
+      const countDays = (a: string, b: string) => days.filter((d) => d >= a && d <= b).length;
+      return {
+        from,
+        to: today,
+        current: { ...current, activeDays: countDays(from, today) },
+        previous: { ...previous, activeDays: countDays(prevFrom, prevTo) },
+      };
+    },
+  };
+}

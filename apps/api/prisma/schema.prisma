@@ -404,3 +404,10 @@ model PlanItem {
   @@index([date], map: "plan_items_date_idx")
   @@map("plan_items")
 }
+
+model Achievement {
+  code       String   @id @db.NVarChar(64)
+  unlockedAt DateTime @default(now()) @map("unlocked_at")
+
+  @@map("achievements")
+}

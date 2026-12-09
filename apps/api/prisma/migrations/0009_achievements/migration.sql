@@ -1,0 +1,23 @@
+BEGIN TRY
+
+BEGIN TRAN;
+
+-- CreateTable
+CREATE TABLE [dbo].[achievements] (
+    [code] NVARCHAR(64) NOT NULL,
+    [unlocked_at] DATETIME2 NOT NULL CONSTRAINT [achievements_unlocked_at_df] DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT [achievements_pkey] PRIMARY KEY CLUSTERED ([code])
+);
+
+COMMIT TRAN;
+
+END TRY
+BEGIN CATCH
+
+IF @@TRANCOUNT > 0
+BEGIN
+    ROLLBACK TRAN;
+END;
+THROW
+
+END CATCH
