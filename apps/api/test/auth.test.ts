@@ -113,7 +113,9 @@ describe('POST /api/v1/auth/login', () => {
   it('200 com credenciais corretas, devolve só {user:{id,email,displayName}}', async () => {
     const res = await login(app, { email, password });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ user: { id: userId, email, displayName: 'Teste' } });
+    expect(res.json()).toEqual({
+      user: { id: userId, email, displayName: 'Teste', headline: null, avatarVersion: 0, bannerVersion: 0 },
+    });
   });
 
   it('não vaza password_hash nem campos de senha', async () => {
@@ -197,7 +199,9 @@ describe('GET /api/v1/auth/me', () => {
     const cookie = await loginOk();
     const res = await me(app, cookie);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ user: { id: userId, email, displayName: 'Teste' } });
+    expect(res.json()).toEqual({
+      user: { id: userId, email, displayName: 'Teste', headline: null, avatarVersion: 0, bannerVersion: 0 },
+    });
   });
 
   it('401 unauthorized sem cookie', async () => {

@@ -301,8 +301,8 @@ button.danger,
 .heatmap {
   display: block;
   width: 100%;
-  max-width: 38rem;
-  min-width: 22rem;
+  max-width: 26rem;
+  min-width: 18rem;
   height: auto;
 }
 
@@ -431,5 +431,245 @@ button.danger,
 
   .onboarding-steps .button {
     margin-inline-start: auto;
+  }
+}
+
+/* ---- Perfil: banner, foto e medalhas --------------------------------------- */
+.avatar {
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.avatar-initials {
+  display: inline-grid;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: #fff;
+  place-items: center;
+}
+
+.side-user {
+  gap: 0.6rem;
+}
+
+.side-user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.profile-banner {
+  position: relative;
+  min-height: 11rem;
+  aspect-ratio: 4 / 1;
+  background:
+    radial-gradient(circle at 15% 120%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 45%),
+    radial-gradient(circle at 85% -20%, color-mix(in srgb, var(--grape) 45%, transparent), transparent 50%),
+    linear-gradient(120deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--mint)));
+  background-position: center;
+  background-size: cover;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.profile-banner-actions {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.profile-banner-actions button {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: var(--text-xs);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-start;
+  margin-top: -4.5rem;
+  padding-inline: 1.5rem;
+}
+
+.profile-avatar {
+  position: relative;
+  flex: none;
+}
+
+.profile-avatar .avatar {
+  border: 5px solid var(--bg);
+  box-shadow: 0 6px 18px rgba(15, 37, 48, 0.2);
+}
+
+.profile-avatar-btn {
+  position: absolute;
+  right: 0;
+  bottom: 0.25rem;
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.profile-id {
+  flex: 1 1 18rem;
+  min-width: 0;
+  margin-top: 4.75rem;
+}
+
+.profile-id h1 {
+  margin: 0;
+}
+
+.profile-headline {
+  margin: 0.25rem 0;
+  font-size: var(--text-lg);
+  color: var(--ink);
+}
+
+.profile-id .muted {
+  margin: 0;
+}
+
+.profile-edit {
+  flex: 1 1 22rem;
+  margin-top: 5rem;
+}
+
+.profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 4.75rem;
+}
+
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.profile-stats > div {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.profile-stats dt {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: var(--text-sm);
+  color: var(--ink-2);
+}
+
+.profile-stats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.medals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.medals li {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.4rem 0.9rem 0.4rem 0.6rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  border-radius: 999px;
+}
+
+.medals li[data-tier='bronze'] svg {
+  color: #b0702f;
+}
+
+.medals li[data-tier='silver'] svg {
+  color: #6d7f8b;
+}
+
+.medals li[data-tier='gold'] {
+  background: var(--sun-soft);
+  border-color: color-mix(in srgb, var(--sun) 55%, var(--line));
+}
+
+.medals li[data-tier='gold'] svg {
+  color: var(--warning-ink);
+}
+
+input[type='range'] {
+  accent-color: var(--primary);
+}
+
+.crop-dialog {
+  width: min(34rem, calc(100vw - 2rem));
+}
+
+.crop-preview {
+  overflow: hidden;
+  background: var(--surface-2);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.crop-preview canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.crop-avatar {
+  width: 12rem;
+  margin-inline: auto;
+  border-radius: 50%;
+}
+
+@media (max-width: 599px) {
+  .profile-head {
+    margin-top: -3.5rem;
+    padding-inline: 0.75rem;
+  }
+
+  .profile-id,
+  .profile-actions {
+    margin-top: 0;
+  }
+
+  .profile-edit {
+    margin-top: 0;
+  }
+
+  .profile-banner {
+    min-height: 8rem;
   }
 }

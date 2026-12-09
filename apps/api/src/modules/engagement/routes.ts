@@ -4,6 +4,7 @@ import {
   achievementsResponseSchema,
   activityQuerySchema,
   activityResponseSchema,
+  profileStatsSchema,
   weeklySummarySchema,
 } from '@cortex/shared';
 import { createEngagementService } from './service.js';
@@ -24,6 +25,8 @@ export const engagementRoutes: FastifyPluginAsyncZod = async (app) => {
     { schema: { querystring: activityQuerySchema, response: { 200: activityResponseSchema } } },
     (req) => service.activity(req.query.days),
   );
+
+  app.get('/profile/stats', { schema: { response: { 200: profileStatsSchema } } }, () => service.profileStats());
 
   app.get('/stats/weekly', { schema: { response: { 200: weeklySummarySchema } } }, () => service.weekly());
 };

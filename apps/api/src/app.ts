@@ -18,6 +18,7 @@ import { tagsRoutes } from './modules/tags/routes.js';
 import { engagementRoutes } from './modules/engagement/routes.js';
 import { foldersRoutes } from './modules/folders/routes.js';
 import { planRoutes } from './modules/plan/routes.js';
+import { profileRoutes } from './modules/profile/routes.js';
 import { notesRoutes } from './modules/notes/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
 import { cardsRoutes } from './modules/cards/routes.js';
@@ -73,6 +74,7 @@ export async function buildApp(
       await api.register(foldersRoutes);
       await api.register(planRoutes);
       await api.register(engagementRoutes);
+      await api.register(profileRoutes);
       await api.register(notesRoutes);
       await api.register(settingsRoutes);
       await api.register(cardsRoutes);

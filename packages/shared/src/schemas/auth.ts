@@ -37,6 +37,8 @@ export const changePasswordBodySchema = z
 
 export const updateProfileBodySchema = z.object({
   displayName: displayNameSchema.optional(),
+  /** Frase curta do perfil (ex.: o que a pessoa está estudando); vazio apaga. */
+  headline: z.string().trim().max(120).nullable().optional(),
   /** Trocar o e-mail exige a senha atual. */
   email: emailSchema.optional(),
   currentPassword: z.string().min(1).max(256).optional(),
@@ -48,6 +50,10 @@ export const publicUserSchema = z.object({
   id: z.uuid(),
   email: z.string(),
   displayName: z.string(),
+  headline: z.string().nullable(),
+  /** 0 = sem imagem; muda a cada troca (serve de cache-buster na URL). */
+  avatarVersion: z.number().int(),
+  bannerVersion: z.number().int(),
 });
 
 export const authUserResponseSchema = z.object({ user: publicUserSchema });

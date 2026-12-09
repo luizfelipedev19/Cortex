@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { Avatar } from './Avatar';
 import { EngagementLayer } from './EngagementLayer';
 import {
   ArrowLeft,
@@ -84,7 +85,7 @@ const FOCUSABLE =
   'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
 
 export function Layout() {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { theme, toggle } = useTheme();
@@ -230,6 +231,12 @@ export function Layout() {
         </nav>
 
         <div className="side-foot">
+          {user && (
+            <NavLink to="/profile" data-label="Meu perfil" className="side-item side-user">
+              <Avatar displayName={user.displayName} avatarVersion={user.avatarVersion} size={28} />
+              <span className="side-label side-user-name">{user.displayName}</span>
+            </NavLink>
+          )}
           <NavLink to="/settings" data-label="Configurações" className="side-item">
             <Settings {...ICON} />
             <span className="side-label">Configurações</span>

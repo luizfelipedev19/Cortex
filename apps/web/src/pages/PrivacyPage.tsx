@@ -21,6 +21,10 @@ export function PrivacyPage() {
             irreversível, nunca em texto).
           </li>
           <li>
+            <strong>Foto de perfil e banner</strong>, se você optar por enviá-los. Ficam visíveis apenas para você, e você
+            pode removê-los quando quiser.
+          </li>
+          <li>
             <strong>O que você cria no Cortex:</strong> notas, cards, questões, simulados, cronograma, tempo de estudo e
             conquistas.
           </li>

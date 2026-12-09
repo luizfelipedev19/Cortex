@@ -4,6 +4,9 @@ export interface UserRecord {
   id: string;
   email: string;
   displayName: string;
+  headline: string | null;
+  avatarVersion: number;
+  bannerVersion: number;
   passwordHash: string;
   sessionVersion: number;
 }
@@ -11,8 +14,9 @@ export interface UserRecord {
 export type SessionRecord = Omit<UserRecord, 'passwordHash'>;
 
 // O hash só é lido no login e nas confirmações de senha; o lookup por request não o traz.
-const select = { id: true, email: true, displayName: true, passwordHash: true, sessionVersion: true } as const;
-const sessionSelect = { id: true, email: true, displayName: true, sessionVersion: true } as const;
+const profile = { displayName: true, headline: true, avatarVersion: true, bannerVersion: true } as const;
+const select = { id: true, email: true, ...profile, passwordHash: true, sessionVersion: true } as const;
+const sessionSelect = { id: true, email: true, ...profile, sessionVersion: true } as const;
 
 /** Usa o cliente SEM escopo: a tabela de usuários e a exclusão de conta atravessam donos por natureza. */
 export function createAuthRepository(prisma: PrismaClient) {
@@ -24,7 +28,10 @@ export function createAuthRepository(prisma: PrismaClient) {
     findById: (id: string): Promise<UserRecord | null> => prisma.user.findUnique({ where: { id }, select }),
     create: (data: { email: string; displayName: string; passwordHash: string }) =>
       prisma.user.create({ data, select: sessionSelect }),
-    async update(id: string, data: { email?: string; displayName?: string }): Promise<SessionRecord> {
+    async update(
+      id: string,
+      data: { email?: string; displayName?: string; headline?: string | null },
+    ): Promise<SessionRecord> {
       return prisma.user.update({ where: { id }, data, select: sessionSelect });
     },
     async setPassword(id: string, passwordHash: string): Promise<void> {
@@ -67,6 +74,7 @@ export function createAuthRepository(prisma: PrismaClient) {
           await tx.$executeRaw`DELETE FROM topics WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM domains WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM tracks WHERE user_id = ${id}`;
+          await tx.$executeRaw`DELETE FROM user_images WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM settings WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM achievements WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM users WHERE id = ${id}`;

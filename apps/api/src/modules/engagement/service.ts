@@ -9,9 +9,11 @@ import {
   type AchievementsResponse,
   type ActivityResponse,
   type EngagementMetrics,
+  type ProfileStats,
   type WeeklySummary,
 } from '@cortex/shared';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 import { studyDayDate } from '../review/service.js';
 import { getSettings } from '../settings/service.js';
 import { createEngagementRepository } from './repository.js';
@@ -95,6 +97,36 @@ export function createEngagementService(prisma: PrismaClient) {
         };
       });
       return { items, unlocked: items.filter((i) => i.unlockedAt !== null).length, total: items.length };
+    },
+
+    /** Números do perfil: totais de sempre, sequência recorde e as últimas medalhas. */
+    async profileStats(): Promise<ProfileStats> {
+      const { timezone } = await getSettings(prisma);
+      const { metrics: m, stored } = await check(timezone);
+      const me = await prisma.user.findUniqueOrThrow({
+        where: { id: currentUserId() },
+        select: { createdAt: true },
+      });
+      const defs = new Map(ACHIEVEMENTS.map((a) => [a.code, a]));
+      const recent = [...stored]
+        .sort((a, b) => b[1].getTime() - a[1].getTime())
+        .slice(0, 8)
+        .flatMap(([code]) => {
+          const d = defs.get(code);
+          return d ? [{ code, title: d.title, tier: d.tier }] : [];
+        });
+      return {
+        memberSince: me.createdAt.toISOString(),
+        studyMs: m.studyMs,
+        reviews: m.reviews,
+        attempts: m.attempts,
+        correctAttempts: m.correctAttempts,
+        examsFinished: m.examsFinished,
+        bestStreak: m.bestStreak,
+        achievementsUnlocked: stored.size,
+        achievementsTotal: ACHIEVEMENTS.length,
+        recent,
+      };
     },
 
     /** Minutos de estudo por dia nos últimos `days` dias (só dias com atividade). */

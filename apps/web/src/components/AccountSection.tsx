@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { changePassword, deleteAccount, updateProfile } from '../api/auth';
 import { useAuth } from '../auth/AuthContext';
 import { authErrorText, passwordHelp } from '../lib/authForm';
@@ -51,6 +51,9 @@ function ProfileForm() {
   return (
     <form className="stack narrow-form" onSubmit={(e) => void submit(e)}>
       <h2>Perfil</h2>
+      <p className="muted">
+        Foto, banner e frase do perfil ficam em <Link to="/profile">Meu perfil</Link>.
+      </p>
       <label htmlFor="acc-name">Nome</label>
       <input id="acc-name" value={name} maxLength={80} required onChange={(e) => setName(e.target.value)} />
       <label htmlFor="acc-email">E-mail</label>

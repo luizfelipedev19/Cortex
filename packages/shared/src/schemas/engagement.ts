@@ -49,6 +49,21 @@ export const activityResponseSchema = z.object({
   items: z.array(z.object({ date: z.iso.date(), ms: z.number().int() })),
 });
 
+export const profileStatsSchema = z.object({
+  memberSince: isoDate,
+  studyMs: z.number().int(),
+  reviews: z.number().int(),
+  attempts: z.number().int(),
+  correctAttempts: z.number().int(),
+  examsFinished: z.number().int(),
+  bestStreak: z.number().int(),
+  achievementsUnlocked: z.number().int(),
+  achievementsTotal: z.number().int(),
+  /** Conquistas desbloqueadas mais recentes, para as medalhas do perfil. */
+  recent: z.array(z.object({ code: z.string(), title: z.string(), tier: achievementTierSchema })),
+});
+
+export type ProfileStats = z.infer<typeof profileStatsSchema>;
 export type Achievement = z.infer<typeof achievementSchema>;
 export type ActivityResponse = z.infer<typeof activityResponseSchema>;
 export type AchievementsResponse = z.infer<typeof achievementsResponseSchema>;

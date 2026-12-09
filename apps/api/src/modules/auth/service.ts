@@ -11,6 +11,9 @@ export interface SessionUser {
   id: string;
   email: string;
   displayName: string;
+  headline: string | null;
+  avatarVersion: number;
+  bannerVersion: number;
 }
 
 const uuid = z.uuid();
@@ -79,10 +82,13 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
     const exp = Math.floor(Date.now() / 1000) + config.SESSION_TTL_HOURS * 3600;
     return `${u.id}.${u.sessionVersion}.${exp}`;
   };
-  const toUser = (u: { id: string; email: string; displayName: string }): SessionUser => ({
+  const toUser = (u: SessionUser): SessionUser => ({
     id: u.id,
     email: u.email,
     displayName: u.displayName,
+    headline: u.headline,
+    avatarVersion: u.avatarVersion,
+    bannerVersion: u.bannerVersion,
   });
 
   async function confirmPassword(userId: string, password: string): Promise<void> {
@@ -153,7 +159,7 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
 
     async updateProfile(
       userId: string,
-      patch: { displayName?: string; email?: string; currentPassword?: string },
+      patch: { displayName?: string; headline?: string | null; email?: string; currentPassword?: string },
     ): Promise<{ user: SessionUser; cookieValue: string | null }> {
       const current = await repo.findById(userId);
       if (!current) throw new AppError(401, 'unauthorized');
@@ -166,6 +172,8 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
       try {
         const updated = await repo.update(userId, {
           displayName: patch.displayName,
+          // Texto vazio apaga a frase.
+          headline: patch.headline === undefined ? undefined : patch.headline?.trim() || null,
           email: emailChanged ? patch.email : undefined,
         });
         if (!emailChanged) return { user: toUser(updated), cookieValue: null };
