@@ -3130,3 +3130,61 @@ form.stack,
   font-size: var(--text-xs);
   color: var(--ink-2);
 }
+
+/* Cadastro, conta e aviso de privacidade */
+.auth-alt {
+  margin: 0.25rem 0 0;
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--ink-2);
+}
+
+.auth-card .success {
+  margin: 0;
+}
+
+.field-help {
+  margin: -0.5rem 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.field-help-bad {
+  color: var(--danger-ink);
+}
+
+.auth-terms {
+  align-items: center;
+  font-size: var(--text-sm);
+}
+
+.auth-panel {
+  overflow-y: auto;
+}
+
+.danger-zone {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-lg);
+}
+
+.danger-zone h2 {
+  color: var(--danger-ink);
+}
+
+.legal {
+  display: grid;
+  min-height: 100dvh;
+  padding: 2rem 1.5rem 4rem;
+  place-items: start center;
+  background: var(--bg);
+}
+
+.legal article {
+  width: 100%;
+  max-width: 44rem;
+}
+
+.legal ul {
+  padding-inline-start: 1.25rem;
+}

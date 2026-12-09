@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { authUserResponseSchema } from '@cortex/shared';
+import { LoginThrottle } from '../src/modules/auth/service.js';
 import { addUser, deleteTestUser, nextIp, setupHarness, testEmail, uniq } from './helpers/session.js';
 import type { Harness } from './helpers/session.js';
 
@@ -155,26 +156,17 @@ describe('POST /auth/register', () => {
   });
 });
 
-describe('login: bloqueio por conta', () => {
-  it('10 falhas (de IPs diferentes) bloqueiam a conta: até a senha certa dá 429; outra conta segue livre', async () => {
+describe('login: bloqueio por origem', () => {
+  it('um IP que erra demais é barrado (429), mas o dono da conta entra de outro IP', async () => {
     const victim = await registerOk();
     const other = await registerOk();
-    for (let i = 0; i < 10; i++) {
-      const r = await login(victim.email, 'senha-errada', nextIp());
-      expect(r.statusCode).toBe(401);
-    }
-    const blocked = await login(victim.email, victim.password, nextIp());
-    expect(blocked.statusCode).toBe(429);
-    expect(blocked.json().error).toBe('too_many_attempts');
+    const attacker = '203.0.113.50';
+    for (let i = 0; i < 5; i++) expect((await login(victim.email, 'senha-errada', attacker)).statusCode).toBe(401);
+    // além do limite por IP, nem a senha certa passa dessa origem...
+    expect((await login(victim.email, victim.password, attacker)).statusCode).toBe(429);
+    // ...mas o dono, em outro IP, não é afetado pelo atacante.
+    expect((await login(victim.email, victim.password, nextIp())).statusCode).toBe(200);
     expect((await login(other.email, other.password, nextIp())).statusCode).toBe(200);
-  });
-
-  it('login bem-sucedido zera o contador', async () => {
-    const u = await registerOk();
-    for (let i = 0; i < 6; i++) await login(u.email, 'errada-errada', nextIp());
-    expect((await login(u.email, u.password, nextIp())).statusCode).toBe(200);
-    for (let i = 0; i < 6; i++) await login(u.email, 'errada-errada', nextIp());
-    expect((await login(u.email, u.password, nextIp())).statusCode).toBe(200);
   });
 
   it('mensagem igual para e-mail inexistente e senha errada (sem enumeração por login)', async () => {
@@ -326,5 +318,32 @@ describe('POST /auth/me/delete (excluir conta)', () => {
   it('sem login: 401', async () => {
     const res = await h.anon('POST', '/auth/me/delete', { password: 'x' });
     expect(res.statusCode).toBe(401);
+  });
+});
+
+describe('LoginThrottle', () => {
+  it('bloqueia ao atingir o máximo e libera depois da janela', () => {
+    const th = new LoginThrottle(3, 1000);
+    for (let i = 0; i < 3; i++) th.fail('k', 0);
+    expect(th.blocked('k', 500)).toBe(true);
+    expect(th.blocked('k', 1500)).toBe(false);
+  });
+
+  it('chaves são independentes e reset limpa só a chave', () => {
+    const th = new LoginThrottle(2, 1000);
+    th.fail('a', 0);
+    th.fail('a', 0);
+    th.fail('b', 0);
+    expect(th.blocked('a', 1)).toBe(true);
+    expect(th.blocked('b', 1)).toBe(false);
+    th.reset('a');
+    expect(th.blocked('a', 2)).toBe(false);
+  });
+
+  it('a janela começa na primeira falha (falhas antigas não somam com as novas)', () => {
+    const th = new LoginThrottle(2, 1000);
+    th.fail('k', 0);
+    th.fail('k', 2000);
+    expect(th.blocked('k', 2001)).toBe(false);
   });
 });

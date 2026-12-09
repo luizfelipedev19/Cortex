@@ -30,8 +30,9 @@ function parseSession(value: string): { userId: string; version: number; exp: nu
 const isUniqueViolation = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002';
 
 /**
- * Limite de tentativas de login por conta (além do limite por IP da rota): contas atacadas de muitos
- * IPs diferentes também travam. Em memória, o que basta enquanto houver uma única instância da API.
+ * Limite de tentativas de login em memória (basta enquanto houver uma única instância da API).
+ * Duas chaves: (e-mail + IP), baixa, trava quem está errando sem deixar um atacante trancar o dono da
+ * conta, que entra de outro IP; e só o e-mail, bem mais alta, que barra ataques distribuídos.
  */
 export class LoginThrottle {
   private readonly fails = new Map<string, { count: number; first: number }>();
@@ -69,7 +70,8 @@ export class LoginThrottle {
 /** `prisma` aqui é o cliente SEM escopo de usuário (ver createAuthRepository). */
 export function createAuthService(prisma: PrismaClient, config: Config) {
   const repo = createAuthRepository(prisma);
-  const throttle = new LoginThrottle();
+  const originThrottle = new LoginThrottle(10, 15 * 60_000);
+  const accountThrottle = new LoginThrottle(100, 15 * 60_000);
   // Hash pré-computado: usuário inexistente paga o mesmo custo de verify que senha errada.
   const dummyHash = hashPassword('cortex-dummy-password');
 
@@ -103,19 +105,24 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
       }
     },
 
-    /** `null` = credenciais inválidas; lança 429 quando a conta está temporariamente bloqueada. */
+    /** `null` = credenciais inválidas; lança 429 quando essa origem (ou a conta, em ataque distribuído) está bloqueada. */
     async login(
       email: string,
       password: string,
+      ip: string,
     ): Promise<{ user: SessionUser; cookieValue: string } | null> {
-      if (throttle.blocked(email)) throw new AppError(429, 'too_many_attempts');
+      const perOrigin = `${email}|${ip}`;
+      if (originThrottle.blocked(perOrigin) || accountThrottle.blocked(email)) {
+        throw new AppError(429, 'too_many_attempts');
+      }
       const user = await repo.findByEmail(email);
       const ok = await verifyPassword(user?.passwordHash ?? (await dummyHash), password);
       if (!user || !ok) {
-        throttle.fail(email);
+        originThrottle.fail(perOrigin);
+        accountThrottle.fail(email);
         return null;
       }
-      throttle.reset(email);
+      originThrottle.reset(perOrigin);
       return { user: toUser(user), cookieValue: cookieFor(user) };
     },
 

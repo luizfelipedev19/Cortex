@@ -9,6 +9,8 @@ interface AuthState {
   loading: boolean;
   login: (body: LoginBody) => Promise<void>;
   logout: () => Promise<void>;
+  /** Atualiza o usuário em memória (ex.: depois de editar o perfil). */
+  setUser: (user: PublicUser | null) => void;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -49,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ user, loading, login, logout }), [user, loading, login, logout]);
+  const value = useMemo(() => ({ user, loading, login, logout, setUser }), [user, loading, login, logout]);
   return <AuthContext value={value}>{children}</AuthContext>;
 }
 

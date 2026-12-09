@@ -8,6 +8,8 @@ import { CardsListPage } from './pages/CardsListPage';
 import { DocsPage } from './pages/DocsPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { PrivacyPage } from './pages/PrivacyPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { NoteEditPage } from './pages/NoteEditPage';
 import { NotesListPage } from './pages/NotesListPage';
 import { PlanPage } from './pages/PlanPage';
@@ -43,6 +45,8 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/privacidade" element={<PrivacyPage />} />
       <Route
         element={
           <RequireAuth>

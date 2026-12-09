@@ -74,7 +74,9 @@ function scopeWhere(where: unknown, userId: string): Obj {
 /** Em `update`, o dono nunca pode ser trocado. */
 function stripOwner(data: unknown): unknown {
   if (!isObj(data)) return data;
-  const { userId: _ignored, user: _user, ...rest } = data;
+  const rest = { ...data };
+  delete rest.userId;
+  delete rest.user;
   return rest;
 }
 

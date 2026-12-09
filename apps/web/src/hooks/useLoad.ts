@@ -53,6 +53,8 @@ const MESSAGES: Record<string, string> = {
   folder_cycle: 'Uma pasta não pode ser movida para dentro dela mesma.',
   folder_too_deep: 'Limite de níveis de pastas atingido.',
   invalid_folder: 'A pasta escolhida não existe mais.',
+  id_conflict: 'Este identificador já está em uso. Tente de novo.',
+  invalid_reference: 'Algum item referenciado não existe mais. Recarregue a página.',
   not_found: 'Item não encontrado.',
   network_error: 'Sem conexão com o servidor. Tente novamente.',
 };

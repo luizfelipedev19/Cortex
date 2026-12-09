@@ -121,10 +121,10 @@ export function HomePage() {
 
   return (
     <div className="page stack">
-      <WelcomePopup name={user?.username ?? ''} />
+      <WelcomePopup name={user?.displayName ?? ''} />
       <header>
         <h1>
-          {greetingFor(new Date())}, {user?.username}. Bem-vindo de volta!
+          {greetingFor(new Date())}, {user?.displayName}. Bem-vindo de volta!
         </h1>
         <p className="muted">{motivationFor(new Date())}</p>
       </header>

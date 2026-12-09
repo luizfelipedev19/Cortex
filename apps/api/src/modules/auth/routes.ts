@@ -53,7 +53,7 @@ export const authRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app,
       },
     },
     async (req, reply) => {
-      const result = await app.authService.login(req.body.email, req.body.password);
+      const result = await app.authService.login(req.body.email, req.body.password, req.ip);
       if (!result) return reply.code(401).send({ error: 'invalid_credentials' });
       const { value, ...opts } = sessionCookie(result.cookieValue);
       return reply.setCookie(SESSION_COOKIE, value, opts).send({ user: result.user });

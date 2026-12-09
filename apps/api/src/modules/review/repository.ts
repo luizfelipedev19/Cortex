@@ -1,5 +1,4 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
-import { currentUserId } from '../../lib/tenant.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 

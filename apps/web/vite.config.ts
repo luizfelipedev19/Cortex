@@ -7,6 +7,8 @@ const polling =
 export default defineConfig({
   plugins: [react()],
   resolve: { conditions: ['@cortex/source', ...defaultClientConditions] },
+  // Testes (SSR do Vite) também leem o pacote compartilhado pelo código-fonte, nunca por um dist antigo.
+  ssr: { resolve: { conditions: ['@cortex/source'] } },
   server: {
     host: true,
     port: 5173,

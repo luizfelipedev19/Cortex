@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { Settings } from '@cortex/shared';
 import { getSettings, updateSettings } from '../api/settings';
+import { AccountSection } from '../components/AccountSection';
 import { errorText, useLoad } from '../hooks/useLoad';
 
 function timezones(current: string): string[] {
@@ -26,7 +27,12 @@ export function SettingsPage() {
       </p>
     );
   }
-  return <SettingsForm initial={data} />;
+  return (
+    <>
+      <SettingsForm initial={data} />
+      <AccountSection />
+    </>
+  );
 }
 
 function SettingsForm({ initial }: { initial: Settings }) {
