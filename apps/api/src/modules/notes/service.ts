@@ -16,6 +16,7 @@ const toSummary = (n: SummaryRow): NoteSummary => ({
   tags: n.tags.map((t) => t.tag.name).sort(),
   folderId: n.folderId,
   position: n.position,
+  pinned: n.pinnedAt !== null,
 });
 
 export function createNotesService(prisma: PrismaClient) {
@@ -51,6 +52,7 @@ export function createNotesService(prisma: PrismaClient) {
           topicIdSets: await resolveTopicIdSets(prisma, q),
           tag: q.tag ? normalizeTagName(q.tag) : undefined,
           folderId: q.folderId,
+          pinned: q.pinned === 'true',
         },
         (q.page - 1) * q.pageSize,
         q.pageSize,

@@ -11,6 +11,7 @@ export const noteSummarySchema = z.object({
   tags: z.array(z.string()),
   folderId: z.uuid().nullable(),
   position: z.number().int(),
+  pinned: z.boolean(),
 });
 
 export const noteSchema = noteSummarySchema.extend({
@@ -24,6 +25,7 @@ export const notesQuerySchema = paginationQuerySchema.extend({
   topicId: z.uuid().optional(),
   tag: z.string().trim().min(1).max(64).optional(),
   folderId: z.uuid().optional(),
+  pinned: z.enum(['true']).optional(),
 });
 
 export const notesPageSchema = paginated(noteSummarySchema);
@@ -44,6 +46,7 @@ export const updateNoteSchema = z.object({
   tags: tagsInputSchema.optional(),
   folderId: z.uuid().nullable().optional(),
   position: z.number().int().min(0).max(100_000).optional(),
+  pinned: z.boolean().optional(),
 });
 
 export type NoteSummary = z.infer<typeof noteSummarySchema>;

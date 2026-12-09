@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { deleteNote, getNote } from '../api/notes';
+import { PinButton } from '../components/PinButton';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { useTextSelection } from '../hooks/useTextSelection';
@@ -66,6 +67,7 @@ export function NoteViewPage() {
         <Link to={`/notes/${note.id}/edit`} className="button primary">
           Editar
         </Link>
+        <PinButton noteId={note.id} pinned={note.pinned} />
         <button
           type="button"
           disabled={!selection}

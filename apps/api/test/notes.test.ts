@@ -572,3 +572,28 @@ describe('Tags', () => {
     expect((await h.api('DELETE', '/tags/abc')).statusCode).toBe(400);
   });
 });
+
+describe('fixar notas', () => {
+  it('fixa e desafixa sem alterar updatedAt, e lista só as fixadas', async () => {
+    const created = await h.api('POST', '/notes', { title: uniq('pin'), bodyMd: 'x' });
+    expect(created.statusCode).toBe(201);
+    const n = noteSchema.parse(created.json());
+    noteIds.add(n.id);
+    expect(n.pinned).toBe(false);
+
+    const res = await h.api('PATCH', `/notes/${n.id}`, { pinned: true });
+    expect(res.statusCode).toBe(200);
+    const pinned = noteSchema.parse(res.json());
+    expect(pinned.pinned).toBe(true);
+    expect(pinned.updatedAt).toBe(n.updatedAt);
+    expect(ids(await listNotes({ pinned: 'true' }))).toContain(n.id);
+
+    const off = noteSchema.parse((await h.api('PATCH', `/notes/${n.id}`, { pinned: false })).json());
+    expect(off.pinned).toBe(false);
+    expect(ids(await listNotes({ pinned: 'true' }))).not.toContain(n.id);
+  });
+
+  it('rejeita pinned inválido na listagem', async () => {
+    expect((await h.api('GET', '/notes?pinned=nao')).statusCode).toBe(400);
+  });
+});

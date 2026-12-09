@@ -13,8 +13,9 @@ const KIND_LABEL = { note: 'Nota', card: 'Card', question: 'Questão' } as const
 const TYPES = ['note', 'card', 'question'] as const;
 type SearchType = 'all' | (typeof TYPES)[number];
 
-function resultLink(kind: SearchResult['kind'], id: string): string {
-  if (kind === 'note') return `/notes/${id}`;
+function resultLink(kind: SearchResult['kind'], id: string, q: string): string {
+  // Notas abrem no leitor, já no trecho encontrado.
+  if (kind === 'note') return `/docs/${id}?q=${encodeURIComponent(q)}`;
   return kind === 'card' ? `/cards/${id}/edit` : `/questions/${id}/edit`;
 }
 
@@ -219,7 +220,7 @@ export function SearchPage() {
         <ul className="list notes" aria-busy={loading}>
           {results.map((r) => (
             <li key={`${r.kind}-${r.id}`}>
-              <Link to={resultLink(r.kind, r.id)} className="note-link">
+              <Link to={resultLink(r.kind, r.id, q)} className="note-link">
                 <span className="chip">{KIND_LABEL[r.kind]}</span>
                 <strong>{r.title}</strong>
                 {/* Texto puro: o React escapa, nunca interpretar como HTML. */}

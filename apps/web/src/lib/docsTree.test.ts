@@ -18,6 +18,7 @@ const note = (id: string, title: string, folderId: string | null = null, positio
   updatedAt: '2026-01-01T00:00:00.000Z',
   topicIds: [],
   tags: [],
+  pinned: false,
 });
 
 describe('buildTree', () => {

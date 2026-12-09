@@ -131,6 +131,7 @@ model Note {
   folderId  String?     @map("folder_id") @db.UniqueIdentifier
   folder    Folder?     @relation(fields: [folderId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   position  Int         @default(0)
+  pinnedAt  DateTime?   @map("pinned_at")
   topics    NoteTopic[]
   tags      NoteTag[]
   cards     Card[]

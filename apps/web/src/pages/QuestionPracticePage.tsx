@@ -275,7 +275,6 @@ export function QuestionPracticePage() {
       return (
         <div className="page stack">
           <h1>Praticar</h1>
-        {train && <span className="chip">Treino {train.index + 1} de {train.total}</span>}
           <p className="error" role="alert">
             {errorText(practice.error)}
           </p>
@@ -304,6 +303,7 @@ export function QuestionPracticePage() {
     <div className="page stack">
       <div className="page-head">
         <h1>Praticar</h1>
+        {train && <span className="chip">Treino {train.index + 1} de {train.total}</span>}
         <span className="chip">{QUESTION_TYPE_LABEL[q.type]}</span>
         <XpPop amount={xpGain.n} tick={xpGain.tick} />
       </div>

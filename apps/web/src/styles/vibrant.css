@@ -1202,3 +1202,12 @@ input[type='range'] {
   gap: 0.5rem;
   margin: 0.5rem 0;
 }
+
+ul.page-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.page-card small {
+  margin-left: auto;
+}

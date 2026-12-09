@@ -14,15 +14,17 @@ const summarySelect = {
   updatedAt: true,
   folderId: true,
   position: true,
+  pinnedAt: true,
   ...relations,
 } as const;
 
 export function createNotesRepository(prisma: PrismaClient) {
   return {
-    async list(filters: { topicIdSets: string[][]; tag?: string; folderId?: string }, skip: number, take: number) {
+    async list(filters: { topicIdSets: string[][]; tag?: string; folderId?: string; pinned?: boolean }, skip: number, take: number) {
       const where: Prisma.NoteWhereInput = {
         deletedAt: null,
         ...(filters.folderId ? { folderId: filters.folderId } : {}),
+        ...(filters.pinned ? { pinnedAt: { not: null } } : {}),
         AND: [
           ...filters.topicIdSets.map((ids) => ({ topics: { some: { topicId: { in: ids } } } })),
           ...(filters.tag ? [{ tags: { some: { tag: { name: filters.tag } } } }] : []),
@@ -32,7 +34,9 @@ export function createNotesRepository(prisma: PrismaClient) {
         prisma.note.findMany({
           where,
           select: summarySelect,
-          orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+          orderBy: filters.pinned
+            ? [{ pinnedAt: 'desc' }, { id: 'asc' }]
+            : [{ updatedAt: 'desc' }, { id: 'asc' }],
           skip,
           take,
         }),
@@ -81,20 +85,30 @@ export function createNotesRepository(prisma: PrismaClient) {
         tags?: string[];
         folderId?: string | null;
         position?: number;
+        pinned?: boolean;
       },
     ) =>
       prisma.$transaction(async (tx) => {
+        const { pinned, ...content } = data;
         // updatedAt explícito: mudar só tags/temas também conta como edição da nota.
-        await tx.note.update({
-          where: { id },
-          data: {
-            title: data.title,
-            bodyMd: data.bodyMd,
-            folderId: data.folderId,
-            position: data.position,
-            updatedAt: new Date(),
-          },
-        });
+        const edited = Object.values(content).some((v) => v !== undefined);
+        if (edited) {
+          await tx.note.update({
+            where: { id },
+            data: {
+              title: data.title,
+              bodyMd: data.bodyMd,
+              folderId: data.folderId,
+              position: data.position,
+              updatedAt: new Date(),
+            },
+          });
+        }
+        // Fixar ou desafixar não é edição: em SQL direto, porque o @updatedAt do Prisma datar a nota de novo
+        // a faria subir em "recentes". O filtro por user_id mantém o isolamento entre contas.
+        if (pinned !== undefined) {
+          await tx.$executeRaw`UPDATE notes SET pinned_at = ${pinned ? new Date() : null} WHERE id = ${id} AND user_id = ${currentUserId()}`;
+        }
         await replaceRelations(tx, id, data.topicIds, data.tags);
       }),
 

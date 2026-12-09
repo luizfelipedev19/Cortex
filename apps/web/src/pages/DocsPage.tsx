@@ -17,8 +17,10 @@ import { DocsLibrary } from '../components/DocsLibrary';
 import { FolderDialog } from '../components/FolderDialog';
 import type { FolderFormValue } from '../components/FolderDialog';
 import { useTextSelection } from '../hooks/useTextSelection';
+import { PinButton } from '../components/PinButton';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { highlightIn } from '../lib/highlight';
 import { ancestorsOf, buildTree, extractHeadings } from '../lib/docsTree';
 import type { TreeNode } from '../lib/docsTree';
 import { Loading } from '../components/Loading';
@@ -128,6 +130,30 @@ function DocContent({ id }: { id: string }) {
   const headings = useMemo(() => (note ? extractHeadings(note.bodyMd) : []), [note]);
   const selection = useTextSelection(bodyRef);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const term = params.get('q') ?? '';
+
+  // O Markdown carrega sob demanda: espera o texto aparecer, marca os trechos e leva até o primeiro.
+  useEffect(() => {
+    const root = bodyRef.current;
+    if (!root || !note || term.trim().length < 2) return;
+    const run = () => {
+      // Enquanto só há o texto provisório do carregamento, não há o que marcar: segue esperando.
+      const first = highlightIn(root, term);
+      first?.scrollIntoView({ block: 'center' });
+      return first !== null;
+    };
+    if (run()) return;
+    const obs = new MutationObserver(() => {
+      if (run()) obs.disconnect();
+    });
+    obs.observe(root, { childList: true, subtree: true });
+    const stop = window.setTimeout(() => obs.disconnect(), 5000);
+    return () => {
+      obs.disconnect();
+      window.clearTimeout(stop);
+    };
+  }, [note, term]);
 
   function jumpTo(text: string, index: number) {
     const all = [...(bodyRef.current?.querySelectorAll('h2, h3') ?? [])].filter(
@@ -155,9 +181,12 @@ function DocContent({ id }: { id: string }) {
       <article className="docs-main">
         <header className="docs-head">
           <h1>{note.title}</h1>
-          <Link to={`/notes/${note.id}/edit`} className="button">
-            Editar
-          </Link>
+          <span className="docs-lib-actions">
+            <PinButton noteId={note.id} pinned={note.pinned} />
+            <Link to={`/notes/${note.id}/edit`} className="button">
+              Editar
+            </Link>
+          </span>
         </header>
         <p className="muted">Atualizada em {fmt.format(new Date(note.updatedAt))}</p>
         <div className="docs-selection-bar" aria-live="polite">
