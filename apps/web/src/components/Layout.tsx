@@ -12,6 +12,7 @@ import {
   Layers,
   LogOut,
   Menu,
+  Play,
   Moon,
   NotebookText,
   Route,
@@ -36,7 +37,11 @@ interface NavItem {
 }
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: 'Hoje', items: [{ to: '/', label: 'Início', icon: <House {...ICON} />, end: true }] },
+  { title: 'Hoje', items: [
+      { to: '/', label: 'Início', icon: <House {...ICON} />, end: true },
+      { to: '/session', label: 'Estudar agora', icon: <Play {...ICON} /> },
+    ],
+  },
   {
     title: 'Estudar',
     items: [

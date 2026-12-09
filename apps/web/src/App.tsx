@@ -17,6 +17,7 @@ import { QuestionsListPage } from './pages/QuestionsListPage';
 import { QuestionsTransferPage } from './pages/QuestionsTransferPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
+import { SessionPage } from './pages/SessionPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TracksPage } from './pages/TracksPage';
 
@@ -73,6 +74,7 @@ export function App() {
         <Route path="exams/:id/result" element={<ExamResultPage />} />
         <Route path="progress" element={<ProgressPage />} />
         <Route path="plan" element={<PlanPage />} />
+        <Route path="session" element={<SessionPage />} />
         <Route path="study" element={<StudySessionsPage />} />
         <Route path="review" element={<ReviewPage />} />
         <Route path="search" element={<SearchPage />} />

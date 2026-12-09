@@ -156,12 +156,15 @@ export function HomePage() {
                     : `${data.pending.review} para revisar e ${data.pending.new} novos.`}
                 </p>
                 <div className="today-cta">
+                  <Link to="/session" className="button primary lg">
+                    Estudar agora
+                  </Link>
                   {data.pending.total === 0 ? (
-                    <button type="button" className="primary lg" disabled>
+                    <button type="button" className="lg" disabled>
                       Revisar 0 cards
                     </button>
                   ) : (
-                    <Link to="/review" className="button primary lg">
+                    <Link to="/review" className="button lg">
                       Revisar {data.pending.total} {data.pending.total === 1 ? 'card' : 'cards'}
                     </Link>
                   )}
