@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import type { ExamCardsResult } from '@cortex/shared';
 import { ApiError } from '../api/client';
 import { createExamCards, getExamQuestion, getExamResult } from '../api/exams';
 import { LazyMarkdown } from '../components/MarkdownLazy';
+import { Mascot } from '../components/Mascot';
+import { fireConfetti } from '../lib/confetti';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { cardsResultText } from './examLogic';
 import { QUESTION_TYPE_LABEL } from './questionLabels';
@@ -78,6 +80,11 @@ export function ExamResultPage() {
   const [cards, setCards] = useState<ExamCardsResult | null>(null);
   const [cardsError, setCardsError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const passed = data?.score.passed === true;
+  // Comemora uma vez ao abrir um resultado aprovado.
+  useEffect(() => {
+    if (passed) fireConfetti(140);
+  }, [passed, id]);
   // Itens too_long continuam com cardId null no servidor; lembrar deles evita reabilitar o botão em vão.
   const [tooLong, setTooLong] = useState<ReadonlySet<number>>(new Set());
 
@@ -156,9 +163,12 @@ export function ExamResultPage() {
 
       <section className="panel stack" aria-labelledby="score-h">
         <h2 id="score-h">Nota</h2>
-        <p className="big-number" aria-label={`Nota ${score.scaled}`}>
-          {score.scaled}
-        </p>
+        <div className="score-row">
+          <Mascot mood={score.passed ? 'cheer' : 'happy'} size={88} />
+          <p className="big-number" aria-label={`Nota ${score.scaled}`}>
+            {score.scaled}
+          </p>
+        </div>
         <p className={`practice-result ${score.passed ? 'ok' : 'bad'}`} role="status">
           {score.passed ? '✓ Aprovado' : '✗ Reprovado'}
         </p>

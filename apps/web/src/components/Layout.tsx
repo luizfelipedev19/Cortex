@@ -265,7 +265,7 @@ export function Layout() {
               Sair do modo foco
             </Link>
             <span className="focus-title">{focus.title}</span>
-            <span className="focus-spacer" aria-hidden="true" />
+            <span className="focus-slot" id="focus-slot" />
           </div>
         )}
         <main id="conteudo" className="content" tabIndex={-1}>

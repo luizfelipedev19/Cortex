@@ -10,13 +10,12 @@ import {
 import { Link } from 'react-router';
 import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
-import { ActivityHeatmap } from '../components/ActivityHeatmap';
+import { HomeHero } from '../components/HomeHero';
 import { Onboarding } from '../components/Onboarding';
 import { TodayPlan } from '../components/TodayPlan';
 import { WeeklySummary } from '../components/WeeklySummary';
 import { WelcomePopup } from '../components/WelcomePopup';
 import { errorText, useLoad } from '../hooks/useLoad';
-import { greetingFor, motivationFor } from './greeting';
 import { formatDuration, goalProgress } from './progressLogic';
 import { Loading } from '../components/Loading';
 
@@ -125,12 +124,10 @@ export function HomePage() {
   return (
     <div className="page stack">
       <WelcomePopup name={user?.displayName ?? ''} />
-      <header>
-        <h1>
-          {greetingFor(new Date())}, {user?.displayName}. Bem-vindo de volta!
-        </h1>
-        <p className="muted">{motivationFor(new Date())}</p>
-      </header>
+      <HomeHero
+        streak={data?.streak}
+        goalPct={data ? goalProgress(data.studyGoal.doneMs, data.studyGoal.targetMin) : undefined}
+      />
 
       <Onboarding />
 
@@ -202,9 +199,9 @@ export function HomePage() {
           </section>
 
           <TodayPlan />
-          <GoalBlock goal={data.studyGoal} />
+          {/* Com meta definida o anel acima já mostra o progresso; aqui só o convite para definir uma. */}
+          {data.studyGoal.targetMin === 0 && <GoalBlock goal={data.studyGoal} />}
           <WeeklySummary />
-          <ActivityHeatmap />
         </>
       )}
 

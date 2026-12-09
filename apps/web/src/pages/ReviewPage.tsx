@@ -28,6 +28,8 @@ export function ReviewPage() {
   const items = queue.data?.items ?? [];
   const [pos, setPos] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [turn, setTurn] = useState<'out' | 'in' | null>(null);
+  const turning = useRef(false);
   const [submitting, setSubmitting] = useState(false);
   const [answerError, setAnswerError] = useState<unknown>(null);
   const [delta, setDelta] = useState<Delta>({ due: 0, new: 0, done: 0 });
@@ -57,6 +59,25 @@ export function ReviewPage() {
   useEffect(() => {
     shownAt.current = Date.now();
   }, [currentId]);
+
+  // Gira o card: encolhe de lado, troca o conteúdo e abre de volta (pulado com "reduzir movimento").
+  function flip() {
+    if (flipped || turning.current) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setFlipped(true);
+      return;
+    }
+    turning.current = true;
+    setTurn('out');
+    window.setTimeout(() => {
+      setFlipped(true);
+      setTurn('in');
+      window.setTimeout(() => {
+        setTurn(null);
+        turning.current = false;
+      }, 260);
+    }, 140);
+  }
 
   function advance() {
     setFlipped(false);
@@ -95,7 +116,7 @@ export function ReviewPage() {
   }
 
   const handlers = useRef({ flip: () => {}, rate });
-  handlers.current = { flip: () => setFlipped(true), rate };
+  handlers.current = { flip, rate };
   const state = useRef({ flipped, active: false });
   state.current = { flipped, active: !!current && !submitting && answerError === null };
 
@@ -185,7 +206,7 @@ export function ReviewPage() {
       <p className="muted" aria-live="polite">
         Card {pos + 1} de {items.length} neste lote
       </p>
-      <div className="panel review-card">
+      <div className="panel review-card" key={current.itemId} data-turn={turn ?? undefined}>
         <CardFace
           type={current.type}
           variant={current.variant}
@@ -224,7 +245,7 @@ export function ReviewPage() {
           ))}
         </div>
       ) : (
-        <button type="button" className="primary flip-button" onClick={() => setFlipped(true)}>
+        <button type="button" className="primary flip-button" onClick={flip}>
           Mostrar resposta <kbd>Espaço</kbd>
         </button>
       )}

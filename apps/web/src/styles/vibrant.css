@@ -682,3 +682,214 @@ input[type='range'] {
     height: 8rem;
   }
 }
+
+/* ---- Início: cabeçalho com o banner e a foto do perfil ---------------------- */
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem 1.5rem;
+  align-items: center;
+  min-height: 9.5rem;
+  padding: 1.5rem 1.75rem;
+  color: #fff;
+  background:
+    radial-gradient(circle at 12% 130%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 45%),
+    radial-gradient(circle at 88% -30%, color-mix(in srgb, var(--grape) 45%, transparent), transparent 50%),
+    linear-gradient(120deg, var(--primary-strong), var(--primary));
+  background-position: center;
+  background-size: cover;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+
+.home-hero-avatar {
+  border: 5px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+}
+
+.home-hero-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  color: #fff;
+}
+
+.home-hero p {
+  margin: 0.3rem 0 0;
+  font-size: var(--text-lg);
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.home-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.chip-hero {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+.chip-hero-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* ---- Revisão: card que gira, contadores e botões de nota -------------------- */
+.review-card {
+  display: grid;
+  align-content: center;
+  min-height: 15rem;
+  padding: 2rem;
+  border-width: 2px 2px 6px;
+  border-radius: 26px;
+  animation: card-in 280ms ease-out both;
+}
+
+.review-card[data-turn='out'] {
+  animation: none;
+  transform: perspective(1000px) rotateY(90deg);
+  transition: transform 140ms ease-in;
+}
+
+.review-card[data-turn='in'] {
+  animation: turn-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px) scale(0.97);
+  }
+}
+
+@keyframes turn-in {
+  from {
+    transform: perspective(1000px) rotateY(-90deg);
+  }
+  to {
+    transform: perspective(1000px) rotateY(0);
+  }
+}
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+}
+
+.counters > div {
+  min-width: 0;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+}
+
+.counters dt {
+  font-size: var(--text-xs);
+}
+
+.counters dd {
+  white-space: nowrap;
+}
+
+.rate-buttons button,
+.flip-button {
+  font-weight: 800;
+  border-width: 2px 2px 4px;
+  border-radius: 14px;
+  transition:
+    transform 80ms ease,
+    border-width 80ms ease,
+    background-color var(--t);
+}
+
+.rate-buttons button:active:not(:disabled),
+.flip-button:active:not(:disabled) {
+  border-bottom-width: 2px;
+  transform: translateY(2px);
+}
+
+/* ---- Simulado: cronômetro na barra superior e nota com mascote --------------- */
+.focus-slot {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+}
+
+.score-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.score-row .big-number {
+  margin: 0;
+}
+
+/* ---- Progresso e listas ----------------------------------------------------- */
+.evo-chart {
+  max-width: none;
+}
+
+.table select {
+  width: 100%;
+  min-width: 12rem;
+  max-width: 100%;
+}
+
+@media (max-width: 899px) {
+  .focus-bar {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .focus-title {
+    text-align: center;
+  }
+
+  .focus-slot {
+    display: flex;
+  }
+}
+
+@media (max-width: 599px) {
+  .row > .button,
+  .row > button {
+    flex: 1 1 calc(50% - 0.5rem);
+  }
+
+  .home-hero {
+    padding: 1.25rem;
+  }
+
+  .review-card {
+    min-height: 12rem;
+    padding: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-card,
+  .review-card[data-turn] {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

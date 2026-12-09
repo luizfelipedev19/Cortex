@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { ExamQuestionView, ExamSession, SaveExamAnswer } from '@cortex/shared';
 import { ApiError } from '../api/client';
@@ -35,6 +36,9 @@ function ExamRun({ id }: { id: string }) {
   const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const [session, setSession] = useState<ExamSession | null>(null);
+  // Barra superior do modo foco: o cronômetro mora lá para ficar sempre à vista, mesmo rolando a página.
+  const [timerSlot, setTimerSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setTimerSlot(document.getElementById('focus-slot')), []);
   const [receivedAt, setReceivedAt] = useState(0);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [view, setView] = useState<ExamQuestionView | null>(null);
@@ -377,18 +381,21 @@ function ExamRun({ id }: { id: string }) {
   const nextEmpty = nextUnanswered(session.items, position);
   const multiple = view?.type === 'multiple';
   const locked = finishing || busy;
+  const timer = (
+    <ExamTimer
+      clock={session.clock}
+      receivedAt={receivedAt}
+      running={running}
+      paused={paused}
+      onExpire={onExpire}
+    />
+  );
 
   return (
     <div className="page stack">
       <div className="page-head">
         <h1>Simulado</h1>
-        <ExamTimer
-          clock={session.clock}
-          receivedAt={receivedAt}
-          running={running}
-          paused={paused}
-          onExpire={onExpire}
-        />
+        {timerSlot ? createPortal(timer, timerSlot) : timer}
       </div>
 
       {notice && (
