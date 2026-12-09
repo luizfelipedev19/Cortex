@@ -1,0 +1,27 @@
+import type {
+  AiPlanItem,
+  AiSettings,
+  GenerateAiPlan,
+  GenerateAiPlanResponse,
+  GenerateQuestions,
+  GenerateQuestionsResponse,
+  SaveAiSettings,
+} from '@cortex/shared';
+import { apiFetch } from './client';
+import { json } from './query';
+
+const base = '/api/v1';
+
+export const getAiSettings = (signal?: AbortSignal) => apiFetch<AiSettings>(`${base}/ai/settings`, { signal });
+export const saveAiSettings = (body: SaveAiSettings) => apiFetch<AiSettings>(`${base}/ai/settings`, json('PUT', body));
+export const removeAiSettings = () => apiFetch<void>(`${base}/ai/settings`, { method: 'DELETE' });
+export const listAiModels = () => apiFetch<{ models: string[] }>(`${base}/ai/models`);
+export const testAi = () => apiFetch<{ ok: boolean; message: string }>(`${base}/ai/test`, { method: 'POST' });
+
+export const generateQuestions = (body: GenerateQuestions) =>
+  apiFetch<GenerateQuestionsResponse>(`${base}/ai/questions/generate`, json('POST', body));
+
+export const generateAiPlan = (trackId: string, body: GenerateAiPlan) =>
+  apiFetch<GenerateAiPlanResponse>(`${base}/tracks/${trackId}/ai/plan/generate`, json('POST', body));
+export const applyAiPlan = (trackId: string, items: AiPlanItem[]) =>
+  apiFetch<{ saved: number }>(`${base}/tracks/${trackId}/ai/plan/apply`, json('POST', { items }));

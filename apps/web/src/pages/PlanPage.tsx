@@ -5,6 +5,7 @@ import type { PlanItem, Track } from '@cortex/shared';
 import { getSettings } from '../api/settings';
 import { clearPlan, generatePlan, listPlan } from '../api/plan';
 import { listTracks } from '../api/tracks';
+import { AiPlanGenerator } from '../components/AiPlanGenerator';
 import { PlanTaskList } from '../components/PlanTaskList';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { dayKey, dayLabel, formatMinutes, monthGrid, monthLabel, shiftMonth } from '../lib/calendar';
@@ -206,6 +207,12 @@ export function PlanPage() {
             track={track}
             defaultMinutes={settingsQ.data?.dailyStudyGoalMin || 60}
             hasPlan={items.length > 0}
+            onDone={planQ.reload}
+          />
+          <AiPlanGenerator
+            key={`ai-${track.id}`}
+            track={track}
+            defaultMinutes={settingsQ.data?.dailyStudyGoalMin || 60}
             onDone={planQ.reload}
           />
         </>

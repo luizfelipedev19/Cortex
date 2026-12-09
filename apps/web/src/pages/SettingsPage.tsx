@@ -3,6 +3,7 @@ import type { FormEvent } from 'react';
 import type { Settings } from '@cortex/shared';
 import { getSettings, updateSettings } from '../api/settings';
 import { AccountSection } from '../components/AccountSection';
+import { AiSection } from '../components/AiSection';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { Loading } from '../components/Loading';
 
@@ -29,6 +30,7 @@ export function SettingsPage() {
   return (
     <>
       <SettingsForm initial={data} />
+      <AiSection />
       <AccountSection />
     </>
   );

@@ -16,6 +16,7 @@ export * from './schemas/stats.js';
 export * from './schemas/study-session.js';
 export * from './schemas/plan.js';
 export * from './schemas/engagement.js';
+export * from './schemas/ai.js';
 export * from './lib/topic-status.js';
 export * from './lib/exam-score.js';
 export * from './lib/exam-select.js';

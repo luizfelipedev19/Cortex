@@ -2,6 +2,7 @@ export class ApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly error: string,
+    public readonly detail?: string,
   ) {
     super(error);
     this.name = 'ApiError';
@@ -30,7 +31,9 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       data && typeof data === 'object' && 'error' in data && typeof data.error === 'string'
         ? data.error
         : 'unknown_error';
-    throw new ApiError(res.status, code);
+    const detail =
+      data && typeof data === 'object' && 'message' in data && typeof data.message === 'string' ? data.message : undefined;
+    throw new ApiError(res.status, code, detail);
   }
   return data as T;
 }

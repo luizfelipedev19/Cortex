@@ -64,6 +64,9 @@ export const envSchema = z
     MAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
     MAIL_FROM: z.string().default('Cortex <onboarding@resend.dev>'),
     RESEND_API_KEY: z.string().default(''),
+    // Segredo que cifra as chaves de IA guardadas (lista para rotação: o primeiro cifra, todos decifram).
+    // Sem ele usa o SESSION_SECRET. Trocar sem manter o antigo na lista faz as chaves salvas pararem de funcionar.
+    AI_KEY_SECRET: sessionSecrets.optional(),
     // Endereço público do site: base dos links enviados por e-mail.
     APP_URL: z.url().default('http://localhost:5173'),
   })

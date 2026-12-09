@@ -5,6 +5,7 @@ import type { Difficulty, QuestionSummary } from '@cortex/shared';
 import { listQuestions } from '../api/questions';
 import { listTopics } from '../api/topics';
 import { listTracks } from '../api/tracks';
+import { AiQuestionGenerator } from '../components/AiQuestionGenerator';
 import { EmptyState } from '../components/EmptyState';
 import { Loading } from '../components/Loading';
 import { flattenTopics } from '../components/topicTree';
@@ -187,6 +188,8 @@ export function ExercisesPage() {
           </div>
         )}
       </section>
+
+      <AiQuestionGenerator topicId={topicId} />
 
       <section className="stack" aria-labelledby="quick-ex-title">
         <h2 id="quick-ex-title">Treinos prontos</h2>

@@ -45,6 +45,7 @@ model User {
   images           UserImage[]
   noteImages       NoteImage[]
   emailTokens      EmailToken[]
+  aiSetting        AiSetting?
 
   @@map("users")
 }
@@ -509,6 +510,20 @@ model Achievement {
 
   @@id([userId, code])
   @@map("achievements")
+}
+
+/// Provedor de IA da própria pessoa (chave dela). A chave fica cifrada (AES-256-GCM) e nunca volta ao navegador.
+model AiSetting {
+  userId    String   @id @map("user_id") @db.UniqueIdentifier
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  provider  String   @db.NVarChar(32)
+  protocol  String   @db.NVarChar(12)
+  baseUrl   String   @map("base_url") @db.NVarChar(300)
+  model     String   @db.NVarChar(120)
+  keyEnc    String   @map("key_enc") @db.NVarChar(1000)
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  @@map("ai_settings")
 }
 
 /// Links de uso único enviados por e-mail (confirmar o endereço, redefinir a senha). Só o hash fica guardado.

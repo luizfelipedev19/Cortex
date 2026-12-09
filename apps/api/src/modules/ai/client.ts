@@ -1,0 +1,140 @@
+import type { AiProtocol } from '@cortex/shared';
+import { AppError } from '../../lib/errors.js';
+import { SafeHttpError, safePostJson } from '../../lib/safe-https.js';
+
+export interface AiConfig {
+  protocol: AiProtocol;
+  baseUrl: string;
+  model: string;
+  apiKey: string;
+}
+
+const join = (base: string, path: string) => `${base.replace(/\/+$/, '')}${path}`;
+
+/** Erros do provedor viram códigos nossos: o corpo da resposta nunca vai para o log nem para o cliente. */
+/** Motivo curto que o provedor informou (ajuda a achar modelo errado); a chave é removida por precaução. */
+function providerReason(text: string, apiKey: string): string | undefined {
+  try {
+    const data = JSON.parse(text) as Record<string, unknown>;
+    const err = data.error as Record<string, unknown> | string | undefined;
+    const raw =
+      typeof err === 'string' ? err : typeof err?.message === 'string' ? err.message : typeof data.detail === 'string' ? data.detail : typeof data.message === 'string' ? data.message : '';
+    const clean = raw.split(apiKey).join('***').replace(/\s+/g, ' ').trim().slice(0, 200);
+    return clean || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function failFromStatus(status: number, text: string, apiKey: string): never {
+  if (status === 401 || status === 403) throw new AppError(502, 'ai_auth');
+  if (status === 404) throw new AppError(502, 'ai_model_not_found', providerReason(text, apiKey));
+  if (status === 429) throw new AppError(502, 'ai_rate_limited');
+  if (status >= 400 && status < 500) throw new AppError(502, 'ai_bad_request', providerReason(text, apiKey));
+  throw new AppError(502, 'ai_provider_error');
+}
+
+function textFromOpenAi(data: unknown): string | null {
+  const content = (data as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
+  return typeof content === 'string' ? content : null;
+}
+
+function textFromAnthropic(data: unknown): string | null {
+  const blocks = (data as { content?: { type?: string; text?: unknown }[] })?.content;
+  if (!Array.isArray(blocks)) return null;
+  const text = blocks.map((b) => (b?.type === 'text' && typeof b.text === 'string' ? b.text : '')).join('');
+  return text || null;
+}
+
+/** Uma chamada de "completar texto" ao provedor da pessoa. Devolve o texto da resposta. */
+export async function complete(
+  cfg: AiConfig,
+  system: string,
+  user: string,
+  opts: { maxTokens?: number; temperature?: number } = {},
+): Promise<string> {
+  const { maxTokens = 4000, temperature = 0.7 } = opts;
+  const anthropic = cfg.protocol === 'anthropic';
+  const url = join(cfg.baseUrl, anthropic ? '/v1/messages' : '/chat/completions');
+  const headers: Record<string, string> = anthropic
+    ? { 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' }
+    : { Authorization: `Bearer ${cfg.apiKey}` };
+  const body = anthropic
+    ? { model: cfg.model, max_tokens: maxTokens, temperature, system, messages: [{ role: 'user', content: user }] }
+    : {
+        model: cfg.model,
+        max_tokens: maxTokens,
+        temperature,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+      };
+
+  let res;
+  try {
+    res = await safePostJson(url, headers, body);
+  } catch (e) {
+    if (e instanceof SafeHttpError) {
+      if (e.code === 'blocked_address' || e.code === 'invalid_url') throw new AppError(400, 'ai_invalid_endpoint');
+      if (e.code === 'timeout') throw new AppError(504, 'ai_timeout');
+      if (e.code === 'too_large') throw new AppError(502, 'ai_provider_error');
+    }
+    throw new AppError(502, 'ai_unreachable');
+  }
+  if (res.status < 200 || res.status >= 300) failFromStatus(res.status, res.text, cfg.apiKey);
+
+  let data: unknown;
+  try {
+    data = JSON.parse(res.text);
+  } catch {
+    throw new AppError(502, 'ai_bad_response');
+  }
+  const text = anthropic ? textFromAnthropic(data) : textFromOpenAi(data);
+  if (!text) throw new AppError(502, 'ai_bad_response');
+  return text;
+}
+
+/** Lista os modelos que o provedor oferece (GET /models), só os nomes. */
+export async function listModels(cfg: AiConfig): Promise<string[]> {
+  const anthropic = cfg.protocol === 'anthropic';
+  const url = join(cfg.baseUrl, anthropic ? '/v1/models?limit=100' : '/models');
+  const headers: Record<string, string> = anthropic
+    ? { 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' }
+    : { Authorization: `Bearer ${cfg.apiKey}` };
+  let res;
+  try {
+    res = await safePostJson(url, headers, undefined, { method: 'GET', timeoutMs: 20_000 });
+  } catch (e) {
+    if (e instanceof SafeHttpError && (e.code === 'blocked_address' || e.code === 'invalid_url')) {
+      throw new AppError(400, 'ai_invalid_endpoint');
+    }
+    throw new AppError(502, 'ai_unreachable');
+  }
+  if (res.status < 200 || res.status >= 300) failFromStatus(res.status, res.text, cfg.apiKey);
+  try {
+    const data = JSON.parse(res.text) as { data?: { id?: unknown }[] };
+    return (data.data ?? [])
+      .map((m) => (typeof m.id === 'string' ? m.id.slice(0, 120) : ''))
+      .filter(Boolean)
+      .slice(0, 500)
+      .sort();
+  } catch {
+    throw new AppError(502, 'ai_bad_response');
+  }
+}
+
+/** Tira cercas de código e texto solto em volta do JSON que o modelo devolveu. */
+export function extractJson(text: string): unknown {
+  const cleaned = text.replace(/```(?:json)?/gi, '');
+  const starts = [cleaned.indexOf('{'), cleaned.indexOf('[')].filter((i) => i >= 0);
+  if (starts.length === 0) throw new AppError(502, 'ai_bad_response');
+  const start = Math.min(...starts);
+  const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
+  if (end <= start) throw new AppError(502, 'ai_bad_response');
+  try {
+    return JSON.parse(cleaned.slice(start, end + 1));
+  } catch {
+    throw new AppError(502, 'ai_bad_response');
+  }
+}
