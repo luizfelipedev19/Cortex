@@ -136,7 +136,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         `Devolva: {"questions":[...]}${material}`;
 
       const raw = await completeJson(cfg, QUESTION_SYSTEM, user, 4000);
-      const list = isObj(raw) && Array.isArray(raw.questions) ? raw.questions : Array.isArray(raw) ? raw : [];
+      const list = listFrom(raw, ['questions', 'questoes', 'questões', 'items', 'data']);
       const drafts: CreateQuestion[] = [];
       let dropped = 0;
       for (const item of list.slice(0, input.count)) {
@@ -144,7 +144,9 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         if (draft) drafts.push(draft);
         else dropped++;
       }
-      if (drafts.length === 0) throw new AppError(502, 'ai_bad_response');
+      if (drafts.length === 0) {
+        throw new AppError(502, 'ai_bad_response', `nenhuma das ${list.length} questões veio no formato esperado (enunciado, alternativas e uma correta)`);
+      }
       return { drafts, dropped };
     },
 
@@ -180,7 +182,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         'Devolva: {"items":[{"date":"AAAA-MM-DD","kind":"study|review|mock","topicId":"id do tema ou null","title":"título curto","minutes":45}]}';
 
       const raw = await completeJson(cfg, PLAN_SYSTEM, user, 8000);
-      const list = isObj(raw) && Array.isArray(raw.items) ? raw.items : Array.isArray(raw) ? raw : [];
+      const list = listFrom(raw, ['items', 'cronograma', 'plan', 'tasks', 'tarefas', 'data']);
       const allowed = new Set(input.weekdays);
       const perDay = new Map<string, number>();
       const items: AiPlanItem[] = [];
@@ -200,7 +202,9 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         perDay.set(item.date, used + item.minutes);
         items.push(item);
       }
-      if (items.length === 0) throw new AppError(502, 'ai_bad_response');
+      if (items.length === 0) {
+        throw new AppError(502, 'ai_bad_response', `nenhum dos ${list.length} itens era válido (datas, dias de estudo e tipo)`);
+      }
       items.sort((a, b) => a.date.localeCompare(b.date));
       return { items, dropped };
     },
@@ -238,6 +242,14 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
       return { saved: valid.length };
     },
   };
+}
+
+/** Lista de itens dentro do JSON: aceita a lista direta, a chave esperada (ou variações) ou a primeira lista que achar. */
+function listFrom(raw: unknown, keys: string[]): unknown[] {
+  if (Array.isArray(raw)) return raw;
+  if (!isObj(raw)) return [];
+  for (const k of keys) if (Array.isArray(raw[k])) return raw[k] as unknown[];
+  return Object.values(raw).find((v): v is unknown[] => Array.isArray(v)) ?? [];
 }
 
 /** Converte o que o modelo devolveu em uma questão que o Cortex aceita; `null` se não der. */

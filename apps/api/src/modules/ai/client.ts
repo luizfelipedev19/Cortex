@@ -144,14 +144,16 @@ export async function listModels(cfg: AiConfig): Promise<string[]> {
 /** Tira cercas de código e texto solto em volta do JSON que o modelo devolveu. */
 export function extractJson(text: string): unknown {
   const cleaned = text.replace(/```(?:json)?/gi, '');
+  // Trecho da resposta para a pessoa ver o que veio (é texto do próprio modelo, sem a chave).
+  const peek = `início da resposta: “${cleaned.trim().slice(0, 140).replace(/\s+/g, ' ')}”`;
   const starts = [cleaned.indexOf('{'), cleaned.indexOf('[')].filter((i) => i >= 0);
-  if (starts.length === 0) throw new AppError(502, 'ai_bad_response');
+  if (starts.length === 0) throw new AppError(502, 'ai_bad_response', `a IA não devolveu JSON (${peek})`);
   const start = Math.min(...starts);
   const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
-  if (end <= start) throw new AppError(502, 'ai_bad_response');
+  if (end <= start) throw new AppError(502, 'ai_bad_response', `JSON incompleto, talvez cortado (${peek})`);
   try {
     return JSON.parse(cleaned.slice(start, end + 1));
   } catch {
-    throw new AppError(502, 'ai_bad_response');
+    throw new AppError(502, 'ai_bad_response', `JSON inválido, talvez cortado (${peek})`);
   }
 }
