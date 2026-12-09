@@ -1145,3 +1145,52 @@ input[type='range'] {
   .xp-pop { animation: none; opacity: 1; }
   .xp-bar > span { transition: none; }
 }
+
+/* ---------- Notas: cartões com pasta; perfil: nível ---------- */
+.notes .note-link .note-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.folder-chip {
+  align-self: flex-start;
+  justify-self: start;
+  --fc: var(--accent, #0e7c86);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--fc);
+  background: color-mix(in srgb, var(--fc) 14%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--fc) 45%, transparent);
+}
+.level-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 20px;
+  border: 2px solid var(--border, #e5e5e5);
+  border-bottom-width: 4px;
+}
+.level-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, var(--sun, #ffb703), var(--coral, #ff6b6b));
+}
+.level-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+}

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link } from 'react-router';
+import { levelFor } from '@cortex/shared';
 import { Award, Camera, Flame, Pencil, Timer, Trash2 } from 'lucide-react';
 import { authUserResponseSchema } from '@cortex/shared';
 import { apiFetch } from '../api/client';
@@ -19,6 +20,28 @@ import { authErrorText } from '../lib/authForm';
 
 const since = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 const TIER = { bronze: 'bronze', silver: 'silver', gold: 'gold' } as const;
+
+function LevelCard({ xp }: { xp: number }) {
+  const l = levelFor(xp);
+  return (
+    <section className="level-card" aria-label="Nível">
+      <div className="level-badge" aria-hidden="true">
+        {l.level}
+      </div>
+      <div className="level-body">
+        <strong>
+          Nível {l.level} · {l.title}
+        </strong>
+        <div className="xp-bar" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuenow={l.pct} aria-valuemin={0} aria-valuemax={100}>
+          <span style={{ width: `${l.pct}%` }} />
+        </div>
+        <span className="muted">
+          {l.xpInLevel} / {l.xpForNext} XP para o nível {l.level + 1} · {xp} XP no total
+        </span>
+      </div>
+    </section>
+  );
+}
 
 export function ProfilePage() {
   const { user, setUser } = useAuth();
@@ -168,6 +191,7 @@ export function ProfilePage() {
 
       {s && (
         <>
+          <LevelCard xp={s.xp} />
           <dl className="profile-stats">
             <div>
               <dt>

@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { FileText, Folder as FolderIcon } from 'lucide-react';
+import { listFolders } from '../api/folders';
 import { listNotes } from '../api/notes';
+import { folderOptions } from '../lib/docsTree';
 import { listTopics } from '../api/topics';
 import { listTracks } from '../api/tracks';
 import { flattenTopics } from '../components/topicTree';
@@ -16,6 +19,7 @@ export function NotesListPage() {
   const trackId = params.get('trackId') ?? '';
   const topicId = params.get('topicId') ?? '';
   const tag = params.get('tag') ?? '';
+  const folderId = params.get('folderId') ?? '';
   const page = Math.max(1, Number(params.get('page')) || 1);
 
   function update(changes: Record<string, string>) {
@@ -29,6 +33,9 @@ export function NotesListPage() {
   }
 
   const tracks = useLoad(listTracks, []);
+  const folders = useLoad((s) => listFolders(s), []);
+  const folderById = useMemo(() => new Map((folders.data ?? []).map((f) => [f.id, f])), [folders.data]);
+  const folderOpts = useMemo(() => folderOptions(folders.data ?? []), [folders.data]);
   const topics = useLoad(
     (s) => (trackId ? listTopics(trackId, s) : Promise.resolve({ items: [] })),
     [trackId],
@@ -44,10 +51,11 @@ export function NotesListPage() {
           trackId: trackId || undefined,
           topicId: topicId || undefined,
           tag: tag || undefined,
+          folderId: folderId || undefined,
         },
         s,
       ),
-    [page, trackId, topicId, tag],
+    [page, trackId, topicId, tag, folderId],
   );
 
   const totalPages = notes.data
@@ -97,6 +105,17 @@ export function NotesListPage() {
           </select>
         </div>
         <div>
+          <label htmlFor="f-folder">Pasta</label>
+          <select id="f-folder" value={folderId} onChange={(e) => update({ folderId: e.target.value })}>
+            <option value="">Todas</option>
+            {folderOpts.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
           <label htmlFor="f-tag">Tag</label>
           <input
             id="f-tag"
@@ -139,7 +158,18 @@ export function NotesListPage() {
           {notes.data.items.map((n) => (
             <li key={n.id}>
               <Link to={`/notes/${n.id}`} className="note-link">
-                <strong>{n.title}</strong>
+                <strong className="note-title">
+                  <FileText size={16} strokeWidth={1.75} aria-hidden="true" /> {n.title}
+                </strong>
+                {n.folderId && folderById.get(n.folderId) && (
+                  <span
+                    className="folder-chip"
+                    style={folderById.get(n.folderId)!.color ? { ['--fc' as string]: folderById.get(n.folderId)!.color! } : undefined}
+                  >
+                    {folderById.get(n.folderId)!.icon ?? <FolderIcon size={13} strokeWidth={2} aria-hidden="true" />}{' '}
+                    {folderById.get(n.folderId)!.name}
+                  </span>
+                )}
                 <span className="muted">{fmt.format(new Date(n.updatedAt))}</span>
                 {n.tags.length > 0 && (
                   <span className="chips">

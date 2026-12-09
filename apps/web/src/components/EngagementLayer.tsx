@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Bell, Trophy, X } from 'lucide-react';
+import { Bell, Star, Trophy, X } from 'lucide-react';
+import { levelFor } from '@cortex/shared';
 import { getDashboardToday } from '../api/dashboard';
 import { checkAchievements } from '../api/engagement';
 import { listPlan } from '../api/plan';
@@ -10,6 +11,7 @@ import { fireConfetti } from '../lib/confetti';
 import { reminderMessage, shouldRemind } from '../lib/reminder';
 
 const DISMISS_KEY = 'cortex.reminder.dismissed';
+const LEVEL_KEY = 'cortex.level';
 const NOTIFIED_KEY = 'cortex.reminder.notified';
 const CHECK_EVERY_MS = 5 * 60_000;
 const MIN_ACHIEVEMENT_GAP_MS = 30_000;
@@ -42,6 +44,7 @@ export function EngagementLayer() {
   const location = useLocation();
   const [unlocked, setUnlocked] = useState<Unlocked[]>([]);
   const [reminder, setReminder] = useState<string | null>(null);
+  const [levelUp, setLevelUp] = useState<string | null>(null);
   const lastCheck = useRef(0);
 
   // Conquistas: confere ao navegar (no máximo a cada 30 s), que é quando o usuário acabou de fazer algo.
@@ -56,10 +59,27 @@ export function EngagementLayer() {
           fireConfetti();
         }
       })
+      .then(() => getDashboardToday())
+      .then((d) => {
+        const lv = levelFor(d.xp);
+        const prev = Number(read(LEVEL_KEY));
+        write(LEVEL_KEY, String(lv.level));
+        // Sem nível guardado é a primeira visita neste navegador: só registra, sem comemorar.
+        if (prev > 0 && lv.level > prev) {
+          setLevelUp(`Nível ${lv.level} · ${lv.title}`);
+          fireConfetti(160);
+        }
+      })
       .catch(() => {
         /* incentivo é um extra: falha de rede não deve atrapalhar o estudo */
       });
   }, [location.pathname]);
+
+  useEffect(() => {
+    if (!levelUp) return;
+    const id = window.setTimeout(() => setLevelUp(null), 7000);
+    return () => window.clearTimeout(id);
+  }, [levelUp]);
 
   useEffect(() => {
     if (unlocked.length === 0) return;
@@ -138,6 +158,19 @@ export function EngagementLayer() {
               setReminder(null);
             }}
           >
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {levelUp && !current && (
+        <div className="welcome achievement-toast" role="status">
+          <Star className="welcome-icon" size={28} strokeWidth={1.75} aria-hidden="true" />
+          <div className="welcome-body">
+            <strong>Você subiu de nível!</strong>
+            <span>{levelUp}</span>
+            <Link to="/profile">Ver meu perfil</Link>
+          </div>
+          <button type="button" className="welcome-close" aria-label="Fechar" onClick={() => setLevelUp(null)}>
             <X size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </div>
