@@ -18,6 +18,8 @@ import {
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { shuffle } from './shuffle';
 import { Loading } from '../components/Loading';
+import { XpPop } from '../components/XpPop';
+import { XP } from '@cortex/shared';
 
 interface Pending {
   key: string;
@@ -122,6 +124,7 @@ export function QuestionPracticePage() {
   const [result, setResult] = useState<AttemptResult | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [xpGain, setXpGain] = useState({ n: 0, tick: 0 });
   const [notice, setNotice] = useState<string | null>(null);
   const attemptId = useRef('');
   const shownAt = useRef(Date.now());
@@ -165,7 +168,9 @@ export function QuestionPracticePage() {
     setSubmitting(true);
     setError(null);
     try {
-      setResult(await postAttempt(q.id, pending.current.body));
+      const res = await postAttempt(q.id, pending.current.body);
+      setResult(res);
+      setXpGain({ n: XP.attempt + (res.attempt.isCorrect ? XP.correct : 0), tick: xpGain.tick + 1 });
       setNotice(null);
     } catch (err) {
       const status = err instanceof ApiError ? err.status : 0;
@@ -297,6 +302,7 @@ export function QuestionPracticePage() {
       <div className="page-head">
         <h1>Praticar</h1>
         <span className="chip">{QUESTION_TYPE_LABEL[q.type]}</span>
+        <XpPop amount={xpGain.n} tick={xpGain.tick} />
       </div>
 
       {notice && (

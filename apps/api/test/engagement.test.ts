@@ -5,6 +5,7 @@ import {
   achievementsCheckResponseSchema,
   achievementsResponseSchema,
   dashboardTodaySchema,
+  profileStatsSchema,
   topicSchema,
   trackSchema,
   weeklySummarySchema,
@@ -174,3 +175,19 @@ describe('atividade por dia (mapa de calor)', () => {
     }
   });
 });
+
+describe('XP e missões do dia', () => {
+  it('responder questões aumenta o XP e os contadores de hoje', async () => {
+    const before = dashboardTodaySchema.parse((await h.api('GET', '/dashboard/today')).json());
+    const q = await mkQuestion();
+    await answer(q, true);
+    await answer(q, false);
+    const after = dashboardTodaySchema.parse((await h.api('GET', '/dashboard/today')).json());
+    expect(after.attemptsToday - before.attemptsToday).toBe(2);
+    // 2 respostas (6 cada) + 1 acerto (4) + tempo de prática (4 s = 0 min)
+    expect(after.xp - before.xp).toBeGreaterThanOrEqual(2 * 6 + 4);
+    const stats = profileStatsSchema.parse((await h.api('GET', '/profile/stats')).json());
+    expect(stats.xp).toBe(after.xp);
+  });
+});
+

@@ -10,6 +10,7 @@ import {
 import { Link } from 'react-router';
 import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
+import { DailyMissions } from '../components/DailyMissions';
 import { HomeHero } from '../components/HomeHero';
 import { Onboarding } from '../components/Onboarding';
 import { TodayPlan } from '../components/TodayPlan';
@@ -126,6 +127,7 @@ export function HomePage() {
       <WelcomePopup name={user?.displayName ?? ''} />
       <HomeHero
         streak={data?.streak}
+        xp={data?.xp}
         goalPct={data ? goalProgress(data.studyGoal.doneMs, data.studyGoal.targetMin) : undefined}
       />
 
@@ -198,6 +200,7 @@ export function HomePage() {
             </div>
           </section>
 
+          <DailyMissions data={data} />
           <TodayPlan />
           {/* Com meta definida o anel acima já mostra o progresso; aqui só o convite para definir uma. */}
           {data.studyGoal.targetMin === 0 && <GoalBlock goal={data.studyGoal} />}

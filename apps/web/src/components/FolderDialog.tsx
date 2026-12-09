@@ -12,11 +12,22 @@ export const FOLDER_COLORS = [
   { value: '#6B7C86', name: 'Cinza' },
 ] as const;
 
+export const FOLDER_ICONS = [
+  '📚', '📖', '📝', '🧠', '💡', '🎯', '🚀', '☁️', '💻', '🔒', '⚙️', '📊',
+  '🧪', '🌎', '⚖️', '💰', '🏥', '🎓', '🔥', '⭐', '🛠️', '🗂️', '📐', '🎨',
+] as const;
+
+export interface FolderFormValue {
+  name: string;
+  color: string | null;
+  icon: string | null;
+}
+
 interface Props {
   title: string;
-  initial: { name: string; color: string | null };
+  initial: FolderFormValue;
   submitLabel: string;
-  onSubmit: (value: { name: string; color: string | null }) => void;
+  onSubmit: (value: FolderFormValue) => void;
   onClose: () => void;
 }
 
@@ -25,6 +36,7 @@ export function FolderDialog({ title, initial, submitLabel, onSubmit, onClose }:
   const ref = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(initial.name);
   const [color, setColor] = useState<string | null>(initial.color);
+  const [icon, setIcon] = useState<string | null>(initial.icon);
 
   useEffect(() => {
     const dlg = ref.current;
@@ -33,13 +45,19 @@ export function FolderDialog({ title, initial, submitLabel, onSubmit, onClose }:
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    if (name.trim()) onSubmit({ name: name.trim(), color });
+    if (name.trim()) onSubmit({ name: name.trim(), color, icon });
   }
 
   return (
-    <dialog ref={ref} className="dialog" onClose={onClose} aria-labelledby="folder-dlg-title">
+    <dialog ref={ref} className="dialog folder-dialog" onClose={onClose} aria-labelledby="folder-dlg-title">
       <form className="stack" onSubmit={submit}>
         <h2 id="folder-dlg-title">{title}</h2>
+
+        <div className="folder-preview" style={color ? { ['--fc' as string]: color } : undefined} aria-hidden="true">
+          <span className="folder-preview-tile">{icon ?? '📁'}</span>
+          <strong>{name.trim() || 'Nome da pasta'}</strong>
+        </div>
+
         <label htmlFor="folder-name">Nome</label>
         <input
           id="folder-name"
@@ -49,6 +67,36 @@ export function FolderDialog({ title, initial, submitLabel, onSubmit, onClose }:
           required
           onChange={(e) => setName(e.target.value)}
         />
+
+        <fieldset>
+          <legend>Ícone</legend>
+          <div className="emoji-grid" role="radiogroup" aria-label="Ícone da pasta">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={icon === null}
+              aria-label="Sem ícone"
+              className="emoji-btn"
+              onClick={() => setIcon(null)}
+            >
+              📁
+            </button>
+            {FOLDER_ICONS.map((e) => (
+              <button
+                key={e}
+                type="button"
+                role="radio"
+                aria-checked={icon === e}
+                aria-label={`Ícone ${e}`}
+                className="emoji-btn"
+                onClick={() => setIcon(e)}
+              >
+                {e}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
         <fieldset>
           <legend>Cor</legend>
           <div className="swatches" role="radiogroup" aria-label="Cor da pasta">
@@ -75,14 +123,11 @@ export function FolderDialog({ title, initial, submitLabel, onSubmit, onClose }:
             ))}
             <label className="swatch-custom">
               <span className="sr-only">Outra cor</span>
-              <input
-                type="color"
-                value={color ?? '#0e7c86'}
-                onChange={(e) => setColor(e.target.value)}
-              />
+              <input type="color" value={color ?? '#0e7c86'} onChange={(e) => setColor(e.target.value)} />
             </label>
           </div>
         </fieldset>
+
         <div className="actions">
           <button type="submit" className="primary" disabled={!name.trim()}>
             {submitLabel}

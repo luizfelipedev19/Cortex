@@ -4,7 +4,14 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { currentUserId } from '../../lib/tenant.js';
 
-type Row = { id: string; parentId: string | null; name: string; position: number; color: string | null };
+type Row = {
+  id: string;
+  parentId: string | null;
+  name: string;
+  position: number;
+  color: string | null;
+  icon: string | null;
+};
 
 const toFolder = (f: Row): Folder => ({
   id: f.id,
@@ -12,9 +19,10 @@ const toFolder = (f: Row): Folder => ({
   name: f.name,
   position: f.position,
   color: f.color,
+  icon: f.icon,
 });
 
-const select = { id: true, parentId: true, name: true, position: true, color: true } as const;
+const select = { id: true, parentId: true, name: true, position: true, color: true, icon: true } as const;
 
 /** Profundidade da pasta (raiz = 1) e se `ancestorId` está entre seus ancestrais (ou é ela). */
 function walk(all: Row[], id: string, ancestorId?: string) {
@@ -63,6 +71,7 @@ export function createFoldersService(prisma: PrismaClient) {
           name: input.name,
           parentId,
           color: input.color ?? null,
+          icon: input.icon ?? null,
           position: (last._max.position ?? -1) + 1,
         },
         select,
@@ -89,6 +98,7 @@ export function createFoldersService(prisma: PrismaClient) {
           parentId: input.parentId,
           position: input.position,
           color: input.color,
+          icon: input.icon,
         },
         select,
       });

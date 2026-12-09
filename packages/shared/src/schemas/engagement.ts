@@ -57,6 +57,7 @@ export const profileStatsSchema = z.object({
   correctAttempts: z.number().int(),
   examsFinished: z.number().int(),
   bestStreak: z.number().int(),
+  xp: z.number().int(),
   achievementsUnlocked: z.number().int(),
   achievementsTotal: z.number().int(),
   /** Conquistas desbloqueadas mais recentes, para as medalhas do perfil. */

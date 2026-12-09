@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import type { FormEvent } from 'react';
 import { validateScale } from '@cortex/shared';
 import type { Domain, Topic, Track } from '@cortex/shared';
@@ -16,17 +17,23 @@ import { createTopic, deleteTopic, listTopics, updateTopic } from '../api/topics
 import { descendantIds, flattenTopics } from '../components/topicTree';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { diffExamConfig, toTimeLimitS } from './examLogic';
+import { EmptyState } from '../components/EmptyState';
 import { Loading } from '../components/Loading';
 
 export function TracksPage() {
   const { data, error, loading, reload } = useLoad(listTracks, []);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // A trilha aberta vive na URL: só abre o que a pessoa clicou, e recarregar/voltar mantém a escolha.
+  const [params, setParams] = useSearchParams();
+  const selectedId = params.get('trilha');
+  const setSelectedId = (id: string | null) =>
+    setParams(id ? { trilha: id } : {}, { replace: true });
+  const [created, setCreated] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const tracks = data?.items ?? [];
-  const selected = tracks.find((t) => t.id === selectedId) ?? tracks[0] ?? null;
+  const selected = tracks.find((t) => t.id === selectedId) ?? null;
 
   async function onCreate(e: FormEvent) {
     e.preventDefault();
@@ -36,7 +43,8 @@ export function TracksPage() {
     try {
       const t = await createTrack({ name });
       setName('');
-      setSelectedId(t.id);
+      // Não abre sozinha: aparece na lista e a pessoa escolhe quando quiser configurá-la.
+      setCreated(t.name);
       reload();
     } catch (err) {
       setFormError(errorText(err));
@@ -76,10 +84,17 @@ export function TracksPage() {
           {errorText(error)}
         </p>
       )}
-      {data && tracks.length === 0 && (
-        <p className="muted">Nenhuma trilha ainda. Crie a primeira acima.</p>
+      {created && (
+        <p className="success" role="status">
+          Trilha “{created}” criada. Clique nela na lista para configurar a prova, os domínios e os temas.
+        </p>
       )}
-      {selected && (
+      {data && tracks.length === 0 && (
+        <EmptyState title="Nenhuma trilha ainda" mood="sleepy">
+          Uma trilha é o que você está estudando (uma certificação, um concurso, uma matéria). Crie a primeira acima.
+        </EmptyState>
+      )}
+      {tracks.length > 0 && (
         <div className="split">
           <nav aria-label="Trilhas">
             <ul className="list">
@@ -87,9 +102,12 @@ export function TracksPage() {
                 <li key={t.id}>
                   <button
                     type="button"
-                    className={t.id === selected.id ? 'list-item active' : 'list-item'}
-                    aria-current={t.id === selected.id}
-                    onClick={() => setSelectedId(t.id)}
+                    className={t.id === selected?.id ? 'list-item active' : 'list-item'}
+                    aria-current={t.id === selected?.id}
+                    onClick={() => {
+                      setCreated(null);
+                      setSelectedId(t.id);
+                    }}
                   >
                     {t.name}
                   </button>
@@ -97,7 +115,11 @@ export function TracksPage() {
               ))}
             </ul>
           </nav>
-          <TrackDetail key={selected.id} track={selected} onChanged={reload} />
+          {selected ? (
+            <TrackDetail key={selected.id} track={selected} onChanged={reload} />
+          ) : (
+            <p className="muted track-placeholder">Escolha uma trilha na lista para ver e editar os detalhes.</p>
+          )}
         </div>
       )}
     </div>

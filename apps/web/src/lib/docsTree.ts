@@ -82,3 +82,28 @@ export function extractHeadings(md: string): Heading[] {
   }
   return out;
 }
+
+export interface FolderStat {
+  /** Páginas na pasta e em todas as subpastas. */
+  notes: number;
+  /** Subpastas diretas. */
+  subfolders: number;
+}
+
+/** Contagens por pasta para os cartões da biblioteca. */
+export function folderStats(folders: Folder[], notes: NoteSummary[]): Map<string, FolderStat> {
+  const out = new Map<string, FolderStat>(folders.map((f) => [f.id, { notes: 0, subfolders: 0 }]));
+  for (const f of folders) {
+    const parent = f.parentId ? out.get(f.parentId) : undefined;
+    if (parent) parent.subfolders++;
+  }
+  for (const n of notes) {
+    // Cada página conta na própria pasta e em todas as de cima.
+    for (const id of ancestorsOf(folders, n.folderId)) {
+      const s = out.get(id);
+      if (s) s.notes++;
+    }
+  }
+  return out;
+}
+

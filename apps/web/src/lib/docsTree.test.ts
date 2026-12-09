@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Folder, NoteSummary } from '@cortex/shared';
-import { ancestorsOf, buildTree, extractHeadings, folderOptions } from './docsTree';
+import { ancestorsOf, buildTree, extractHeadings, folderOptions, folderStats } from './docsTree';
 
 const folder = (id: string, name: string, parentId: string | null = null, position = 0): Folder => ({
   id,
@@ -8,6 +8,7 @@ const folder = (id: string, name: string, parentId: string | null = null, positi
   parentId,
   position,
   color: null,
+  icon: null,
 });
 const note = (id: string, title: string, folderId: string | null = null, position = 0): NoteSummary => ({
   id,
@@ -68,5 +69,17 @@ describe('extractHeadings', () => {
       { level: 2, text: 'Um' },
       { level: 3, text: 'Dois x' },
     ]);
+  });
+});
+
+describe('folderStats', () => {
+  it('conta páginas na pasta e nas de cima, e subpastas diretas', () => {
+    const fs = [folder('a', 'A'), folder('b', 'B', 'a'), folder('c', 'C', 'b'), folder('z', 'Z')];
+    const ns = [note('1', 'x', 'a'), note('2', 'y', 'b'), note('3', 'w', 'c'), note('4', 'solta', null)];
+    const s = folderStats(fs, ns);
+    expect(s.get('a')).toEqual({ notes: 3, subfolders: 1 });
+    expect(s.get('b')).toEqual({ notes: 2, subfolders: 1 });
+    expect(s.get('c')).toEqual({ notes: 1, subfolders: 0 });
+    expect(s.get('z')).toEqual({ notes: 0, subfolders: 0 });
   });
 });

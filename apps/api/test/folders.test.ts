@@ -178,3 +178,26 @@ describe('cor da pasta', () => {
     }
   });
 });
+
+describe('ícone da pasta', () => {
+  it('cria com ícone, troca, limpa e preserva ao renomear', async () => {
+    const res = await h.api('POST', '/folders', { name: uniq('ico'), icon: '📚' });
+    expect(res.statusCode).toBe(201);
+    const f = folderSchema.parse(res.json());
+    folderIds.add(f.id);
+    expect(f.icon).toBe('📚');
+    const renamed = await h.api('PATCH', `/folders/${f.id}`, { name: 'Outro' });
+    expect(folderSchema.parse(renamed.json()).icon).toBe('📚');
+    expect(folderSchema.parse((await h.api('PATCH', `/folders/${f.id}`, { icon: '☁️' })).json()).icon).toBe('☁️');
+    expect(folderSchema.parse((await h.api('PATCH', `/folders/${f.id}`, { icon: null })).json()).icon).toBeNull();
+  });
+
+  it('rejeita ícone com marcação, vazio ou longo demais', async () => {
+    const f = await mkFolder(uniq('ico2'));
+    expect(f.icon).toBeNull();
+    for (const icon of ['<script>', '<img src=x>', 'a&b', '', 'x'.repeat(17), 'a"b']) {
+      expect((await h.api('PATCH', `/folders/${f.id}`, { icon })).statusCode, icon).toBe(400);
+    }
+  });
+});
+

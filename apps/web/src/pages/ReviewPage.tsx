@@ -7,6 +7,8 @@ import { CardFace } from '../components/CardFace';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { isFieldTarget, keyToAction } from './reviewKeys';
 import { Loading } from '../components/Loading';
+import { XpPop } from '../components/XpPop';
+import { XP } from '@cortex/shared';
 
 type Rating = AnswerBody['rating'];
 
@@ -87,6 +89,8 @@ export function ReviewPage() {
     if (pos + 1 >= items.length) queue.reload();
   }
 
+  const [xpTick, setXpTick] = useState(0);
+
   async function submit(rating: Rating, responseMs: number) {
     if (!current || busy.current) return;
     busy.current = true;
@@ -95,6 +99,7 @@ export function ReviewPage() {
     setAnswerError(null);
     try {
       await answerItem(current.itemId, { rating, responseMs });
+      setXpTick((n) => n + 1);
       setDelta((d) => ({
         due: d.due + (current.state === 'review' ? 1 : 0),
         new: d.new + (current.state === 'new' ? 1 : 0),
@@ -206,6 +211,9 @@ export function ReviewPage() {
       <p className="muted" aria-live="polite">
         Card {pos + 1} de {items.length} neste lote
       </p>
+      <div className="xp-pop-slot">
+        <XpPop amount={XP.review} tick={xpTick} />
+      </div>
       <div className="panel review-card" key={current.itemId} data-turn={turn ?? undefined}>
         <CardFace
           type={current.type}

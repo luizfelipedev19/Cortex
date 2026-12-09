@@ -152,6 +152,7 @@ model Folder {
   name      String   @db.NVarChar(120)
   position  Int      @default(0)
   color     String?  @db.NVarChar(7)
+  icon      String?  @db.NVarChar(16)
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
   notes     Note[]

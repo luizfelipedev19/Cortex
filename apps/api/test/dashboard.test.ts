@@ -25,12 +25,15 @@ async function today(): Promise<DashboardToday> {
   expect(res.statusCode, res.body).toBe(200);
   const body = res.json() as Record<string, unknown>;
   expect(Object.keys(body).sort()).toEqual([
+    'attemptsToday',
     'day',
     'pending',
+    'planDoneToday',
     'reviewsToday',
     'streak',
     'studiedMs',
     'studyGoal',
+    'xp',
   ]);
   return dashboardTodaySchema.parse(body);
 }

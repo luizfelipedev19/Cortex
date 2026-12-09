@@ -17,6 +17,16 @@ export const dashboardRepository = {
       FROM exams WHERE user_id = ${currentUserId()} AND status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}`);
     return num(r?.ms);
   },
+  async attemptsOn(db: PrismaClient, studyDay: Date): Promise<number> {
+    const [r] = await db.$queryRaw<{ n: unknown }[]>(Prisma.sql`
+      SELECT COUNT(*) AS n FROM question_attempts WHERE user_id = ${currentUserId()} AND study_day = ${studyDay}`);
+    return num(r?.n);
+  },
+  async planDoneBetween(db: PrismaClient, start: Date, end: Date): Promise<number> {
+    const [r] = await db.$queryRaw<{ n: unknown }[]>(Prisma.sql`
+      SELECT COUNT(*) AS n FROM plan_items WHERE user_id = ${currentUserId()} AND done_at >= ${start} AND done_at < ${end}`);
+    return num(r?.n);
+  },
   async sessionMs(db: PrismaClient, studyDay: Date): Promise<number> {
     const [r] = await db.$queryRaw<{ s: unknown }[]>(Prisma.sql`
       SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) AS s

@@ -3,6 +3,7 @@ import {
   computeStreak,
   localDayKey,
   localDayRangeUtc,
+  computeXp,
   longestStreak,
   progressOf,
   type AchievementsCheckResponse,
@@ -70,6 +71,11 @@ export function createEngagementService(prisma: PrismaClient) {
   return {
     activeDayKeys,
 
+    /** XP total da conta. */
+    async xp(tz: string): Promise<number> {
+      return computeXp(await metrics(tz));
+    },
+
     async streak(today: string, tz: string): Promise<number> {
       return computeStreak(await activeDayKeys(tz), today);
     },
@@ -123,6 +129,7 @@ export function createEngagementService(prisma: PrismaClient) {
         correctAttempts: m.correctAttempts,
         examsFinished: m.examsFinished,
         bestStreak: m.bestStreak,
+        xp: computeXp(m),
         achievementsUnlocked: stored.size,
         achievementsTotal: ACHIEVEMENTS.length,
         recent,

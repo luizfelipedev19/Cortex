@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ChevronRight,
   FilePlus2,
@@ -13,7 +13,9 @@ import {
 import type { Folder, NoteSummary } from '@cortex/shared';
 import { createFolder, deleteFolder, listAllNotes, listFolders, updateFolder } from '../api/folders';
 import { getNote } from '../api/notes';
+import { DocsLibrary } from '../components/DocsLibrary';
 import { FolderDialog } from '../components/FolderDialog';
+import type { FolderFormValue } from '../components/FolderDialog';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { ancestorsOf, buildTree, extractHeadings } from '../lib/docsTree';
@@ -45,6 +47,7 @@ interface TreeProps {
   open: Set<string>;
   activeId: string;
   onToggle: (id: string) => void;
+  onOpenFolder: (id: string) => void;
   onAddFolder: (parent: Folder) => void;
   onEdit: (folder: Folder) => void;
   onDelete: (folder: Folder) => void;
@@ -80,15 +83,14 @@ function Tree({ nodes, depth, open, activeId, ...actions }: TreeProps) {
                 className="docs-item docs-folder"
                 style={indent}
                 aria-expanded={isOpen}
-                onClick={() => actions.onToggle(folder.id)}
+                onClick={() => {
+                  actions.onToggle(folder.id);
+                  actions.onOpenFolder(folder.id);
+                }}
               >
-                <FolderIcon
-                  className="docs-folder-icon"
-                  size={18}
-                  strokeWidth={1.75}
-                  aria-hidden="true"
-                  style={folder.color ? { color: folder.color, fill: `${folder.color}33` } : undefined}
-                />
+                <span className="docs-folder-tile" aria-hidden="true" style={folder.color ? { ['--fc' as string]: folder.color } : undefined}>
+                  {folder.icon ?? <FolderIcon size={18} strokeWidth={1.75} />}
+                </span>
                 <span className="docs-folder-name">{folder.name}</span>
                 <ChevronRight className="docs-chevron" size={16} strokeWidth={1.75} aria-hidden="true" />
               </button>
@@ -184,6 +186,7 @@ function DocContent({ id }: { id: string }) {
 export function DocsPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const foldersQ = useLoad((s) => listFolders(s), []);
   const notesQ = useLoad((s) => listAllNotes(s), []);
   const [open, setOpen] = useState<Set<string>>(loadOpen);
@@ -192,6 +195,14 @@ export function DocsPage() {
   const folders = foldersQ.data;
   const notes = notesQ.data;
   const tree = useMemo(() => (folders && notes ? buildTree(folders, notes) : []), [folders, notes]);
+  const currentFolder = folders?.find((f) => f.id === params.get('pasta')) ?? null;
+  const openFolder = useCallback(
+    (fid: string | null) => {
+      setParams(fid ? { pasta: fid } : {});
+      if (id) navigate(fid ? `/docs?pasta=${fid}` : '/docs');
+    },
+    [id, navigate, setParams],
+  );
   const active: NoteSummary | undefined = notes?.find((n) => n.id === id);
 
   // Abre o caminho até a página atual (ex.: ao chegar por link ou depois de importar).
@@ -236,7 +247,7 @@ export function DocsPage() {
   const addFolder = (parent: Folder | null) => setDialog({ mode: 'create', parent });
   const editFolder = (folder: Folder) => setDialog({ mode: 'edit', folder });
 
-  function submitDialog(value: { name: string; color: string | null }) {
+  function submitDialog(value: FolderFormValue) {
     const d = dialog;
     setDialog(null);
     if (!d) return;
@@ -263,7 +274,6 @@ export function DocsPage() {
 
   const loading = (foldersQ.loading && !folders) || (notesQ.loading && !notes);
   const loadError = foldersQ.error ?? notesQ.error;
-  const empty = folders && notes && folders.length === 0 && notes.length === 0;
 
   return (
     <div className="docs">
@@ -279,8 +289,8 @@ export function DocsPage() {
           }
           initial={
             dialog.mode === 'edit'
-              ? { name: dialog.folder.name, color: dialog.folder.color }
-              : { name: '', color: dialog.parent?.color ?? null }
+              ? { name: dialog.folder.name, color: dialog.folder.color, icon: dialog.folder.icon }
+              : { name: '', color: dialog.parent?.color ?? null, icon: null }
           }
           submitLabel={dialog.mode === 'edit' ? 'Salvar' : 'Criar pasta'}
           onSubmit={submitDialog}
@@ -317,6 +327,7 @@ export function DocsPage() {
               open={open}
               activeId={id}
               onToggle={toggle}
+              onOpenFolder={openFolder}
               onAddFolder={addFolder}
               onEdit={editFolder}
               onDelete={remove}
@@ -329,30 +340,17 @@ export function DocsPage() {
         {id ? (
           <DocContent key={id} id={id} />
         ) : (
-          <div className="docs-empty">
-            <h1>Documentação</h1>
-            {empty ? (
-              <>
-                <p className="muted">
-                  Aqui ficam suas anotações organizadas em pastas. Comece importando um arquivo Word
-                  ou PDF, ou crie uma pasta.
-                </p>
-                <div className="actions">
-                  <Link to="/docs/import" className="button primary">
-                    Importar Word ou PDF
-                  </Link>
-                  <button type="button" onClick={() => addFolder(null)}>
-                    Nova pasta
-                  </button>
-                  <button type="button" onClick={() => void navigate('/notes/new')}>
-                    Nova nota
-                  </button>
-                </div>
-              </>
-            ) : (
-              <p className="muted">Escolha uma página na árvore ao lado.</p>
-            )}
-          </div>
+          folders && notes && (
+            <DocsLibrary
+              folders={folders}
+              notes={notes}
+              current={currentFolder}
+              onOpen={openFolder}
+              onAddFolder={addFolder}
+              onEdit={editFolder}
+              onDelete={remove}
+            />
+          )
         )}
       </section>
     </div>
