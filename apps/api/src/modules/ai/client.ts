@@ -34,9 +34,26 @@ function failFromStatus(status: number, text: string, apiKey: string): never {
   throw new AppError(502, 'ai_provider_error');
 }
 
+/** O texto vem como string, como lista de partes ({type:'text', text}) ou, em modelos de raciocínio, em outro campo. */
 function textFromOpenAi(data: unknown): string | null {
-  const content = (data as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
-  return typeof content === 'string' ? content : null;
+  const choice = (data as { choices?: { message?: Record<string, unknown> }[] })?.choices?.[0];
+  const msg = choice?.message;
+  if (!msg) return null;
+  const parts = (v: unknown): string => {
+    if (typeof v === 'string') return v;
+    if (Array.isArray(v)) return v.map((p) => (typeof p === 'string' ? p : typeof (p as { text?: unknown })?.text === 'string' ? (p as { text: string }).text : '')).join('');
+    return '';
+  };
+  const text = parts(msg.content).trim() || parts(msg.reasoning_content).trim() || parts(msg.reasoning).trim();
+  return text || null;
+}
+
+/** Resumo do formato recebido (sem o conteúdo) para a pessoa saber o que o modelo devolveu. */
+function describeShape(data: unknown): string {
+  const d = data as { choices?: { finish_reason?: unknown; message?: Record<string, unknown> }[]; error?: unknown };
+  const c = d?.choices?.[0];
+  if (!c) return `sem "choices" (campos: ${Object.keys(d ?? {}).slice(0, 6).join(', ') || 'nenhum'})`;
+  return `sem texto na mensagem (finish_reason: ${String(c.finish_reason ?? '?')}; campos: ${Object.keys(c.message ?? {}).slice(0, 6).join(', ') || 'nenhum'})`;
 }
 
 function textFromAnthropic(data: unknown): string | null {
@@ -88,10 +105,10 @@ export async function complete(
   try {
     data = JSON.parse(res.text);
   } catch {
-    throw new AppError(502, 'ai_bad_response');
+    throw new AppError(502, 'ai_bad_response', `a resposta não é JSON (início: ${res.text.slice(0, 60).replace(/\s+/g, ' ')})`);
   }
   const text = anthropic ? textFromAnthropic(data) : textFromOpenAi(data);
-  if (!text) throw new AppError(502, 'ai_bad_response');
+  if (!text) throw new AppError(502, 'ai_bad_response', describeShape(data));
   return text;
 }
 

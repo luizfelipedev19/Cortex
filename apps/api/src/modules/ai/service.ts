@@ -106,7 +106,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
 
     async test(): Promise<{ ok: boolean; message: string }> {
       const cfg = await load();
-      await complete(cfg, 'Responda apenas com a palavra OK.', 'Teste de conexão.', { maxTokens: 20, temperature: 0 });
+      await complete(cfg, 'Responda apenas com a palavra OK.', 'Teste de conexão.', { maxTokens: 64, temperature: 0 });
       return { ok: true, message: 'Conexão funcionando.' };
     },
 
