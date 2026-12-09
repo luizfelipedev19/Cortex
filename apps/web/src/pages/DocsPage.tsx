@@ -331,9 +331,24 @@ export function DocsPage() {
 
   const loading = (foldersQ.loading && !folders) || (notesQ.loading && !notes);
   const loadError = foldersQ.error ?? notesQ.error;
+  const status = (
+    <>
+      {actionError && (
+          <p className="error" role="alert">
+            {actionError}
+          </p>
+        )}
+        {loading && <Loading />}
+        {loadError !== null && (
+          <p className="error" role="alert">
+            {errorText(loadError)} <button onClick={reloadAll}>Tentar de novo</button>
+          </p>
+        )}
+    </>
+  );
 
   return (
-    <div className="docs">
+    <div className={id ? 'docs' : 'docs docs-library-mode'}>
       {dialog && (
         <FolderDialog
           key={dialog.mode === 'edit' ? dialog.folder.id : 'new'}
@@ -354,6 +369,7 @@ export function DocsPage() {
           onClose={() => setDialog(null)}
         />
       )}
+      {id && (
       <aside className="docs-side" aria-label="Documentação">
         <div className="docs-actions">
           <button type="button" onClick={() => addFolder(null)}>
@@ -392,12 +408,15 @@ export function DocsPage() {
           </nav>
         )}
       </aside>
+      )}
 
       <section className="docs-content">
         {id ? (
           <DocContent key={id} id={id} />
         ) : (
-          folders && notes && (
+          <>
+            {status}
+            {folders && notes && (
             <DocsLibrary
               folders={folders}
               notes={notes}
@@ -407,7 +426,8 @@ export function DocsPage() {
               onEdit={editFolder}
               onDelete={remove}
             />
-          )
+            )}
+          </>
         )}
       </section>
     </div>

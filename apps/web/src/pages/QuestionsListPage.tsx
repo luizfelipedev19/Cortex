@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { Dumbbell, Pencil, Play, Trash2 } from 'lucide-react';
 import type { Difficulty, QuestionSummary, QuestionType } from '@cortex/shared';
 import { deleteQuestion, listQuestions } from '../api/questions';
 import { listTopics } from '../api/topics';
@@ -10,6 +11,7 @@ import { useTopicNames } from '../hooks/useTopicNames';
 import { DIFFICULTY_LABEL, QUESTION_TYPE_LABEL } from './questionLabels';
 import { Loading } from '../components/Loading';
 import { EmptyState } from '../components/EmptyState';
+import { tagLabel } from '../lib/exerciseSet';
 
 const PAGE_SIZE = 20;
 
@@ -91,8 +93,11 @@ export function QuestionsListPage() {
   return (
     <div className="page">
       <div className="page-head">
-        <h1>Questões</h1>
+        <h1>Banco de questões</h1>
         <div className="row">
+          <Link to="/exercises" className="button">
+            <Dumbbell size={16} strokeWidth={1.75} aria-hidden="true" /> Gerar exercícios
+          </Link>
           <Link to="/questions/transfer" className="button">
             Importar/Exportar
           </Link>
@@ -210,10 +215,14 @@ export function QuestionsListPage() {
         </EmptyState>
       )}
       {questions.data && questions.data.items.length > 0 && (
-        <ul className="list" aria-busy={questions.loading}>
+        <>
+        <p className="muted" role="status">
+          {questions.data.total} {questions.data.total === 1 ? 'questão' : 'questões'}
+        </p>
+        <ul className="list q-list" aria-busy={questions.loading}>
           {questions.data.items.map((q) => (
-            <li key={q.id} className="panel stack">
-              <Link to={`/questions/${q.id}/edit`} className="card-preview">
+            <li key={q.id} className="q-card" data-difficulty={q.difficulty}>
+              <Link to={`/questions/${q.id}/edit`} className="q-title">
                 {q.preview || '(sem texto)'}
               </Link>
               <div className="chips">
@@ -226,31 +235,41 @@ export function QuestionsListPage() {
                   </span>
                 )}
                 {q.tags.map((t) => (
-                  <span key={t} className="chip">
-                    {t}
+                  <span key={t} className="chip" title={t}>
+                    {tagLabel(t)}
                   </span>
                 ))}
               </div>
-              <p className="muted">Taxa de acerto: {accuracy(q)}</p>
-              <div className="row">
-                <Link to={`/questions/${q.id}/practice`} className="button primary">
-                  Praticar
-                </Link>
-                <Link to={`/questions/${q.id}/edit`} className="button">
-                  Editar
-                </Link>
-                <button
-                  type="button"
-                  className="danger"
-                  disabled={busyId === q.id}
-                  onClick={() => void onDelete(q)}
-                >
-                  Excluir
-                </button>
+              <div className="q-foot">
+                <span className="q-acc" title="Taxa de acerto">
+                  <span className="xp-bar" aria-hidden="true">
+                    <span style={{ width: `${q.stats.attempts ? Math.round((q.stats.correct / q.stats.attempts) * 100) : 0}%` }} />
+                  </span>
+                  <small className="muted">{q.stats.attempts ? `Acerto ${accuracy(q)}` : 'Nunca respondida'}</small>
+                </span>
+                <span className="row">
+                  <Link to={`/questions/${q.id}/practice`} className="button primary">
+                    <Play size={15} strokeWidth={2} aria-hidden="true" /> Praticar
+                  </Link>
+                  <Link to={`/questions/${q.id}/edit`} className="button" aria-label="Editar questão" title="Editar">
+                    <Pencil size={15} strokeWidth={1.75} aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    className="danger"
+                    aria-label="Excluir questão"
+                    title="Excluir"
+                    disabled={busyId === q.id}
+                    onClick={() => void onDelete(q)}
+                  >
+                    <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                </span>
               </div>
             </li>
           ))}
         </ul>
+        </>
       )}
 
       {questions.data && totalPages > 1 && (

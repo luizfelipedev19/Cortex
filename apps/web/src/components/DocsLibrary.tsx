@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ChevronRight, FilePlus2, FileText, FolderPlus, List, Pencil, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, ChevronRight, FilePlus2, FileText, FolderPlus, List, Pencil, Trash2, Upload } from 'lucide-react';
 import type { Folder, NoteSummary } from '@cortex/shared';
 import { ancestorsOf, folderStats } from '../lib/docsTree';
 import { EmptyState } from './EmptyState';
@@ -61,6 +61,11 @@ export function DocsLibrary({ folders, notes, current, onOpen, onAddFolder, onEd
 
   return (
     <div className="docs-library">
+      {current && (
+        <button type="button" className="docs-close" onClick={() => onOpen(current.parentId ?? null)}>
+          <ArrowLeft size={16} strokeWidth={2} aria-hidden="true" /> Fechar pasta
+        </button>
+      )}
       <nav className="docs-crumbs" aria-label="Caminho">
         <button type="button" onClick={() => onOpen(null)} aria-current={current ? undefined : 'page'}>
           Biblioteca
@@ -97,6 +102,9 @@ export function DocsLibrary({ folders, notes, current, onOpen, onAddFolder, onEd
           <button type="button" onClick={() => onAddFolder(current)}>
             <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" /> {current ? 'Nova subpasta' : 'Nova pasta'}
           </button>
+          <Link to="/docs/import" className="button">
+            <Upload size={16} strokeWidth={1.75} aria-hidden="true" /> Importar
+          </Link>
           <Link to={current ? `/notes?folderId=${current.id}` : '/notes'} className="button">
             <List size={16} strokeWidth={1.75} aria-hidden="true" /> Ver em lista
           </Link>

@@ -1224,3 +1224,78 @@ ul.page-grid {
   height: auto;
   border-radius: 12px;
 }
+
+/* Biblioteca de notas ocupa a largura toda (as pastas já estão à frente); a árvore só aparece ao ler uma página. */
+.docs.docs-library-mode {
+  grid-template-columns: minmax(0, 1fr);
+}
+.docs-close {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 700;
+}
+
+/* ---------- Banco de questões e exercícios ---------- */
+.q-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.q-card {
+  --dc: var(--mint, #58cc8a);
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border-radius: 18px;
+  border: 2px solid var(--border, #e5e5e5);
+  border-left: 6px solid var(--dc);
+}
+.q-card[data-difficulty='medium'] {
+  --dc: var(--sun, #ffb703);
+}
+.q-card[data-difficulty='hard'] {
+  --dc: var(--coral, #ff6b6b);
+}
+.q-title {
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+  color: inherit;
+}
+.q-title:hover {
+  text-decoration: underline;
+}
+.q-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.q-acc {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 10rem;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.choice-row legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.choice[aria-checked='true'] {
+  background: var(--accent, #0e7c86);
+  color: #fff;
+  border-color: var(--accent, #0e7c86);
+}
