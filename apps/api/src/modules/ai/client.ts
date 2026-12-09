@@ -57,7 +57,7 @@ function describeShape(data: unknown): string {
   const cut = c.finish_reason === 'length';
   return (
     `sem texto na resposta (finish_reason: ${String(c.finish_reason ?? '?')}; campos: ${Object.keys(c.message ?? {}).slice(0, 6).join(', ') || 'nenhum'})` +
-    (cut ? '. O modelo gastou o limite de texto raciocinando: use um modelo sem raciocínio, como mistralai/mistral-large-4-1t-a52b' : '')
+    (cut ? '. O modelo gastou o limite de texto raciocinando' : '')
   );
 }
 
@@ -68,14 +68,15 @@ function textFromAnthropic(data: unknown): string | null {
   return text || null;
 }
 
-/** Uma chamada de "completar texto" ao provedor da pessoa. Devolve o texto da resposta. */
-export async function complete(
+/** Uma ida ao provedor: devolve o texto (ou null) e, se não houver texto, o resumo do que veio. */
+async function callOnce(
   cfg: AiConfig,
   system: string,
   user: string,
-  opts: { maxTokens?: number; temperature?: number } = {},
-): Promise<string> {
-  const { maxTokens = 4000, temperature = 0.7 } = opts;
+  maxTokens: number,
+  temperature: number,
+  extra: Record<string, unknown>,
+): Promise<{ text: string | null; shape: string; cut: boolean }> {
   const anthropic = cfg.protocol === 'anthropic';
   const url = join(cfg.baseUrl, anthropic ? '/v1/messages' : '/chat/completions');
   const headers: Record<string, string> = anthropic
@@ -87,6 +88,7 @@ export async function complete(
         model: cfg.model,
         max_tokens: maxTokens,
         temperature,
+        ...extra,
         messages: [
           { role: 'system', content: system },
           { role: 'user', content: user },
@@ -113,8 +115,36 @@ export async function complete(
     throw new AppError(502, 'ai_bad_response', `a resposta não é JSON (início: ${res.text.slice(0, 60).replace(/\s+/g, ' ')})`);
   }
   const text = anthropic ? textFromAnthropic(data) : textFromOpenAi(data);
-  if (!text) throw new AppError(502, 'ai_bad_response', describeShape(data));
-  return text;
+  const cut = (data as { choices?: { finish_reason?: unknown }[] })?.choices?.[0]?.finish_reason === 'length';
+  return { text, shape: text ? '' : describeShape(data), cut };
+}
+
+/**
+ * Uma chamada de "completar texto" ao provedor da pessoa. Devolve o texto da resposta.
+ * Modelos de raciocínio podem gastar todo o limite pensando e não responder: nesse caso tenta uma segunda vez
+ * pedindo para não raciocinar (`enable_thinking: false`, aceito por vários provedores) e com mais espaço.
+ */
+export async function complete(
+  cfg: AiConfig,
+  system: string,
+  user: string,
+  opts: { maxTokens?: number; temperature?: number } = {},
+): Promise<string> {
+  const { maxTokens = 4000, temperature = 0.7 } = opts;
+  const first = await callOnce(cfg, system, user, maxTokens, temperature, {});
+  if (first.text) return first.text;
+  if (!first.cut || cfg.protocol !== 'openai') throw new AppError(502, 'ai_bad_response', first.shape);
+
+  let second: Awaited<ReturnType<typeof callOnce>> | null = null;
+  try {
+    second = await callOnce(cfg, system, user, maxTokens * 2, temperature, { chat_template_kwargs: { enable_thinking: false } });
+  } catch (e) {
+    // O provedor recusou o parâmetro extra: o erro útil continua sendo o da primeira resposta.
+    if (!(e instanceof AppError) || e.statusCode === 400 || e.statusCode === 504) throw e;
+    if (e.code !== 'ai_bad_request') throw e;
+  }
+  if (second?.text) return second.text;
+  throw new AppError(502, 'ai_reasoning_cut', first.shape);
 }
 
 /** Lista os modelos que o provedor oferece (GET /models), só os nomes. */
@@ -152,13 +182,13 @@ export function extractJson(text: string): unknown {
   // Trecho da resposta para a pessoa ver o que veio (é texto do próprio modelo, sem a chave).
   const peek = `início da resposta: “${cleaned.trim().slice(0, 140).replace(/\s+/g, ' ')}”`;
   const starts = [cleaned.indexOf('{'), cleaned.indexOf('[')].filter((i) => i >= 0);
-  if (starts.length === 0) throw new AppError(502, 'ai_bad_response', `a IA não devolveu JSON (${peek}). Se o início parece raciocínio ("thinking process"), o modelo é de raciocínio: use um sem raciocínio, como mistralai/mistral-large-4-1t-a52b`);
+  if (starts.length === 0) throw new AppError(502, 'ai_bad_response', `a IA não devolveu JSON (${peek}). Se o início parece raciocínio ("thinking process"), o modelo é de raciocínio e gastou o limite pensando`);
   const start = Math.min(...starts);
   const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
   if (end <= start) throw new AppError(502, 'ai_bad_response', `JSON incompleto, talvez cortado (${peek})`);
   try {
     return JSON.parse(cleaned.slice(start, end + 1));
   } catch {
-    throw new AppError(502, 'ai_bad_response', `JSON inválido, talvez cortado (${peek}). Se o início parece raciocínio ("thinking process"), o modelo é de raciocínio: use um sem raciocínio, como mistralai/mistral-large-4-1t-a52b`);
+    throw new AppError(502, 'ai_bad_response', `JSON inválido, talvez cortado (${peek}). Se o início parece raciocínio ("thinking process"), o modelo é de raciocínio e gastou o limite pensando`);
   }
 }

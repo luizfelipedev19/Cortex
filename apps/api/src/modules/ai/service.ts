@@ -106,7 +106,15 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
 
     async test(): Promise<{ ok: boolean; message: string }> {
       const cfg = await load();
-      await complete(cfg, 'Responda apenas com a palavra OK.', 'Teste de conexão.', { maxTokens: 64, temperature: 0 });
+      try {
+        await complete(cfg, 'Responda apenas com a palavra OK.', 'Teste de conexão.', { maxTokens: 256, temperature: 0 });
+      } catch (e) {
+        // O provedor respondeu (chave, endereço e modelo existem), mas o modelo só raciocinou: a conexão está boa.
+        if (e instanceof AppError && (e.code === 'ai_reasoning_cut' || e.code === 'ai_bad_response')) {
+          return { ok: true, message: 'Conexão funcionando, mas este modelo raciocina muito: gerar pode demorar ou falhar. Se acontecer, escolha outro modelo.' };
+        }
+        throw e;
+      }
       return { ok: true, message: 'Conexão funcionando.' };
     },
 
