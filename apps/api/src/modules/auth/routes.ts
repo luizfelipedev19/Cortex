@@ -81,7 +81,14 @@ export const authRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app,
         response: { 200: authUserResponseSchema, 403: err, 409: err },
       },
     },
-    async (req) => ({ user: await app.authService.updateProfile(req.user!.id, req.body) }),
+    async (req, reply) => {
+      const { user, cookieValue } = await app.authService.updateProfile(req.user!.id, req.body);
+      if (cookieValue) {
+        const { value, ...opts } = sessionCookie(cookieValue);
+        reply.setCookie(SESSION_COOKIE, value, opts);
+      }
+      return { user };
+    },
   );
 
   app.post(

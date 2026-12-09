@@ -34,12 +34,6 @@ export const authPlugin = fp<{ config: Config }>(
     });
     app.decorateRequest('user', null);
 
-    // Primeiro hook: abre o contexto do usuário da requisição. O dono é preenchido após a autenticação;
-    // até lá (e em rotas públicas) qualquer consulta a dados de usuário falha em vez de vazar.
-    app.addHook('onRequest', (_request, _reply, done) => {
-      tenantStorage.run({ userId: null }, done);
-    });
-
     // Hook no escopo raiz (plugin fp): vale também para rotas registradas depois do buildApp.
     app.addHook('onRequest', async (request, reply) => {
       // Decide pela rota casada pelo router (não pela URL crua): sem divergência de parsing.
@@ -50,9 +44,13 @@ export const authPlugin = fp<{ config: Config }>(
       const user = await app.getSessionUser(request);
       if (!user) return reply.code(401).send({ error: 'unauthorized' });
       request.user = user;
-      const store = tenantStorage.getStore();
-      if (!store) throw new Error('Contexto de usuário ausente: o hook de tenant não rodou.');
-      store.userId = user.id;
+    });
+
+    // O contexto do usuário abre no preHandler, DEPOIS de o corpo ser lido: o Fastify lê o corpo por eventos do
+    // socket, que rodam fora do contexto aberto no onRequest (o `inject` dos testes não reproduz isso). Em rotas
+    // públicas, ou sem usuário, o dono fica nulo e qualquer consulta a dados de usuário falha em vez de vazar.
+    app.addHook('preHandler', (request, _reply, done) => {
+      tenantStorage.run({ userId: request.user?.id ?? null }, done);
     });
   },
   { name: 'auth', dependencies: ['db', 'security'] },

@@ -154,7 +154,7 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
     async updateProfile(
       userId: string,
       patch: { displayName?: string; email?: string; currentPassword?: string },
-    ): Promise<SessionUser> {
+    ): Promise<{ user: SessionUser; cookieValue: string | null }> {
       const current = await repo.findById(userId);
       if (!current) throw new AppError(401, 'unauthorized');
       const emailChanged = patch.email !== undefined && patch.email !== current.email;
@@ -164,12 +164,16 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
         if (await repo.findByEmail(patch.email!)) throw new AppError(409, 'email_taken');
       }
       try {
-        return toUser(
-          await repo.update(userId, {
-            displayName: patch.displayName,
-            email: emailChanged ? patch.email : undefined,
-          }),
-        );
+        const updated = await repo.update(userId, {
+          displayName: patch.displayName,
+          email: emailChanged ? patch.email : undefined,
+        });
+        if (!emailChanged) return { user: toUser(updated), cookieValue: null };
+        // Trocar o e-mail encerra as demais sessões (como a troca de senha): quem retomou a conta é barrado.
+        await repo.bumpSessionVersion(userId);
+        const fresh = await repo.findSessionById(userId);
+        if (!fresh) throw new AppError(401, 'unauthorized');
+        return { user: toUser(fresh), cookieValue: cookieFor(fresh) };
       } catch (e) {
         if (isUniqueViolation(e)) throw new AppError(409, 'email_taken');
         throw e;

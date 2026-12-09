@@ -63,7 +63,7 @@ export function createStatsRepository(prisma: PrismaClient) {
                ISNULL(SUM(x.correct), 0) AS correct,
                SUM(CASE WHEN x.last_correct = 1 THEN 1 ELSE 0 END) AS lastCorrect
         FROM topics t
-        JOIN questions q ON q.topic_id = t.id AND q.deleted_at IS NULL
+        JOIN questions q ON q.topic_id = t.id AND q.deleted_at IS NULL AND q.user_id = ${currentUserId()}
         LEFT JOIN (
           SELECT r.question_id,
                  COUNT(*) AS attempts,
@@ -102,8 +102,8 @@ export function createStatsRepository(prisma: PrismaClient) {
                SUM(CASE WHEN ri.interval_days >= ${MATURE_INTERVAL_DAYS} THEN 1 ELSE 0 END) AS mature,
                SUM(CASE WHEN ri.state = 'review' THEN 1 ELSE 0 END) AS inReview
         FROM topics t
-        JOIN cards c ON c.topic_id = t.id AND c.deleted_at IS NULL
-        JOIN review_items ri ON ri.card_id = c.id AND ri.deleted_at IS NULL
+        JOIN cards c ON c.topic_id = t.id AND c.deleted_at IS NULL AND c.user_id = ${currentUserId()}
+        JOIN review_items ri ON ri.card_id = c.id AND ri.deleted_at IS NULL AND ri.user_id = ${currentUserId()}
         WHERE t.track_id = ${trackId} AND t.user_id = ${currentUserId()}
         GROUP BY t.id`);
       return rows.map((r) => ({
@@ -119,7 +119,7 @@ export function createStatsRepository(prisma: PrismaClient) {
       const rows = await prisma.$queryRaw<{ topicId: string; seconds: number }[]>(Prisma.sql`
         SELECT t.id AS topicId, SUM(CAST(s.duration_s AS bigint)) AS seconds
         FROM topics t
-        JOIN study_sessions s ON s.topic_id = t.id
+        JOIN study_sessions s ON s.topic_id = t.id AND s.user_id = ${currentUserId()}
         WHERE t.track_id = ${trackId} AND t.user_id = ${currentUserId()}
         GROUP BY t.id`);
       return rows.map((r) => ({ topicId: r.topicId.toLowerCase(), studyMs: Number(r.seconds) * 1000 }));

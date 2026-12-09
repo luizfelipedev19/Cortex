@@ -21,7 +21,7 @@ import { deriveQuestionFields } from '../../lib/question-derived.js';
 import { resolveTopicIdSets } from '../../lib/topic-scope.js';
 import { normalizeTagName, upsertTagIds } from '../tags/repository.js';
 import { createQuestionsRepository, type ExportRow } from './repository.js';
-import { currentUserId } from '../../lib/tenant.js';
+import { currentUserId, runAsUser } from '../../lib/tenant.js';
 
 const MAX_ROWS = 5000;
 const MAX_ERRORS = 200;
@@ -217,7 +217,27 @@ function toExportItem(q: ExportRow, paths: Map<string, string>): QuestionTransfe
 
 // Uma importação por vez no processo: cada uma segura até ~5 MB x cópias, uma conexão por até 120 s
 // e locks em tags (duas com a mesma tag nova disputariam o unique).
-let importRunning = false;
+// Importações de contas diferentes entram numa fila (uma por vez): duas ao mesmo tempo se travam entre si no
+// banco (deadlock), e uma conta com importação em curso ou na fila não pode abrir outra. Quem espera só
+// aguarda a vez; passou de MAX_QUEUED_IMPORTS na fila, o servidor responde "ocupado".
+const importingUsers = new Set<string>();
+const importQueue: (() => void)[] = [];
+let importActive = false;
+const MAX_QUEUED_IMPORTS = 5;
+
+async function acquireImportSlot(userId: string): Promise<() => void> {
+  if (importingUsers.has(userId)) throw new AppError(409, 'import_in_progress');
+  if (importQueue.length >= MAX_QUEUED_IMPORTS) throw new AppError(409, 'server_busy');
+  importingUsers.add(userId);
+  if (importActive) await new Promise<void>((resolve) => importQueue.push(resolve));
+  else importActive = true;
+  return () => {
+    importingUsers.delete(userId);
+    const next = importQueue.shift();
+    if (next) next(); // passa a vez sem soltar o "ativo"
+    else importActive = false;
+  };
+}
 
 export function createQuestionsTransferService(prisma: PrismaClient) {
   const repo = createQuestionsRepository(prisma);
@@ -397,12 +417,11 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
 
   return {
     async importQuestions(req: ImportRequest): Promise<ImportReport> {
-      if (importRunning) throw new AppError(409, 'import_in_progress');
-      importRunning = true;
+      const release = await acquireImportSlot(currentUserId());
       try {
         return await runImport(req);
       } finally {
-        importRunning = false;
+        release();
       }
     },
 
@@ -418,6 +437,8 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
         type: q.type,
       };
       const paths = topicPaths(await prisma.topic.findMany({ select: { id: true, name: true, parentId: true } }));
+      // O gerador abaixo retoma fora da requisição (no ritmo do socket): guarda o dono e o reaplica a cada página.
+      const owner = currentUserId();
       const first = await repo.exportPage(filters, null, EXPORT_PAGE);
       const isJson = q.format === 'json';
 
@@ -439,7 +460,9 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
             yield out;
             if (page.length < EXPORT_PAGE) break;
             const last = page[page.length - 1]!;
-            page = await repo.exportPage(filters, { createdAt: last.createdAt, id: last.id }, EXPORT_PAGE);
+            page = await runAsUser(owner, () =>
+              repo.exportPage(filters, { createdAt: last.createdAt, id: last.id }, EXPORT_PAGE),
+            );
           }
           if (isJson) yield ']}';
         } catch (err) {

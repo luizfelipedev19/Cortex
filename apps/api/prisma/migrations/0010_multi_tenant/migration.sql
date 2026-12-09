@@ -4,7 +4,7 @@ BEGIN TRAN;
 
 -- users: e-mail e nome de exibição no lugar de username (login passa a ser por e-mail)
 ALTER TABLE [dbo].[users] ADD [email] NVARCHAR(254) NULL, [display_name] NVARCHAR(80) NULL;
-EXEC(N'UPDATE [dbo].[users] SET [display_name] = [username], [email] = CASE WHEN CHARINDEX(''@'', [username]) > 0 THEN LOWER([username]) ELSE LOWER([username]) + ''@cortex.local'' END;');
+EXEC(N'UPDATE [dbo].[users] SET [display_name] = [username], [email] = CASE WHEN CHARINDEX(''@'', [username]) > 0 THEN LOWER([username]) ELSE LOWER(REPLACE([username], '' '', ''.'')) + ''@cortex.local'' END;');
 EXEC(N'ALTER TABLE [dbo].[users] ALTER COLUMN [email] NVARCHAR(254) NOT NULL;');
 EXEC(N'ALTER TABLE [dbo].[users] ALTER COLUMN [display_name] NVARCHAR(80) NOT NULL;');
 EXEC(N'ALTER TABLE [dbo].[users] ADD CONSTRAINT [users_email_key] UNIQUE NONCLUSTERED ([email]);');

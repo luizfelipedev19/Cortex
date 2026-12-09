@@ -230,6 +230,11 @@ describe('PATCH /auth/me', () => {
     expect(ok.statusCode).toBe(200);
     expect(ok.json().user.email).toBe(novo);
     expect((await login(novo, a.password)).statusCode).toBe(200);
+    // trocar o e-mail encerra as demais sessões: o cookie antigo morre e o novo (da resposta) funciona
+    const meWith = (c: string) =>
+      h.app.inject({ method: 'GET', url: '/api/v1/auth/me', remoteAddress: nextIp(), headers: { cookie: c } });
+    expect((await meWith(cookie)).statusCode).toBe(401);
+    expect((await meWith(cookieOf(ok)!)).statusCode).toBe(200);
   });
 
   it('não dá para mudar o id nem o hash pelo perfil', async () => {

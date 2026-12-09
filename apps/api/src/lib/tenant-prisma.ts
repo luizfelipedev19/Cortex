@@ -140,12 +140,13 @@ export function withTenantScope(base: PrismaClient): PrismaClient {
             a.where = scopeWhere(a.where, userId);
           }
 
-          switch (operation) {
+          switch (operation as string) {
             case 'create':
               await guard(a.data);
               a.data = withOwner(a.data, userId);
               break;
             case 'createMany':
+            case 'createManyAndReturn':
               await guard(a.data);
               a.data = withOwner(a.data, userId);
               break;
@@ -158,6 +159,7 @@ export function withTenantScope(base: PrismaClient): PrismaClient {
               break;
             case 'update':
             case 'updateMany':
+            case 'updateManyAndReturn':
               await guard(a.data);
               a.data = scopeNested(stripOwner(a.data), userId);
               break;
