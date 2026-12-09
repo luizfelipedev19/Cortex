@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import { errorResponseSchema } from '@cortex/shared';
@@ -32,11 +33,16 @@ export const profileRoutes: FastifyPluginAsyncZod = async (app) => {
     { schema: { params: paramsSchema } },
     async (req, reply) => {
       const img = await service.read(req.params.kind);
-      return reply
-        .header('Content-Type', img.contentType)
-        .header('X-Content-Type-Options', 'nosniff')
-        .header('Cache-Control', 'private, max-age=3600')
-        .send(img.data);
+      // A URL só traz um contador por conta, então duas contas no mesmo navegador poderiam repetir a mesma URL.
+      // Por isso o cache sempre revalida (com o cookie de quem está logado) em vez de reaproveitar sem perguntar.
+      const etag = `"${createHash('sha1').update(img.data).digest('hex')}"`;
+      reply
+        .header('ETag', etag)
+        .header('Cache-Control', 'private, no-cache')
+        .header('Vary', 'Cookie')
+        .header('X-Content-Type-Options', 'nosniff');
+      if (req.headers['if-none-match'] === etag) return reply.code(304).send();
+      return reply.header('Content-Type', img.contentType).send(img.data);
     },
   );
 

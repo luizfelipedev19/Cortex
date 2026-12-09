@@ -48,6 +48,25 @@ describe('foto de perfil e banner', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toBe('image/png');
     expect(res.headers['x-content-type-options']).toBe('nosniff');
+    // nunca reaproveita do cache sem perguntar (navegador compartilhado entre contas)
+    expect(res.headers['cache-control']).toBe('private, no-cache');
+    expect(res.headers.vary).toContain('Cookie');
+    const etag = res.headers.etag as string;
+    const cond = await h.app.inject({
+      method: 'GET',
+      url: '/api/v1/profile/avatar',
+      remoteAddress: nextIp(),
+      headers: { cookie: a.cookie, 'if-none-match': etag },
+    });
+    expect(cond.statusCode).toBe(304);
+    // a mesma URL e o mesmo ETag, numa conta SEM foto, não devolvem a foto de outra
+    const other = await h.app.inject({
+      method: 'GET',
+      url: '/api/v1/profile/avatar',
+      remoteAddress: nextIp(),
+      headers: { cookie: b.cookie, 'if-none-match': etag },
+    });
+    expect(other.statusCode).toBe(404);
     expect(Buffer.from(res.rawPayload).equals(PNG)).toBe(true);
 
     const me = authUserResponseSchema.parse((await a.api('GET', '/auth/me')).json());
