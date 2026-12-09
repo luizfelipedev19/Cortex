@@ -4,6 +4,7 @@ import {
   Flame,
   NotebookText,
   Plus,
+  Target,
   Timer,
   Hourglass,
 } from 'lucide-react';
@@ -93,6 +94,7 @@ function GoalBlock({ goal }: { goal: { targetMin: number; doneMs: number } }) {
 const QUICK = [
   { to: '/notes/new', label: 'Nova nota', icon: NotebookText },
   { to: '/cards/new', label: 'Novo card', icon: Plus },
+  { to: '/train', label: 'Treinar pontos fracos', icon: Target },
   { to: '/exams/new', label: 'Novo simulado', icon: Timer },
   { to: '/study', label: 'Registrar estudo', icon: Hourglass },
 ];

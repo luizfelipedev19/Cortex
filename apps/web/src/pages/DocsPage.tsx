@@ -16,6 +16,7 @@ import { getNote } from '../api/notes';
 import { DocsLibrary } from '../components/DocsLibrary';
 import { FolderDialog } from '../components/FolderDialog';
 import type { FolderFormValue } from '../components/FolderDialog';
+import { useTextSelection } from '../hooks/useTextSelection';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { ancestorsOf, buildTree, extractHeadings } from '../lib/docsTree';
@@ -125,6 +126,8 @@ function DocContent({ id }: { id: string }) {
   const { data: note, error, loading } = useLoad((s) => getNote(id, s), [id]);
   const bodyRef = useRef<HTMLDivElement>(null);
   const headings = useMemo(() => (note ? extractHeadings(note.bodyMd) : []), [note]);
+  const selection = useTextSelection(bodyRef);
+  const navigate = useNavigate();
 
   function jumpTo(text: string, index: number) {
     const all = [...(bodyRef.current?.querySelectorAll('h2, h3') ?? [])].filter(
@@ -157,6 +160,31 @@ function DocContent({ id }: { id: string }) {
           </Link>
         </header>
         <p className="muted">Atualizada em {fmt.format(new Date(note.updatedAt))}</p>
+        <div className="docs-selection-bar" aria-live="polite">
+          <span className="muted">
+            {selection ? 'Trecho selecionado:' : 'Selecione um trecho do texto para transformar em estudo.'}
+          </span>
+          <button
+            type="button"
+            disabled={!selection}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() =>
+              void navigate('/cards/new', { state: { frontMd: selection, noteId: note.id, topicId: note.topicIds[0] } })
+            }
+          >
+            Criar card
+          </button>
+          <button
+            type="button"
+            disabled={!selection}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() =>
+              void navigate('/questions/new', { state: { statementMd: selection, noteId: note.id, topicId: note.topicIds[0] } })
+            }
+          >
+            Criar questão
+          </button>
+        </div>
         <div ref={bodyRef} className="docs-body">
           {note.bodyMd.trim() ? (
             <LazyMarkdown source={note.bodyMd} />

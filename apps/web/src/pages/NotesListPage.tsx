@@ -66,9 +66,14 @@ export function NotesListPage() {
     <div className="page page-wide">
       <div className="page-head">
         <h1>Notas</h1>
-        <Link to="/notes/new" className="button primary">
-          Nova nota
-        </Link>
+        <div className="docs-lib-actions">
+          <Link to={folderId ? `/docs?pasta=${folderId}` : '/docs'} className="button">
+            Ver em pastas
+          </Link>
+          <Link to="/notes/new" className="button primary">
+            Nova nota
+          </Link>
+        </div>
       </div>
 
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtros">

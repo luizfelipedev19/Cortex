@@ -18,6 +18,7 @@ import {
 import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { shuffle } from './shuffle';
 import { Loading } from '../components/Loading';
+import { loadQueue, queuePosition } from '../lib/trainQueue';
 import { XpPop } from '../components/XpPop';
 import { XP } from '@cortex/shared';
 
@@ -116,6 +117,7 @@ export function QuestionPracticePage() {
   const { id = '' } = useParams();
   const practice = useLoad((s) => getPractice(id, s), [id]);
   const q = practice.data;
+  const train = queuePosition(loadQueue(), id);
 
   const [round, setRound] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
@@ -273,6 +275,7 @@ export function QuestionPracticePage() {
       return (
         <div className="page stack">
           <h1>Praticar</h1>
+        {train && <span className="chip">Treino {train.index + 1} de {train.total}</span>}
           <p className="error" role="alert">
             {errorText(practice.error)}
           </p>
@@ -465,6 +468,11 @@ export function QuestionPracticePage() {
             <button type="button" className="primary" onClick={() => setRound((r) => r + 1)}>
               Tentar de novo
             </button>
+            {train && (
+              <Link to={train.next ? `/questions/${train.next}/practice` : '/'} className="button primary">
+                {train.next ? 'Próxima questão' : 'Concluir treino'}
+              </Link>
+            )}
             <Link to={`/questions/${q.id}/edit`} className="button">
               Editar
             </Link>

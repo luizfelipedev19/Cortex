@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { deleteNote, getNote } from '../api/notes';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { useTextSelection } from '../hooks/useTextSelection';
 import { useTopicNames } from '../hooks/useTopicNames';
 import { Loading } from '../components/Loading';
 
@@ -14,22 +15,8 @@ export function NoteViewPage() {
   const { data: note, error, loading } = useLoad((s) => getNote(id, s), [id]);
   const topicNames = useTopicNames();
   const previewRef = useRef<HTMLDivElement>(null);
-  const [selection, setSelection] = useState('');
+  const selection = useTextSelection(previewRef);
   const [actionError, setActionError] = useState<string | null>(null);
-
-  useEffect(() => {
-    function onChange() {
-      const s = window.getSelection();
-      const root = previewRef.current;
-      if (!s || !root || s.isCollapsed || !s.anchorNode || !root.contains(s.anchorNode)) {
-        setSelection('');
-        return;
-      }
-      setSelection(s.toString().trim());
-    }
-    document.addEventListener('selectionchange', onChange);
-    return () => document.removeEventListener('selectionchange', onChange);
-  }, []);
 
   const topics = useMemo(
     () => note?.topicIds.map((t) => ({ id: t, name: topicNames.data?.get(t) ?? 'Tema' })) ?? [],

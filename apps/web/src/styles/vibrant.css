@@ -1194,3 +1194,11 @@ input[type='range'] {
   display: grid;
   gap: 0.35rem;
 }
+
+.docs-selection-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}

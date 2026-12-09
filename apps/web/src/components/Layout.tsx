@@ -4,7 +4,6 @@ import { Avatar } from './Avatar';
 import { EngagementLayer } from './EngagementLayer';
 import {
   ArrowLeft,
-  BookOpen,
   CalendarDays,
   Brain,
   ChartNoAxesColumn,
@@ -38,6 +37,8 @@ interface NavItem {
   label: string;
   icon: ReactNode;
   end?: boolean;
+  /** Outros prefixos que também deixam o item ativo (ex.: /notes dentro de Notas). */
+  alsoActive?: string[];
 }
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
@@ -59,8 +60,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Conteúdo',
     items: [
-      { to: '/docs', label: 'Documentação', icon: <BookOpen {...ICON} /> },
-      { to: '/notes', label: 'Notas', icon: <NotebookText {...ICON} /> },
+      { to: '/docs', label: 'Notas', icon: <NotebookText {...ICON} />, alsoActive: ['/notes'] },
       { to: '/tracks', label: 'Trilhas', icon: <Route {...ICON} /> },
     ],
   },
@@ -219,7 +219,14 @@ export function Layout() {
               <ul>
                 {g.items.map((l) => (
                   <li key={l.to}>
-                    <NavLink to={l.to} end={l.end} data-label={l.label}>
+                    <NavLink
+                      to={l.to}
+                      end={l.end}
+                      data-label={l.label}
+                      className={({ isActive }) =>
+                        isActive || l.alsoActive?.some((p) => pathname.startsWith(p)) ? 'active' : undefined
+                      }
+                    >
                       {l.icon}
                       <span className="side-label">{l.label}</span>
                     </NavLink>

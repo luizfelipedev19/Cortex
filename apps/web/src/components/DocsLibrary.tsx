@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ChevronRight, FilePlus2, FileText, FolderPlus, Pencil, Trash2, Upload } from 'lucide-react';
+import { ChevronRight, FilePlus2, FileText, FolderPlus, List, Pencil, Trash2, Upload } from 'lucide-react';
 import type { Folder, NoteSummary } from '@cortex/shared';
 import { ancestorsOf, folderStats } from '../lib/docsTree';
 import { EmptyState } from './EmptyState';
@@ -97,6 +97,9 @@ export function DocsLibrary({ folders, notes, current, onOpen, onAddFolder, onEd
           <button type="button" onClick={() => onAddFolder(current)}>
             <FolderPlus size={16} strokeWidth={1.75} aria-hidden="true" /> {current ? 'Nova subpasta' : 'Nova pasta'}
           </button>
+          <Link to={current ? `/notes?folderId=${current.id}` : '/notes'} className="button">
+            <List size={16} strokeWidth={1.75} aria-hidden="true" /> Ver em lista
+          </Link>
           <Link to={current ? `/notes/new?folder=${current.id}` : '/notes/new'} className="button primary">
             <FilePlus2 size={16} strokeWidth={1.75} aria-hidden="true" /> Nova página
           </Link>
