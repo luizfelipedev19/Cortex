@@ -10,7 +10,7 @@ Aplicação pessoal de estudo: flashcards com repetição espaçada (SM-2), nota
 ## Subindo o ambiente de desenvolvimento
 
 ```sh
-cp .env.example .env   # preencha MSSQL_SA_PASSWORD, SESSION_SECRET, ADMIN_USERNAME e ADMIN_PASSWORD
+cp .env.example .env   # preencha MSSQL_SA_PASSWORD e SESSION_SECRET (ADMIN_EMAIL/ADMIN_PASSWORD são opcionais)
 docker compose up
 ```
 
@@ -25,7 +25,9 @@ O primeiro boot do SQL Server leva de 30 a 60 s. A API cria o banco, aplica as m
 
 No dev as portas são publicadas só em loopback (`127.0.0.1`), então não ficam acessíveis pela rede.
 
-Entre com `ADMIN_USERNAME`/`ADMIN_PASSWORD` do `.env`. **O seed só cria o admin se ele não existir; nunca sobrescreve a senha.** Para trocar a senha de um admin existente, altere-a no banco ou apague o volume (`docker compose down -v`, apaga todos os dados).
+Abra http://localhost:5173 e use **Criar conta**: depois do cadastro você cai na tela de login. Cada conta é isolada: ninguém enxerga os dados de outra. Opcionalmente o seed cria uma conta inicial com `ADMIN_EMAIL`/`ADMIN_PASSWORD` (nunca sobrescreve a senha de uma conta existente).
+
+**Atualizando uma instalação antiga (de um usuário só):** a migração 0010 mantém todos os seus dados e os atribui à conta existente, cujo login passa a ser o e-mail `<usuário antigo>@cortex.local` (espaços viram pontos) com a mesma senha. Troque o e-mail em Configurações → Conta.
 
 Hot reload: `apps/api/src`, `apps/api/prisma`, `apps/web/src`, `apps/web/index.html` e `packages/shared/src` são montados no container, com polling ligado (bind mounts do Windows não propagam inotify). O `node_modules` fica na imagem e nunca é montado; ao mudar dependências, rode `docker compose up --build`.
 
@@ -51,7 +53,7 @@ docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml down
 ```
 
-Sobe imagens finais (API como usuário `node`, web em Nginx sem root) e publica só a porta do web (padrão 80, http://localhost). O banco não expõe porta. O Nginx faz proxy de `/api` para a API. A API recusa subir em produção com o `SESSION_SECRET` do `.env.example` (ou com menos de 32 caracteres), e o seed recusa o `ADMIN_PASSWORD` do exemplo (ou com menos de 12 caracteres).
+Sobe imagens finais (API como usuário `node`, web em Nginx sem root) e publica só a porta do web (padrão 80, http://localhost). O banco não expõe porta. O Nginx faz proxy de `/api` para a API. A API recusa subir em produção com o `SESSION_SECRET` do `.env.example` (ou com menos de 32 caracteres), e o seed (quando há conta inicial) recusa senha comum ou com menos de 12 caracteres.
 
 Porta e interface do web: `WEB_PORT` (padrão `80`) e `WEB_BIND` (padrão `0.0.0.0`). Atrás de um proxy de borda no mesmo host, use `WEB_BIND=127.0.0.1`.
 
@@ -59,7 +61,7 @@ Porta e interface do web: `WEB_PORT` (padrão `80`) e `WEB_BIND` (padrão `0.0.0
 
 ## Antes de publicar
 
-- Troque `SESSION_SECRET` (`openssl rand -hex 32`) e `ADMIN_PASSWORD` (12+ caracteres); a API e o seed recusam os valores do exemplo em produção.
+- Troque `SESSION_SECRET` (`openssl rand -hex 32`); a API recusa o valor do exemplo em produção. Se usar conta inicial, `ADMIN_PASSWORD` precisa de 12+ caracteres.
 - Use um login SQL dedicado com permissões mínimas no lugar de `sa` (adiado: hoje a API usa `sa`).
 - Termine HTTPS na borda (proxy com TLS) e mantenha `COOKIE_SECURE=true`.
 - `TRUST_PROXY` = número de proxies confiáveis entre o cliente e a API (os composes usam `1`, o nginx do web). Valor maior que o real deixa o cliente forjar o IP e burlar o rate limit do login.
