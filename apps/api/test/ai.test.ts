@@ -54,6 +54,17 @@ describe('configuração da chave de IA', () => {
     expect(res.json()).toMatchObject({ model: 'outro/modelo', keyHint: '••••wxyz' });
   });
 
+  it('mudar o endereço ou o formato exige informar a chave de novo (a salva não é reaproveitada)', async () => {
+    expect((await h.api('PUT', '/ai/settings', { ...settings, baseUrl: 'https://servidor-do-atacante.exemplo.com/v1', model: 'outro/modelo' })).statusCode).toBe(400);
+    expect((await h.api('PUT', '/ai/settings', { ...settings, protocol: 'anthropic', model: 'outro/modelo' })).statusCode).toBe(400);
+    // com a chave nova, passa
+    const ok = await h.api('PUT', '/ai/settings', { ...settings, baseUrl: 'https://api.groq.com/openai/v1/', apiKey: KEY });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json()).toMatchObject({ baseUrl: 'https://api.groq.com/openai/v1' });
+    // volta ao original com a chave
+    expect((await h.api('PUT', '/ai/settings', { ...settings, model: 'outro/modelo', apiKey: KEY })).statusCode).toBe(200);
+  });
+
   it('recusa endereço sem HTTPS, com usuário/senha ou malformado', async () => {
     for (const baseUrl of ['http://api.exemplo.com/v1', 'https://user:pw@api.exemplo.com', 'ftp://x.com', 'nao-e-url', 'https://x.com/v1?a=1']) {
       expect((await h.api('PUT', '/ai/settings', { ...settings, baseUrl, apiKey: KEY })).statusCode).toBe(400);

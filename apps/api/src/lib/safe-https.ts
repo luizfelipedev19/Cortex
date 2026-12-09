@@ -87,6 +87,13 @@ export function safePostJson(
   const payload = method === 'GET' ? Buffer.alloc(0) : Buffer.from(JSON.stringify(body));
 
   return new Promise((resolve, reject) => {
+    // Prazo total que não reinicia: o `timeout` do socket só mede ociosidade e um servidor que goteja bytes o evitaria.
+    const settle = <T>(fn: (v: T) => void) => (v: T) => {
+      clearTimeout(deadline);
+      fn(v);
+    };
+    const done = settle(resolve);
+    const fail = settle(reject);
     const req = request(
       u,
       {
@@ -102,20 +109,24 @@ export function safePostJson(
           size += c.length;
           if (size > maxBytes) {
             req.destroy();
-            reject(new SafeHttpError('too_large'));
+            fail(new SafeHttpError('too_large'));
             return;
           }
           chunks.push(c);
         });
-        res.on('end', () => resolve({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString('utf8') }));
-        res.on('error', () => reject(new SafeHttpError('network')));
+        res.on('end', () => done({ status: res.statusCode ?? 0, text: Buffer.concat(chunks).toString('utf8') }));
+        res.on('error', () => fail(new SafeHttpError('network')));
       },
     );
+    const deadline = setTimeout(() => {
+      req.destroy();
+      fail(new SafeHttpError('timeout'));
+    }, timeoutMs);
     req.on('timeout', () => {
       req.destroy();
-      reject(new SafeHttpError('timeout'));
+      fail(new SafeHttpError('timeout'));
     });
-    req.on('error', (e: Error) => reject(new SafeHttpError(e.message === 'blocked_address' ? 'blocked_address' : 'network')));
+    req.on('error', (e: Error) => fail(new SafeHttpError(e.message === 'blocked_address' ? 'blocked_address' : 'network')));
     req.end(payload);
   });
 }

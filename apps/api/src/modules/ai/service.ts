@@ -79,11 +79,15 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
 
     async saveSettings(input: SaveAiSettings): Promise<AiSettings> {
       const existing = await prisma.aiSetting.findFirst({});
-      let keyEnc = existing?.keyEnc;
+      const baseUrl = input.baseUrl.replace(/\/+$/, '');
+      // A chave guardada só serve para o endereço e o formato para os quais foi cadastrada: mudar um deles exige
+      // digitar a chave de novo (senão alguém com a sessão aberta a enviaria a um servidor próprio).
+      const sameTarget = existing && existing.baseUrl === baseUrl && existing.protocol === input.protocol;
+      let keyEnc = sameTarget ? existing.keyEnc : undefined;
       if (input.apiKey) keyEnc = box.encrypt(input.apiKey);
       if (!keyEnc) throw new AppError(400, 'api_key_required');
       const userId = currentUserId();
-      const data = { provider: input.provider, protocol: input.protocol, baseUrl: input.baseUrl.replace(/\/+$/, ''), model: input.model, keyEnc };
+      const data = { provider: input.provider, protocol: input.protocol, baseUrl, model: input.model, keyEnc };
       await prisma.aiSetting.upsert({
         where: { userId },
         create: { userId, ...data },

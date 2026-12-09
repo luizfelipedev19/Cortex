@@ -18,7 +18,7 @@ export interface AiPreset {
 
 /** Atalhos que preenchem endereço e modelo; tudo pode ser editado, e "custom" aceita qualquer endereço HTTPS público. */
 export const AI_PRESETS: readonly AiPreset[] = [
-  { id: 'nvidia', label: 'NVIDIA (NIM, gratuito)', protocol: 'openai', baseUrl: 'https://integrate.api.nvidia.com/v1', model: 'nvidia/nemotron-3-super-120b-a12b', keyUrl: 'https://build.nvidia.com' },
+  { id: 'nvidia', label: 'NVIDIA (NIM, gratuito)', protocol: 'openai', baseUrl: 'https://integrate.api.nvidia.com/v1', model: 'nvidia/nemotron-3.5-lightning-30b-a3b', keyUrl: 'https://build.nvidia.com' },
   { id: 'openai', label: 'OpenAI', protocol: 'openai', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', keyUrl: 'https://platform.openai.com/api-keys' },
   { id: 'anthropic', label: 'Anthropic (Claude)', protocol: 'anthropic', baseUrl: 'https://api.anthropic.com', model: 'claude-haiku-5-5', keyUrl: 'https://console.anthropic.com' },
   { id: 'gemini', label: 'Google Gemini', protocol: 'openai', baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-2.0-flash', keyUrl: 'https://aistudio.google.com/apikey' },
