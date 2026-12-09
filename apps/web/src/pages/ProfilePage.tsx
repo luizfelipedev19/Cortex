@@ -94,7 +94,7 @@ export function ProfilePage() {
 
       <div className="profile-head">
         <div className="profile-avatar">
-          <Avatar displayName={user.displayName} avatarVersion={user.avatarVersion} size={120} />
+          <Avatar displayName={user.displayName} avatarVersion={user.avatarVersion} size={176} />
           <button type="button" className="profile-avatar-btn" aria-label="Trocar foto de perfil" onClick={() => choose('avatar')}>
             <Camera size={18} strokeWidth={1.75} aria-hidden="true" />
           </button>

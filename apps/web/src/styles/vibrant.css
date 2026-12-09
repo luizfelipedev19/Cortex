@@ -466,6 +466,8 @@ button.danger,
 
 .profile-banner {
   position: relative;
+  width: 100%;
+  min-width: 0;
   min-height: 11rem;
   aspect-ratio: 4 / 1;
   background:
@@ -499,7 +501,7 @@ button.danger,
   flex-wrap: wrap;
   gap: 1rem 1.5rem;
   align-items: flex-start;
-  margin-top: -4.5rem;
+  margin-top: -6.5rem;
   padding-inline: 1.5rem;
 }
 
@@ -509,17 +511,17 @@ button.danger,
 }
 
 .profile-avatar .avatar {
-  border: 5px solid var(--bg);
+  border: 6px solid var(--bg);
   box-shadow: 0 6px 18px rgba(15, 37, 48, 0.2);
 }
 
 .profile-avatar-btn {
   position: absolute;
-  right: 0;
-  bottom: 0.25rem;
+  right: 0.4rem;
+  bottom: 0.6rem;
   display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.6rem;
+  height: 2.6rem;
   min-height: 0;
   padding: 0;
   place-items: center;
@@ -529,7 +531,7 @@ button.danger,
 .profile-id {
   flex: 1 1 18rem;
   min-width: 0;
-  margin-top: 4.75rem;
+  margin-top: 6.75rem;
 }
 
 .profile-id h1 {
@@ -548,14 +550,14 @@ button.danger,
 
 .profile-edit {
   flex: 1 1 22rem;
-  margin-top: 5rem;
+  margin-top: 7rem;
 }
 
 .profile-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 4.75rem;
+  margin-top: 6.75rem;
 }
 
 .profile-stats {
@@ -656,8 +658,13 @@ input[type='range'] {
 
 @media (max-width: 599px) {
   .profile-head {
-    margin-top: -3.5rem;
+    margin-top: -4.5rem;
     padding-inline: 0.75rem;
+  }
+
+  .profile-avatar .avatar {
+    width: 8.5rem !important;
+    height: 8.5rem !important;
   }
 
   .profile-id,
@@ -671,5 +678,7 @@ input[type='range'] {
 
   .profile-banner {
     min-height: 8rem;
+    aspect-ratio: auto;
+    height: 8rem;
   }
 }
