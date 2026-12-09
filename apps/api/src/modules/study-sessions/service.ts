@@ -61,6 +61,8 @@ export function createStudySessionsService(prisma: PrismaClient) {
         if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
           const row = await repo.find(input.id);
           if (row) return { session: toDto(row), created: false };
+          // O id existe, mas é de outra conta (o cliente com escopo não a enxerga): conflito, sem expor nada.
+          throw new AppError(409, 'id_conflict');
         }
         throw e;
       }

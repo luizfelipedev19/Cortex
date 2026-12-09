@@ -34,7 +34,7 @@ function attempt(app: FastifyInstance, xff: string, remoteAddress = '10.9.0.1') 
   return app.inject({
     method: 'POST',
     url: '/api/v1/auth/login',
-    payload: { username: 'nao-existe', password: 'errada' },
+    payload: { email: 'nao-existe@teste.local', password: 'errada' },
     remoteAddress,
     headers: { 'x-forwarded-for': xff },
   });

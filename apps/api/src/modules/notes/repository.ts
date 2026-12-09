@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { upsertTagIds } from '../tags/repository.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const relations = {
   topics: { select: { topicId: true } },
@@ -60,6 +61,7 @@ export function createNotesRepository(prisma: PrismaClient) {
       prisma.$transaction(async (tx) => {
         const note = await tx.note.create({
           data: {
+            userId: currentUserId(),
             title: data.title,
             bodyMd: data.bodyMd,
             folderId: data.folderId ?? null,
@@ -116,14 +118,16 @@ async function replaceRelations(
     await tx.noteTopic.deleteMany({ where: { noteId } });
     const unique = [...new Set(topicIds)];
     if (unique.length) {
-      await tx.noteTopic.createMany({ data: unique.map((topicId) => ({ noteId, topicId })) });
+      await tx.noteTopic.createMany({
+        data: unique.map((topicId) => ({ userId: currentUserId(), noteId, topicId })),
+      });
     }
   }
   if (tags) {
     await tx.noteTag.deleteMany({ where: { noteId } });
     const tagIds = await upsertTagIds(tx, tags);
     if (tagIds.length) {
-      await tx.noteTag.createMany({ data: tagIds.map((tagId) => ({ noteId, tagId })) });
+      await tx.noteTag.createMany({ data: tagIds.map((tagId) => ({ userId: currentUserId(), noteId, tagId })) });
     }
   }
 }

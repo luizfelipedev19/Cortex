@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -50,12 +51,6 @@ export const reviewRepository = {
           where: { id: { in: ids }, deletedAt: null },
           select: { id: true, type: true, frontMd: true, backMd: true },
         }),
-
-  async streakDays(db: Db): Promise<Date[]> {
-    const rows = await db.$queryRaw<{ study_day: Date }[]>`
-      SELECT DISTINCT TOP 1000 study_day FROM card_reviews ORDER BY study_day DESC`;
-    return rows.map((r) => r.study_day);
-  },
 
   findItem: (tx: Db, id: string) => tx.reviewItem.findUnique({ where: { id } }),
 };

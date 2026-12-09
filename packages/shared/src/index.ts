@@ -30,3 +30,4 @@ export * from './lib/day.js';
 export * from './lib/streak.js';
 export * from './lib/study-plan.js';
 export * from './lib/achievements.js';
+export * from './lib/password-policy.js';

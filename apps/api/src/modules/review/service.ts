@@ -14,6 +14,7 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { getSettings } from '../settings/service.js';
 import { reviewRepository as repo } from './repository.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const MAX_RESPONSE_MS = 300_000;
 
@@ -142,6 +143,7 @@ export function createReviewService(prisma: PrismaClient) {
 
         await tx.cardReview.create({
           data: {
+            userId: currentUserId(),
             cardId: item.cardId,
             reviewItemId: itemId,
             rating: body.rating,

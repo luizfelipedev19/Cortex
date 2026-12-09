@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const num = (v: unknown): number => Number(v ?? 0);
 
@@ -7,19 +8,19 @@ export const dashboardRepository = {
   async practiceMs(db: PrismaClient, studyDay: Date): Promise<number> {
     const [r] = await db.$queryRaw<{ ms: unknown }[]>(Prisma.sql`
       SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) AS ms
-      FROM question_attempts WHERE source = 'practice' AND study_day = ${studyDay}`);
+      FROM question_attempts WHERE user_id = ${currentUserId()} AND source = 'practice' AND study_day = ${studyDay}`);
     return num(r?.ms);
   },
   async examMs(db: PrismaClient, start: Date, end: Date): Promise<number> {
     const [r] = await db.$queryRaw<{ ms: unknown }[]>(Prisma.sql`
       SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) AS ms
-      FROM exams WHERE status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}`);
+      FROM exams WHERE user_id = ${currentUserId()} AND status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}`);
     return num(r?.ms);
   },
   async sessionMs(db: PrismaClient, studyDay: Date): Promise<number> {
     const [r] = await db.$queryRaw<{ s: unknown }[]>(Prisma.sql`
       SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) AS s
-      FROM study_sessions WHERE study_day = ${studyDay}`);
+      FROM study_sessions WHERE user_id = ${currentUserId()} AND study_day = ${studyDay}`);
     return num(r?.s) * 1000;
   },
 };

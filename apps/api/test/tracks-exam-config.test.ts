@@ -348,6 +348,7 @@ describe('DELETE /tracks/:id com simulados e sessões de estudo', () => {
     await h.prisma.studySession.create({
       data: {
         id: sessionId,
+        userId: h.userId,
         trackId,
         topicId,
         startedAt,

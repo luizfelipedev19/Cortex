@@ -21,6 +21,7 @@ import { deriveQuestionFields } from '../../lib/question-derived.js';
 import { resolveTopicIdSets } from '../../lib/topic-scope.js';
 import { normalizeTagName, upsertTagIds } from '../tags/repository.js';
 import { createQuestionsRepository, type ExportRow } from './repository.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const MAX_ROWS = 5000;
 const MAX_ERRORS = 200;
@@ -247,6 +248,7 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
           names.forEach((n, i) => tagId.set(n, ids[i]!));
         }
 
+        const userId = currentUserId();
         const questions: Prisma.QuestionCreateManyInput[] = [];
         const options: Prisma.QuestionOptionCreateManyInput[] = [];
         const links: Prisma.QuestionTagCreateManyInput[] = [];
@@ -256,6 +258,7 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
           const at = new Date(base + i);
           questions.push({
             id,
+            userId,
             type: e.item.type,
             statementMd: e.item.statementMd,
             explanationMd: e.item.explanationMd,
@@ -269,9 +272,9 @@ export function createQuestionsTransferService(prisma: PrismaClient) {
             createdAt: at,
             updatedAt: at,
           });
-          e.options.forEach((o, position) => options.push({ id: randomUUID(), questionId: id, position, ...o }));
+          e.options.forEach((o, position) => options.push({ id: randomUUID(), userId, questionId: id, position, ...o }));
           const own = new Set(e.item.tags.map(normalizeTagName).filter((n) => n.length > 0));
-          for (const n of own) links.push({ questionId: id, tagId: tagId.get(n)! });
+          for (const n of own) links.push({ userId, questionId: id, tagId: tagId.get(n)! });
         });
 
         for (const data of chunk(questions, QUESTION_BATCH)) await tx.question.createMany({ data });

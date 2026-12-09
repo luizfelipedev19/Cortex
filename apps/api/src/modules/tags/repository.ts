@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -17,12 +18,12 @@ export async function upsertTagIds(tx: Db, names: string[]): Promise<string[]> {
   for (const name of unique) {
     if (byName.has(name)) continue;
     try {
-      const created = await tx.tag.create({ data: { name } });
+      const created = await tx.tag.create({ data: { userId: currentUserId(), name } });
       byName.set(name, created.id);
     } catch (e) {
-      // Corrida na unique(name): outra requisição criou antes; relê.
+      // Corrida na unique(user_id, name): outra requisição criou antes; relê.
       if (!(e instanceof Prisma.PrismaClientKnownRequestError) || e.code !== 'P2002') throw e;
-      const found = await tx.tag.findUnique({ where: { name } });
+      const found = await tx.tag.findFirst({ where: { name } });
       if (!found) throw e;
       byName.set(name, found.id);
     }
@@ -45,7 +46,7 @@ export function createTagsRepository(prisma: PrismaClient) {
       // $queryRaw devolve uniqueidentifier em maiúsculas; normaliza como a busca faz.
       return prisma.$queryRaw<{ id: string; name: string }[]>`
         SELECT TOP 20 id, name FROM tags
-        WHERE name LIKE ${pattern} ESCAPE '\\'
+        WHERE user_id = ${currentUserId()} AND name LIKE ${pattern} ESCAPE '\\'
         ORDER BY name ASC`.then((rows) => rows.map((r) => ({ ...r, id: r.id.toLowerCase() })));
     },
     async remove(id: string): Promise<boolean> {

@@ -196,20 +196,20 @@ describe('POST /exams/:id/cards com verso > 20000', () => {
 describe('rate limit de POST /exams: 30/min por IP', () => {
   let app: FastifyInstance;
   let cookie: string;
-  let username: string;
+  let email: string;
   const prisma = createPrisma(config);
   const ip = `10.99.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`;
 
   beforeAll(async () => {
-    username = `t_${randomUUID().slice(0, 8)}`;
+    email = `t_${randomUUID().slice(0, 8)}@teste.local`;
     const password = `pw-${randomUUID()}`;
-    await prisma.user.create({ data: { username, passwordHash: await hash(password) } });
+    await prisma.user.create({ data: { email, displayName: 'RL', passwordHash: await hash(password) } });
     app = await buildApp(config, { prisma: createPrisma(config) });
     await app.ready();
     const login = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { username, password },
+      payload: { email, password },
       remoteAddress: `10.98.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250) + 1}`,
     });
     expect(login.statusCode).toBe(200);
@@ -218,7 +218,7 @@ describe('rate limit de POST /exams: 30/min por IP', () => {
   });
 
   afterAll(async () => {
-    await prisma.user.deleteMany({ where: { username } });
+    await prisma.user.deleteMany({ where: { email } });
     await app?.close();
     await prisma.$disconnect();
   });

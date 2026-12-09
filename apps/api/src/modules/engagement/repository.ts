@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const num = (v: unknown): number => Number(v ?? 0);
 
@@ -11,15 +12,17 @@ export interface WindowStats {
   planDone: number;
 }
 
+/** SQL manual: toda subconsulta filtra por `user_id` (o escopo automático do Prisma não cobre raw). */
 export function createEngagementRepository(prisma: PrismaClient) {
   return {
     /** Dias de estudo com revisão de card, questão respondida ou sessão registrada (mais recentes primeiro). */
     async studyDays(): Promise<Date[]> {
+      const uid = currentUserId();
       const rows = await prisma.$queryRaw<{ d: Date }[]>`
         SELECT TOP 1000 d FROM (
-          SELECT study_day AS d FROM card_reviews
-          UNION SELECT study_day FROM question_attempts
-          UNION SELECT study_day FROM study_sessions
+          SELECT study_day AS d FROM card_reviews WHERE user_id = ${uid}
+          UNION SELECT study_day FROM question_attempts WHERE user_id = ${uid}
+          UNION SELECT study_day FROM study_sessions WHERE user_id = ${uid}
         ) x ORDER BY d DESC`;
       return rows.map((r) => r.d);
     },
@@ -27,31 +30,34 @@ export function createEngagementRepository(prisma: PrismaClient) {
     async examFinishTimes(): Promise<Date[]> {
       const rows = await prisma.$queryRaw<{ t: Date }[]>`
         SELECT TOP 1000 finished_at AS t FROM exams
-        WHERE status = 'finished' AND finished_at IS NOT NULL ORDER BY finished_at DESC`;
+        WHERE user_id = ${currentUserId()} AND status = 'finished' AND finished_at IS NOT NULL
+        ORDER BY finished_at DESC`;
       return rows.map((r) => r.t);
     },
 
     async planDoneTimes(): Promise<Date[]> {
       const rows = await prisma.$queryRaw<{ t: Date }[]>`
-        SELECT TOP 1000 done_at AS t FROM plan_items WHERE done_at IS NOT NULL ORDER BY done_at DESC`;
+        SELECT TOP 1000 done_at AS t FROM plan_items
+        WHERE user_id = ${currentUserId()} AND done_at IS NOT NULL ORDER BY done_at DESC`;
       return rows.map((r) => r.t);
     },
 
     /** Totais de sempre (cards, questões, simulados, notas, plano e tempo de estudo). */
     async totals() {
+      const uid = currentUserId();
       const [r] = await prisma.$queryRaw<Record<string, unknown>[]>`
         SELECT
-          (SELECT COUNT(*) FROM card_reviews) AS reviews,
-          (SELECT COUNT(*) FROM question_attempts) AS attempts,
-          (SELECT COUNT(*) FROM question_attempts WHERE is_correct = 1) AS correct,
-          (SELECT COUNT(*) FROM exams WHERE status = 'finished') AS exams,
-          (SELECT COUNT(*) FROM exams WHERE status = 'finished' AND passed = 1) AS passed,
-          (SELECT COUNT(*) FROM notes WHERE deleted_at IS NULL) AS notes,
-          (SELECT COUNT(*) FROM plan_items WHERE done_at IS NOT NULL) AS plan_done,
-          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews) AS ms_cards,
-          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE source = 'practice') AS ms_practice,
-          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE status = 'finished') AS ms_exams,
-          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions) AS s_sessions`;
+          (SELECT COUNT(*) FROM card_reviews WHERE user_id = ${uid}) AS reviews,
+          (SELECT COUNT(*) FROM question_attempts WHERE user_id = ${uid}) AS attempts,
+          (SELECT COUNT(*) FROM question_attempts WHERE user_id = ${uid} AND is_correct = 1) AS correct,
+          (SELECT COUNT(*) FROM exams WHERE user_id = ${uid} AND status = 'finished') AS exams,
+          (SELECT COUNT(*) FROM exams WHERE user_id = ${uid} AND status = 'finished' AND passed = 1) AS passed,
+          (SELECT COUNT(*) FROM notes WHERE user_id = ${uid} AND deleted_at IS NULL) AS notes,
+          (SELECT COUNT(*) FROM plan_items WHERE user_id = ${uid} AND done_at IS NOT NULL) AS plan_done,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews WHERE user_id = ${uid}) AS ms_cards,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE user_id = ${uid} AND source = 'practice') AS ms_practice,
+          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE user_id = ${uid} AND status = 'finished') AS ms_exams,
+          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions WHERE user_id = ${uid}) AS s_sessions`;
       return {
         reviews: num(r?.reviews),
         attempts: num(r?.attempts),
@@ -66,17 +72,18 @@ export function createEngagementRepository(prisma: PrismaClient) {
 
     /** Estatísticas de uma janela de dias: [fromDay, toDay] em study_day e [start, end) em UTC. */
     async window(fromDay: Date, toDay: Date, start: Date, end: Date): Promise<WindowStats> {
+      const uid = currentUserId();
       const [r] = await prisma.$queryRaw<Record<string, unknown>[]>(Prisma.sql`
         SELECT
-          (SELECT COUNT(*) FROM card_reviews WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS reviews,
-          (SELECT COUNT(*) FROM question_attempts WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS attempts,
-          (SELECT COUNT(*) FROM question_attempts WHERE is_correct = 1 AND study_day BETWEEN ${fromDay} AND ${toDay}) AS correct,
-          (SELECT COUNT(*) FROM exams WHERE status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}) AS exams,
-          (SELECT COUNT(*) FROM plan_items WHERE done_at >= ${start} AND done_at < ${end}) AS plan_done,
-          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS ms_cards,
-          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE source = 'practice' AND study_day BETWEEN ${fromDay} AND ${toDay}) AS ms_practice,
-          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}) AS ms_exams,
-          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions WHERE study_day BETWEEN ${fromDay} AND ${toDay}) AS s_sessions`);
+          (SELECT COUNT(*) FROM card_reviews WHERE user_id = ${uid} AND study_day BETWEEN ${fromDay} AND ${toDay}) AS reviews,
+          (SELECT COUNT(*) FROM question_attempts WHERE user_id = ${uid} AND study_day BETWEEN ${fromDay} AND ${toDay}) AS attempts,
+          (SELECT COUNT(*) FROM question_attempts WHERE user_id = ${uid} AND is_correct = 1 AND study_day BETWEEN ${fromDay} AND ${toDay}) AS correct,
+          (SELECT COUNT(*) FROM exams WHERE user_id = ${uid} AND status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}) AS exams,
+          (SELECT COUNT(*) FROM plan_items WHERE user_id = ${uid} AND done_at >= ${start} AND done_at < ${end}) AS plan_done,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews WHERE user_id = ${uid} AND study_day BETWEEN ${fromDay} AND ${toDay}) AS ms_cards,
+          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE user_id = ${uid} AND source = 'practice' AND study_day BETWEEN ${fromDay} AND ${toDay}) AS ms_practice,
+          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE user_id = ${uid} AND status = 'finished' AND finished_at >= ${start} AND finished_at < ${end}) AS ms_exams,
+          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions WHERE user_id = ${uid} AND study_day BETWEEN ${fromDay} AND ${toDay}) AS s_sessions`);
       return {
         reviews: num(r?.reviews),
         attempts: num(r?.attempts),
@@ -88,6 +95,6 @@ export function createEngagementRepository(prisma: PrismaClient) {
     },
 
     storedAchievements: () => prisma.achievement.findMany(),
-    unlock: (code: string) => prisma.achievement.create({ data: { code } }),
+    unlock: (code: string) => prisma.achievement.create({ data: { code, userId: currentUserId() } }),
   };
 }

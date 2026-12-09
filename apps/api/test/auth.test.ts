@@ -23,7 +23,7 @@ const env = {
 };
 const config = loadConfig(env);
 
-const username = `t_${randomUUID().slice(0, 8)}`;
+const email = `t_${randomUUID().slice(0, 8)}@teste.local`;
 const password = `pw-${randomUUID()}`;
 let userId = '';
 let passwordHash = '';
@@ -66,7 +66,7 @@ function login(
 }
 
 async function loginOk(): Promise<string> {
-  const res = await login(app, { username, password });
+  const res = await login(app, { email, password });
   expect(res.statusCode).toBe(200);
   const c = sessionCookie(res);
   expect(c).toBeDefined();
@@ -98,26 +98,26 @@ async function makeApp(): Promise<FastifyInstance> {
 beforeAll(async () => {
   prisma = createPrisma(config);
   passwordHash = await hash(password);
-  const user = await prisma.user.create({ data: { username, passwordHash } });
+  const user = await prisma.user.create({ data: { email, displayName: 'Teste', passwordHash } });
   userId = user.id;
   app = await makeApp();
 });
 
 afterAll(async () => {
-  await prisma?.user.deleteMany({ where: { username } });
+  await prisma?.user.deleteMany({ where: { email } });
   await app?.close();
   await prisma?.$disconnect();
 });
 
 describe('POST /api/v1/auth/login', () => {
-  it('200 com credenciais corretas, devolve só {user:{id,username}}', async () => {
-    const res = await login(app, { username, password });
+  it('200 com credenciais corretas, devolve só {user:{id,email,displayName}}', async () => {
+    const res = await login(app, { email, password });
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ user: { id: userId, username } });
+    expect(res.json()).toEqual({ user: { id: userId, email, displayName: 'Teste' } });
   });
 
   it('não vaza password_hash nem campos de senha', async () => {
-    const res = await login(app, { username, password });
+    const res = await login(app, { email, password });
     expect(res.statusCode).toBe(200);
     expect(res.body).not.toContain(passwordHash);
     expect(res.body).not.toMatch(/password/i);
@@ -125,7 +125,7 @@ describe('POST /api/v1/auth/login', () => {
   });
 
   it('Set-Cookie cortex_session com HttpOnly, SameSite=Lax, Path=/ e Max-Age do TTL', async () => {
-    const res = await login(app, { username, password });
+    const res = await login(app, { email, password });
     expect(res.statusCode).toBe(200);
     const c = sessionCookie(res);
     expect(c).toBeDefined();
@@ -139,15 +139,15 @@ describe('POST /api/v1/auth/login', () => {
   });
 
   it('401 invalid_credentials com senha errada, sem cookie', async () => {
-    const res = await login(app, { username, password: `${password}x` });
+    const res = await login(app, { email, password: `${password}x` });
     expect(res.statusCode).toBe(401);
     expect(res.json()).toEqual({ error: 'invalid_credentials' });
     expect(sessionCookie(res)).toBeUndefined();
   });
 
   it('401 idêntico para usuário inexistente (sem enumeração)', async () => {
-    const wrongPass = await login(app, { username, password: 'nope-nope' });
-    const noUser = await login(app, { username: `ghost_${randomUUID().slice(0, 8)}`, password });
+    const wrongPass = await login(app, { email, password: 'nope-nope' });
+    const noUser = await login(app, { email: `ghost_${randomUUID().slice(0, 8)}@teste.local`, password });
     expect(noUser.statusCode).toBe(401);
     expect(noUser.json()).toEqual({ error: 'invalid_credentials' });
     expect(noUser.body).toBe(wrongPass.body);
@@ -155,17 +155,17 @@ describe('POST /api/v1/auth/login', () => {
   });
 
   it('senha com espaço extra não autentica', async () => {
-    const res = await login(app, { username, password: ` ${password}` });
+    const res = await login(app, { email, password: ` ${password}` });
     expect(res.statusCode).toBe(401);
   });
 
   it.each([
-    ['sem username', { password }],
-    ['sem password', { username }],
-    ['password vazio', { username, password: '' }],
-    ['username vazio', { username: '', password }],
-    ['username > 64', { username: 'u'.repeat(65), password }],
-    ['tipos errados', { username: 123, password: true }],
+    ['sem email', { password }],
+    ['sem password', { email }],
+    ['password vazio', { email, password: '' }],
+    ['email vazio', { email: '', password }],
+    ['email inválido', { email: 'sem-arroba', password }],
+    ['tipos errados', { email: 123, password: true }],
   ])('400 com body inválido: %s', async (_label, payload) => {
     const res = await login(app, payload);
     expect(res.statusCode).toBe(400);
@@ -181,18 +181,23 @@ describe('POST /api/v1/auth/login', () => {
     expect(res.statusCode).toBe(400);
   });
 
-  it('username com exatamente 64 chars é aceito pela validação (401, não 400)', async () => {
-    const res = await login(app, { username: 'u'.repeat(64), password });
-    expect(res.statusCode).toBe(401);
+  it('e-mail com caixa diferente e espaços é normalizado (mesma conta)', async () => {
+    const res = await login(app, { email: `  ${email.toUpperCase()}  `, password });
+    expect(res.statusCode).toBe(200);
+  });
+
+  it('e-mail longo demais é rejeitado na validação (400)', async () => {
+    const res = await login(app, { email: `${'a'.repeat(250)}@x.com`, password });
+    expect(res.statusCode).toBe(400);
   });
 });
 
 describe('GET /api/v1/auth/me', () => {
-  it('200 {user:{id,username}} com cookie válido', async () => {
+  it('200 {user:{id,email,displayName}} com cookie válido', async () => {
     const cookie = await loginOk();
     const res = await me(app, cookie);
     expect(res.statusCode).toBe(200);
-    expect(res.json()).toEqual({ user: { id: userId, username } });
+    expect(res.json()).toEqual({ user: { id: userId, email, displayName: 'Teste' } });
   });
 
   it('401 unauthorized sem cookie', async () => {
@@ -413,14 +418,14 @@ describe('rate limit do login', () => {
     await rl.ready();
     const ip = '192.0.2.10';
     for (let i = 1; i <= 5; i++) {
-      const res = await login(rl, { username, password: 'wrong-password' }, ip);
+      const res = await login(rl, { email, password: 'wrong-password' }, ip);
       expect(res.statusCode, `tentativa ${i}`).toBe(401);
     }
-    const sixth = await login(rl, { username, password }, ip);
+    const sixth = await login(rl, { email, password }, ip);
     expect(sixth.statusCode).toBe(429);
     expect(sessionCookie(sixth)).toBeUndefined();
 
-    const other = await login(rl, { username, password }, '192.0.2.11');
+    const other = await login(rl, { email, password }, '192.0.2.11');
     expect(other.statusCode).toBe(200);
   });
 });

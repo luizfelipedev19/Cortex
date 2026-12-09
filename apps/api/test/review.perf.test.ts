@@ -19,6 +19,7 @@ describe.runIf(process.env.PERF)('performance da fila de revisão (30k itens)', 
       await h.prisma.card.createMany({
         data: ids.map((id) => ({
           id,
+          userId: h.userId,
           type: 'basic',
           frontMd: `front ${marker}`,
           backMd: 'back',
@@ -27,6 +28,7 @@ describe.runIf(process.env.PERF)('performance da fila de revisão (30k itens)', 
       });
       await h.prisma.reviewItem.createMany({
         data: ids.map((cardId, k) => ({
+          userId: h.userId,
           cardId,
           variant: 'fwd',
           state: 'review',

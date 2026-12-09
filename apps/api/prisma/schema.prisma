@@ -9,17 +9,43 @@ datasource db {
 
 model User {
   id             String   @id @default(uuid()) @db.UniqueIdentifier
-  username       String   @unique @db.NVarChar(64)
+  email          String   @unique(map: "users_email_key") @db.NVarChar(254)
+  displayName    String   @map("display_name") @db.NVarChar(80)
   passwordHash   String   @map("password_hash") @db.NVarChar(255)
   sessionVersion Int      @default(0) @map("session_version")
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
+
+  tracks           Track[]
+  domains          Domain[]
+  topics           Topic[]
+  notes            Note[]
+  folders          Folder[]
+  noteTopics       NoteTopic[]
+  tags             Tag[]
+  noteTags         NoteTag[]
+  cardTags         CardTag[]
+  cards            Card[]
+  reviewItems      ReviewItem[]
+  cardReviews      CardReview[]
+  questions        Question[]
+  questionOptions  QuestionOption[]
+  questionTags     QuestionTag[]
+  questionAttempts QuestionAttempt[]
+  exams            Exam[]
+  examQuestions    ExamQuestion[]
+  studySessions    StudySession[]
+  settings         Setting[]
+  planItems        PlanItem[]
+  achievements     Achievement[]
 
   @@map("users")
 }
 
 model Track {
   id          String   @id @default(uuid()) @db.UniqueIdentifier
+  userId      String   @map("user_id") @db.UniqueIdentifier
+  user        User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   name        String   @db.NVarChar(200)
   description String?  @db.NVarChar(2000)
   createdAt   DateTime @default(now()) @map("created_at")
@@ -38,11 +64,14 @@ model Track {
   studySessions     StudySession[]
   planItems         PlanItem[]
 
+  @@index([userId], map: "tracks_user_id_idx")
   @@map("tracks")
 }
 
 model Domain {
   id            String   @id @default(uuid()) @db.UniqueIdentifier
+  userId        String   @map("user_id") @db.UniqueIdentifier
+  user          User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   trackId       String   @map("track_id") @db.UniqueIdentifier
   track         Track    @relation(fields: [trackId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   name          String   @db.NVarChar(200)
@@ -53,11 +82,14 @@ model Domain {
   topics        Topic[]
 
   @@index([trackId], map: "domains_track_id_idx")
+  @@index([userId], map: "domains_user_id_idx")
   @@map("domains")
 }
 
 model Topic {
   id             String         @id @default(uuid()) @db.UniqueIdentifier
+  userId         String         @map("user_id") @db.UniqueIdentifier
+  user           User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   trackId        String         @map("track_id") @db.UniqueIdentifier
   track          Track          @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   domainId       String?        @map("domain_id") @db.UniqueIdentifier
@@ -79,11 +111,14 @@ model Topic {
   @@index([trackId, parentId], map: "topics_track_id_parent_id_idx")
   @@index([domainId], map: "topics_domain_id_idx")
   @@index([parentId], map: "topics_parent_id_idx")
+  @@index([userId], map: "topics_user_id_idx")
   @@map("topics")
 }
 
 model Note {
   id        String      @id @default(uuid()) @db.UniqueIdentifier
+  userId    String      @map("user_id") @db.UniqueIdentifier
+  user      User        @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   title     String      @db.NVarChar(200)
   bodyMd    String      @map("body_md") @db.NVarChar(Max)
   createdAt DateTime    @default(now()) @map("created_at")
@@ -99,11 +134,14 @@ model Note {
 
   @@index([deletedAt, updatedAt], map: "notes_deleted_at_updated_at_idx")
   @@index([folderId, position], map: "notes_folder_id_position_idx")
+  @@index([userId], map: "notes_user_id_idx")
   @@map("notes")
 }
 
 model Folder {
   id        String   @id @default(uuid()) @db.UniqueIdentifier
+  userId    String   @map("user_id") @db.UniqueIdentifier
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   parentId  String?  @map("parent_id") @db.UniqueIdentifier
   parent    Folder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   children  Folder[] @relation("FolderTree")
@@ -115,10 +153,13 @@ model Folder {
   notes     Note[]
 
   @@index([parentId, position], map: "folders_parent_id_position_idx")
+  @@index([userId], map: "folders_user_id_idx")
   @@map("folders")
 }
 
 model NoteTopic {
+  userId  String @map("user_id") @db.UniqueIdentifier
+  user    User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   noteId  String @map("note_id") @db.UniqueIdentifier
   note    Note   @relation(fields: [noteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   topicId String @map("topic_id") @db.UniqueIdentifier
@@ -126,20 +167,26 @@ model NoteTopic {
 
   @@id([noteId, topicId])
   @@index([topicId], map: "note_topics_topic_id_idx")
+  @@index([userId], map: "note_topics_user_id_idx")
   @@map("note_topics")
 }
 
 model Tag {
   id        String        @id @default(uuid()) @db.UniqueIdentifier
-  name      String        @unique(map: "tags_name_key") @db.NVarChar(64)
+  userId    String        @map("user_id") @db.UniqueIdentifier
+  user      User          @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name      String        @db.NVarChar(64)
   notes     NoteTag[]
   cards     CardTag[]
   questions QuestionTag[]
 
+  @@unique([userId, name], map: "tags_user_id_name_key")
   @@map("tags")
 }
 
 model NoteTag {
+  userId String @map("user_id") @db.UniqueIdentifier
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   noteId String @map("note_id") @db.UniqueIdentifier
   note   Note   @relation(fields: [noteId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   tagId  String @map("tag_id") @db.UniqueIdentifier
@@ -147,10 +194,13 @@ model NoteTag {
 
   @@id([noteId, tagId])
   @@index([tagId], map: "note_tags_tag_id_idx")
+  @@index([userId], map: "note_tags_user_id_idx")
   @@map("note_tags")
 }
 
 model CardTag {
+  userId String @map("user_id") @db.UniqueIdentifier
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   cardId String @map("card_id") @db.UniqueIdentifier
   card   Card   @relation(fields: [cardId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   tagId  String @map("tag_id") @db.UniqueIdentifier
@@ -158,37 +208,43 @@ model CardTag {
 
   @@id([cardId, tagId])
   @@index([tagId], map: "card_tags_tag_id_idx")
+  @@index([userId], map: "card_tags_user_id_idx")
   @@map("card_tags")
 }
 
 model Card {
-  id            String         @id @default(uuid()) @db.UniqueIdentifier
-  type          String         @default("basic") @db.NVarChar(16)
-  frontMd       String         @map("front_md") @db.NVarChar(Max)
-  backMd        String         @map("back_md") @db.NVarChar(Max)
-  preview       String         @db.NVarChar(200)
-  noteId        String?        @map("note_id") @db.UniqueIdentifier
-  note          Note?          @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  topicId       String?        @map("topic_id") @db.UniqueIdentifier
-  topic         Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  sourceQuestionId String?     @map("source_question_id") @db.UniqueIdentifier
-  createdAt     DateTime       @default(now()) @map("created_at")
-  updatedAt     DateTime       @updatedAt @map("updated_at")
-  deletedAt     DateTime?      @map("deleted_at")
-  items         ReviewItem[]
-  reviews       CardReview[]
-  tags          CardTag[]
-  examQuestions ExamQuestion[]
+  id               String         @id @default(uuid()) @db.UniqueIdentifier
+  userId           String         @map("user_id") @db.UniqueIdentifier
+  user             User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  type             String         @default("basic") @db.NVarChar(16)
+  frontMd          String         @map("front_md") @db.NVarChar(Max)
+  backMd           String         @map("back_md") @db.NVarChar(Max)
+  preview          String         @db.NVarChar(200)
+  noteId           String?        @map("note_id") @db.UniqueIdentifier
+  note             Note?          @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  topicId          String?        @map("topic_id") @db.UniqueIdentifier
+  topic            Topic?         @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  sourceQuestionId String?        @map("source_question_id") @db.UniqueIdentifier
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  deletedAt        DateTime?      @map("deleted_at")
+  items            ReviewItem[]
+  reviews          CardReview[]
+  tags             CardTag[]
+  examQuestions    ExamQuestion[]
 
   @@index([deletedAt, createdAt], map: "cards_deleted_at_created_at_idx")
   @@index([noteId], map: "cards_note_id_idx")
   @@index([topicId], map: "cards_topic_id_idx")
   @@index([sourceQuestionId], map: "cards_source_question_id_idx")
+  @@index([userId], map: "cards_user_id_idx")
   @@map("cards")
 }
 
 model ReviewItem {
   id             String       @id @default(uuid()) @db.UniqueIdentifier
+  userId         String       @map("user_id") @db.UniqueIdentifier
+  user           User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   cardId         String       @map("card_id") @db.UniqueIdentifier
   card           Card         @relation(fields: [cardId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   variant        String       @db.NVarChar(8)
@@ -205,11 +261,14 @@ model ReviewItem {
 
   @@unique([cardId, variant], map: "review_items_card_id_variant_key")
   @@index([state, deletedAt, nextReview], map: "review_items_state_deleted_at_next_review_idx")
+  @@index([userId], map: "review_items_user_id_idx")
   @@map("review_items")
 }
 
 model CardReview {
   id             String     @id @default(uuid()) @db.UniqueIdentifier
+  userId         String     @map("user_id") @db.UniqueIdentifier
+  user           User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   cardId         String     @map("card_id") @db.UniqueIdentifier
   card           Card       @relation(fields: [cardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   reviewItemId   String     @map("review_item_id") @db.UniqueIdentifier
@@ -226,11 +285,14 @@ model CardReview {
   @@index([reviewItemId], map: "card_reviews_review_item_id_idx")
   @@index([studyDay, wasNew, responseMs], map: "card_reviews_study_day_was_new_response_ms_idx")
   @@index([reviewedAt], map: "card_reviews_reviewed_at_idx")
+  @@index([userId], map: "card_reviews_user_id_idx")
   @@map("card_reviews")
 }
 
 model Question {
   id            String            @id @default(uuid()) @db.UniqueIdentifier
+  userId        String            @map("user_id") @db.UniqueIdentifier
+  user          User              @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   type          String            @db.NVarChar(16)
   statementMd   String            @map("statement_md") @db.NVarChar(Max)
   explanationMd String            @default("") @map("explanation_md") @db.NVarChar(Max)
@@ -259,11 +321,14 @@ model Question {
   @@index([topicId], map: "questions_topic_id_idx")
   @@index([noteId], map: "questions_note_id_idx")
   @@index([statementHash], map: "questions_statement_hash_idx")
+  @@index([userId], map: "questions_user_id_idx")
   @@map("questions")
 }
 
 model QuestionOption {
   id         String    @id @default(uuid()) @db.UniqueIdentifier
+  userId     String    @map("user_id") @db.UniqueIdentifier
+  user       User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   questionId String    @map("question_id") @db.UniqueIdentifier
   question   Question  @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   position   Int
@@ -273,10 +338,13 @@ model QuestionOption {
   deletedAt  DateTime? @map("deleted_at")
 
   @@index([questionId], map: "question_options_question_id_idx")
+  @@index([userId], map: "question_options_user_id_idx")
   @@map("question_options")
 }
 
 model QuestionTag {
+  userId     String   @map("user_id") @db.UniqueIdentifier
+  user       User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   questionId String   @map("question_id") @db.UniqueIdentifier
   question   Question @relation(fields: [questionId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   tagId      String   @map("tag_id") @db.UniqueIdentifier
@@ -284,11 +352,14 @@ model QuestionTag {
 
   @@id([questionId, tagId])
   @@index([tagId], map: "question_tags_tag_id_idx")
+  @@index([userId], map: "question_tags_user_id_idx")
   @@map("question_tags")
 }
 
 model QuestionAttempt {
   id                String   @id @db.UniqueIdentifier
+  userId            String   @map("user_id") @db.UniqueIdentifier
+  user              User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   questionId        String   @map("question_id") @db.UniqueIdentifier
   question          Question @relation(fields: [questionId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   source            String   @default("practice") @db.NVarChar(16)
@@ -303,11 +374,14 @@ model QuestionAttempt {
   @@index([questionId, answeredAt], map: "question_attempts_question_id_answered_at_idx")
   @@index([answeredAt], map: "question_attempts_answered_at_idx")
   @@index([studyDay], map: "question_attempts_study_day_idx")
+  @@index([userId], map: "question_attempts_user_id_idx")
   @@map("question_attempts")
 }
 
 model Exam {
   id            String         @id @db.UniqueIdentifier
+  userId        String         @map("user_id") @db.UniqueIdentifier
+  user          User           @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   trackId       String         @map("track_id") @db.UniqueIdentifier
   track         Track          @relation(fields: [trackId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   mode          String         @db.NVarChar(16)
@@ -333,11 +407,14 @@ model Exam {
   questions     ExamQuestion[]
 
   @@index([trackId, status, finishedAt], map: "exams_track_id_status_finished_at_idx")
+  @@index([userId], map: "exams_user_id_idx")
   @@map("exams")
 }
 
 model ExamQuestion {
   id                String    @id @db.UniqueIdentifier
+  userId            String    @map("user_id") @db.UniqueIdentifier
+  user              User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   examId            String    @map("exam_id") @db.UniqueIdentifier
   exam              Exam      @relation(fields: [examId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   position          Int
@@ -358,11 +435,14 @@ model ExamQuestion {
   card              Card?     @relation(fields: [cardId], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@unique([examId, position], map: "exam_questions_exam_id_position_key")
+  @@index([userId], map: "exam_questions_user_id_idx")
   @@map("exam_questions")
 }
 
 model StudySession {
   id        String   @id @db.UniqueIdentifier
+  userId    String   @map("user_id") @db.UniqueIdentifier
+  user      User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   trackId   String   @map("track_id") @db.UniqueIdentifier
   // NoAction (fallback do ADR 0004): Cascade + SetNull em topic = múltiplos caminhos a partir de tracks.
   track     Track    @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
@@ -377,18 +457,24 @@ model StudySession {
   @@index([trackId, studyDay], map: "study_sessions_track_id_study_day_idx")
   @@index([studyDay], map: "study_sessions_study_day_idx")
   @@index([topicId], map: "study_sessions_topic_id_idx")
+  @@index([userId], map: "study_sessions_user_id_idx")
   @@map("study_sessions")
 }
 
 model Setting {
-  key   String @id @db.NVarChar(64)
-  value String @db.NVarChar(4000)
+  key    String @db.NVarChar(64)
+  userId String @map("user_id") @db.UniqueIdentifier
+  user   User   @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  value  String @db.NVarChar(4000)
 
+  @@id([userId, key])
   @@map("settings")
 }
 
 model PlanItem {
   id        String    @id @default(uuid()) @db.UniqueIdentifier
+  userId    String    @map("user_id") @db.UniqueIdentifier
+  user      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   trackId   String    @map("track_id") @db.UniqueIdentifier
   track     Track     @relation(fields: [trackId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   date      DateTime  @db.Date
@@ -402,12 +488,16 @@ model PlanItem {
 
   @@index([trackId, date], map: "plan_items_track_id_date_idx")
   @@index([date], map: "plan_items_date_idx")
+  @@index([userId], map: "plan_items_user_id_idx")
   @@map("plan_items")
 }
 
 model Achievement {
-  code       String   @id @db.NVarChar(64)
+  code       String   @db.NVarChar(64)
+  userId     String   @map("user_id") @db.UniqueIdentifier
+  user       User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   unlockedAt DateTime @default(now()) @map("unlocked_at")
 
+  @@id([userId, code])
   @@map("achievements")
 }

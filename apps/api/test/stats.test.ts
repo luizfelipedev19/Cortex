@@ -90,6 +90,7 @@ async function attempts(questionId: string, results: boolean[], source = 'practi
     await h.prisma.questionAttempt.create({
       data: {
         id: randomUUID(),
+        userId: h.userId,
         questionId,
         source,
         questionVersion: 1,
@@ -251,6 +252,7 @@ describe('GET /stats/tracks/:id/progress', () => {
       await h.prisma.topic.createMany({
         data: Array.from({ length: Math.min(200, 2001 - i) }, (_, k) => ({
           id: randomUUID(),
+          userId: h.userId,
           trackId: big,
           name: `bulk ${fx.sfx} ${i + k}`,
         })),
@@ -274,6 +276,7 @@ describe('GET /stats/tracks/:id/exams', () => {
     h.prisma.exam.create({
       data: {
         id: randomUUID(),
+        userId: h.userId,
         trackId,
         mode: 'custom',
         configJson: '{}',

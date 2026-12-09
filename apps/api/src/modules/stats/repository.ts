@@ -1,5 +1,6 @@
 import { MATURE_INTERVAL_DAYS } from '@cortex/shared';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 export interface QuestionAgg {
   topicId: string;
@@ -74,11 +75,11 @@ export function createStatsRepository(prisma: PrismaClient) {
             FROM question_attempts qa
             JOIN questions q2 ON q2.id = qa.question_id
             JOIN topics t2 ON t2.id = q2.topic_id
-            WHERE t2.track_id = ${trackId}
+            WHERE t2.track_id = ${trackId} AND qa.user_id = ${currentUserId()}
           ) r
           GROUP BY r.question_id
         ) x ON x.question_id = q.id
-        WHERE t.track_id = ${trackId}
+        WHERE t.track_id = ${trackId} AND t.user_id = ${currentUserId()}
         GROUP BY t.id`);
       return rows.map((r) => ({
         topicId: r.topicId.toLowerCase(),
@@ -103,7 +104,7 @@ export function createStatsRepository(prisma: PrismaClient) {
         FROM topics t
         JOIN cards c ON c.topic_id = t.id AND c.deleted_at IS NULL
         JOIN review_items ri ON ri.card_id = c.id AND ri.deleted_at IS NULL
-        WHERE t.track_id = ${trackId}
+        WHERE t.track_id = ${trackId} AND t.user_id = ${currentUserId()}
         GROUP BY t.id`);
       return rows.map((r) => ({
         topicId: r.topicId.toLowerCase(),
@@ -119,7 +120,7 @@ export function createStatsRepository(prisma: PrismaClient) {
         SELECT t.id AS topicId, SUM(CAST(s.duration_s AS bigint)) AS seconds
         FROM topics t
         JOIN study_sessions s ON s.topic_id = t.id
-        WHERE t.track_id = ${trackId}
+        WHERE t.track_id = ${trackId} AND t.user_id = ${currentUserId()}
         GROUP BY t.id`);
       return rows.map((r) => ({ topicId: r.topicId.toLowerCase(), studyMs: Number(r.seconds) * 1000 }));
     },

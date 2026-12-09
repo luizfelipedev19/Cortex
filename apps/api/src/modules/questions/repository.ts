@@ -2,6 +2,7 @@ import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { isDeadlockOrSerialization } from '../../lib/db-errors.js';
 import { AppError } from '../../lib/errors.js';
 import { upsertTagIds } from '../tags/repository.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -124,7 +125,9 @@ async function replaceTags(tx: Prisma.TransactionClient, questionId: string, tag
   await tx.questionTag.deleteMany({ where: { questionId } });
   const tagIds = await upsertTagIds(tx, tags);
   if (tagIds.length) {
-    await tx.questionTag.createMany({ data: tagIds.map((tagId) => ({ questionId, tagId })) });
+    await tx.questionTag.createMany({
+      data: tagIds.map((tagId) => ({ userId: currentUserId(), questionId, tagId })),
+    });
   }
 }
 
@@ -200,10 +203,10 @@ export function createQuestionsRepository(prisma: PrismaClient) {
     ) =>
       prisma.$transaction(async (tx) => {
         await checkLinks(tx);
-        const q = await tx.question.create({ data });
+        const q = await tx.question.create({ data: { ...data, userId: currentUserId() } });
         if (options.length) {
           await tx.questionOption.createMany({
-            data: options.map((o, position) => ({ questionId: q.id, position, ...o })),
+            data: options.map((o, position) => ({ userId: currentUserId(), questionId: q.id, position, ...o })),
           });
         }
         await replaceTags(tx, q.id, tags);
@@ -217,7 +220,7 @@ export function createQuestionsRepository(prisma: PrismaClient) {
     ) =>
       prisma.$transaction(async (tx) => {
         // Serializa PATCHes da mesma questão: sem o lock, dois partem do mesmo estado de opções e o resultado mistura os dois.
-        await tx.$queryRaw`SELECT id FROM questions WITH (UPDLOCK, ROWLOCK) WHERE id = ${id}`;
+        await tx.$queryRaw`SELECT id FROM questions WITH (UPDLOCK, ROWLOCK) WHERE id = ${id} AND user_id = ${currentUserId()}`;
         const current = await findDetail(tx, id);
         if (!current) return false;
         const plan = await build(current, tx);
@@ -248,7 +251,7 @@ export function createQuestionsRepository(prisma: PrismaClient) {
           }
           if (opts.create.length) {
             await tx.questionOption.createMany({
-              data: opts.create.map((o) => ({ questionId: id, ...o })),
+              data: opts.create.map((o) => ({ userId: currentUserId(), questionId: id, ...o })),
             });
           }
         }
@@ -325,7 +328,8 @@ export function createQuestionsRepository(prisma: PrismaClient) {
 
     findAttempt: (db: Db, id: string) => db.questionAttempt.findUnique({ where: { id } }),
 
-    insertAttempt: (db: Db, data: AttemptData) => db.questionAttempt.create({ data }),
+    insertAttempt: (db: Db, data: AttemptData) =>
+      db.questionAttempt.create({ data: { ...data, userId: currentUserId() } }),
   };
 }
 

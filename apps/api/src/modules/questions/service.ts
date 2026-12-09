@@ -386,6 +386,8 @@ export function createQuestionsService(prisma: PrismaClient) {
         if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
           const existing = await repo.findAttempt(prisma, input.attemptId);
           if (existing) return { result: await replay(existing, questionId), created: false };
+          // O id é de outra conta (invisível para este cliente): conflito, sem expor nada.
+          throw new AppError(409, 'attempt_conflict');
         }
         throw e;
       }

@@ -4,6 +4,7 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { getSettings } from '../settings/service.js';
 import { createStatsService } from '../stats/service.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const asDate = (d: string) => new Date(`${d}T00:00:00.000Z`);
 
@@ -94,6 +95,7 @@ export function createPlanService(prisma: PrismaClient) {
         if (fresh.length) {
           await tx.planItem.createMany({
             data: fresh.map((i) => ({
+              userId: currentUserId(),
               trackId,
               date: asDate(i.date),
               kind: i.kind,

@@ -150,10 +150,13 @@ export async function readSettings(h: Harness): Promise<Settings> {
 
 /** Snapshot das linhas de `settings` (globais) para restaurar exatamente no fim. */
 export async function snapshotSettings(h: Harness): Promise<() => Promise<void>> {
-  const rows = await h.prisma.setting.findMany({ select: { key: true, value: true } });
+  const rows = await h.prisma.setting.findMany({
+    where: { userId: h.userId },
+    select: { userId: true, key: true, value: true },
+  });
   return async () => {
     await h.prisma.$transaction([
-      h.prisma.setting.deleteMany({}),
+      h.prisma.setting.deleteMany({ where: { userId: h.userId } }),
       h.prisma.setting.createMany({ data: rows }),
     ]);
   };

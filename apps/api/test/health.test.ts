@@ -32,6 +32,9 @@ describe('GET /health', () => {
 
   it('503 quando o banco falha', async () => {
     const fake = {
+      $extends() {
+        return fake;
+      },
       $queryRaw: async () => {
         throw new Error('db down');
       },

@@ -6,18 +6,21 @@ import type { Harness } from './helpers/session.js';
 
 // settings é global e compartilhado: guardamos as linhas originais e restauramos no fim.
 let h: Harness;
-let snapshot: Array<{ key: string; value: string }> = [];
+let snapshot: Array<{ userId: string; key: string; value: string }> = [];
 
 async function restoreSnapshot(): Promise<void> {
   await h.prisma.$transaction([
-    h.prisma.setting.deleteMany({}),
+    h.prisma.setting.deleteMany({ where: { userId: h.userId } }),
     h.prisma.setting.createMany({ data: snapshot }),
   ]);
 }
 
 beforeAll(async () => {
   h = await setupHarness();
-  snapshot = await h.prisma.setting.findMany({ select: { key: true, value: true } });
+  snapshot = await h.prisma.setting.findMany({
+    where: { userId: h.userId },
+    select: { userId: true, key: true, value: true },
+  });
 });
 
 afterAll(async () => {
@@ -59,7 +62,7 @@ describe('GET /settings', () => {
   it('sem nenhuma chave gravada → defaults do ADR', async () => {
     // Janela curta: outros arquivos podem ler settings em paralelo; restauramos no finally.
     try {
-      await h.prisma.setting.deleteMany({});
+      await h.prisma.setting.deleteMany({ where: { userId: h.userId } });
       const s = await getSettings();
       expect(s).toEqual({
         dailyNewLimit: 20,
@@ -78,7 +81,7 @@ describe('GET /settings', () => {
 
   it('chave ausente cai no default; as presentes são respeitadas', async () => {
     try {
-      await h.prisma.setting.deleteMany({});
+      await h.prisma.setting.deleteMany({ where: { userId: h.userId } });
       const res = await h.api('PATCH', '/settings', { dailyNewLimit: 33 });
       expect(res.statusCode).toBe(200);
       expect(await getSettings()).toEqual({ ...DEFAULT_SETTINGS, dailyNewLimit: 33 });

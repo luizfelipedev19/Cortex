@@ -13,7 +13,7 @@ export const healthRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (_req, reply) => {
       try {
-        await app.prisma.$queryRaw`SELECT 1`;
+        await app.prismaRoot.$queryRaw`SELECT 1`;
         return { status: 'ok' as const, db: 'up' as const };
       } catch (err) {
         app.log.error({ err }, 'health check: banco indisponível');

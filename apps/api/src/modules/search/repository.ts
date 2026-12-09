@@ -1,4 +1,5 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 export interface SearchParams {
   q: string;
@@ -50,7 +51,7 @@ export function createSearchRepository(prisma: PrismaClient) {
       ),
       ...(p.tag
         ? [
-            Prisma.sql`EXISTS (SELECT 1 FROM note_tags x JOIN tags t ON t.id = x.tag_id WHERE x.note_id = n.id AND t.name = ${p.tag})`,
+            Prisma.sql`EXISTS (SELECT 1 FROM note_tags x JOIN tags t ON t.id = x.tag_id WHERE x.note_id = n.id AND t.name = ${p.tag} AND t.user_id = ${currentUserId()})`,
           ]
         : []),
     ];
@@ -60,7 +61,7 @@ export function createSearchRepository(prisma: PrismaClient) {
         n.updated_at AS updated_at
       FROM notes n
       CROSS APPLY (SELECT ${posOf(Prisma.sql`n.body_md`, p)} AS pos) pb
-      WHERE n.deleted_at IS NULL
+      WHERE n.user_id = ${currentUserId()} AND n.deleted_at IS NULL
         AND (${like(Prisma.sql`n.title`, p)} OR ${like(Prisma.sql`n.body_md`, p)})
         ${filters.length ? Prisma.sql`AND ${Prisma.join(filters, ' AND ')}` : Prisma.empty}`;
   }
@@ -70,7 +71,7 @@ export function createSearchRepository(prisma: PrismaClient) {
       ...p.topicIdSets.map((ids) => topicFilter(ids, Prisma.sql`c.topic_id`)),
       ...(p.tag
         ? [
-            Prisma.sql`EXISTS (SELECT 1 FROM card_tags x JOIN tags t ON t.id = x.tag_id WHERE x.card_id = c.id AND t.name = ${p.tag})`,
+            Prisma.sql`EXISTS (SELECT 1 FROM card_tags x JOIN tags t ON t.id = x.tag_id WHERE x.card_id = c.id AND t.name = ${p.tag} AND t.user_id = ${currentUserId()})`,
           ]
         : []),
     ];
@@ -83,7 +84,7 @@ export function createSearchRepository(prisma: PrismaClient) {
       FROM cards c
       CROSS APPLY (SELECT ${posOf(Prisma.sql`c.front_md`, p)} AS pos) pf
       CROSS APPLY (SELECT ${posOf(Prisma.sql`c.back_md`, p)} AS pos) pk
-      WHERE c.deleted_at IS NULL
+      WHERE c.user_id = ${currentUserId()} AND c.deleted_at IS NULL
         AND (${like(Prisma.sql`c.front_md`, p)} OR ${like(Prisma.sql`c.back_md`, p)})
         ${filters.length ? Prisma.sql`AND ${Prisma.join(filters, ' AND ')}` : Prisma.empty}`;
   }
@@ -93,7 +94,7 @@ export function createSearchRepository(prisma: PrismaClient) {
       ...p.topicIdSets.map((ids) => topicFilter(ids, Prisma.sql`q.topic_id`)),
       ...(p.tag
         ? [
-            Prisma.sql`EXISTS (SELECT 1 FROM question_tags x JOIN tags t ON t.id = x.tag_id WHERE x.question_id = q.id AND t.name = ${p.tag})`,
+            Prisma.sql`EXISTS (SELECT 1 FROM question_tags x JOIN tags t ON t.id = x.tag_id WHERE x.question_id = q.id AND t.name = ${p.tag} AND t.user_id = ${currentUserId()})`,
           ]
         : []),
     ];
@@ -104,7 +105,7 @@ export function createSearchRepository(prisma: PrismaClient) {
         q.updated_at AS updated_at
       FROM questions q
       CROSS APPLY (SELECT ${posOf(Prisma.sql`q.statement_md`, p)} AS pos) ps
-      WHERE q.deleted_at IS NULL
+      WHERE q.user_id = ${currentUserId()} AND q.deleted_at IS NULL
         AND q.search_text COLLATE Latin1_General_BIN2 LIKE ${p.questionPattern} ESCAPE '\\'
         ${filters.length ? Prisma.sql`AND ${Prisma.join(filters, ' AND ')}` : Prisma.empty}`;
   }

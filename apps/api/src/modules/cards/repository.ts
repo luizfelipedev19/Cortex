@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
 import { upsertTagIds } from '../tags/repository.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const itemSelect = { id: true, variant: true, state: true, nextReview: true } as const;
 
@@ -128,6 +129,7 @@ export function createCardsRepository(prisma: PrismaClient) {
         if (created.length) {
           await tx.reviewItem.createMany({
             data: created.map((variant) => ({
+              userId: currentUserId(),
               cardId: id,
               variant,
               state: lockedState ?? 'new',
@@ -222,6 +224,7 @@ export async function insertCardTx(
 ): Promise<string> {
   const card = await tx.card.create({
     data: {
+      userId: currentUserId(),
       type: data.type,
       frontMd: data.frontMd,
       backMd: data.backMd,
@@ -234,11 +237,14 @@ export async function insertCardTx(
   // Card novo: não há tags a apagar. `tagIds` (já resolvidos) evita o upsert por card em chamadas em lote.
   const tagIds = data.tagIds ?? (await upsertTagIds(tx, data.tags ?? []));
   if (tagIds.length) {
-    await tx.cardTag.createMany({ data: tagIds.map((tagId) => ({ cardId: card.id, tagId })) });
+    await tx.cardTag.createMany({
+      data: tagIds.map((tagId) => ({ userId: currentUserId(), cardId: card.id, tagId })),
+    });
   }
   const now = new Date();
   await tx.reviewItem.createMany({
     data: data.variants.map((variant) => ({
+      userId: currentUserId(),
       cardId: card.id,
       variant,
       state: 'new',
@@ -252,6 +258,6 @@ async function replaceTags(tx: Prisma.TransactionClient, cardId: string, tags: s
   await tx.cardTag.deleteMany({ where: { cardId } });
   const tagIds = await upsertTagIds(tx, tags);
   if (tagIds.length) {
-    await tx.cardTag.createMany({ data: tagIds.map((tagId) => ({ cardId, tagId })) });
+    await tx.cardTag.createMany({ data: tagIds.map((tagId) => ({ userId: currentUserId(), cardId, tagId })) });
   }
 }

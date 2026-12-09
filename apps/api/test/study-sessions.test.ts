@@ -245,7 +245,7 @@ describe('dashboard: studyGoal', () => {
     const studyDay = new Date(`${day}T00:00:00Z`);
     const attempt = (source: string, responseMs: number | null) =>
       h.prisma.questionAttempt.create({
-        data: { id: randomUUID(), questionId: q.id, source, questionVersion: 1, isCorrect: true, responseMs, studyDay },
+        data: { id: randomUUID(), userId: h.userId, questionId: q.id, source, questionVersion: 1, isCorrect: true, responseMs, studyDay },
       });
     await attempt('practice', 5000);
     await attempt('exam', 99_000);
@@ -257,6 +257,7 @@ describe('dashboard: studyGoal', () => {
     await h.prisma.exam.create({
       data: {
         id: randomUUID(),
+        userId: h.userId,
         trackId,
         mode: 'custom',
         configJson: '{}',

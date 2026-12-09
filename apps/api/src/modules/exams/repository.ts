@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import { isDeadlockOrSerialization, isPoolExhausted } from '../../lib/db-errors.js';
 import { AppError } from '../../lib/errors.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 export type Db = PrismaClient | Prisma.TransactionClient;
 
@@ -73,11 +74,11 @@ export function createExamsRepository(prisma: PrismaClient) {
       prisma.$transaction(fn, { timeout: 30_000 }),
 
     lockExam: (tx: Prisma.TransactionClient, id: string) =>
-      tx.$queryRaw`SELECT id FROM exams WITH (UPDLOCK, ROWLOCK) WHERE id = ${id}`,
+      tx.$queryRaw`SELECT id FROM exams WITH (UPDLOCK, ROWLOCK) WHERE id = ${id} AND user_id = ${currentUserId()}`,
 
     // HOLDLOCK: segura o lock até o fim da tx, serializando criações concorrentes na mesma trilha.
     async lockTrack(tx: Prisma.TransactionClient, id: string): Promise<boolean> {
-      const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM tracks WITH (UPDLOCK, HOLDLOCK) WHERE id = ${id}`;
+      const rows = await tx.$queryRaw<{ id: string }[]>`SELECT id FROM tracks WITH (UPDLOCK, HOLDLOCK) WHERE id = ${id} AND user_id = ${currentUserId()}`;
       return rows.length > 0;
     },
 
@@ -149,8 +150,10 @@ export function createExamsRepository(prisma: PrismaClient) {
         await db.examQuestion.updateMany({ where: { id: { in: part } }, data: { isCorrect } });
       }
     },
-    insertAttempts: async (db: Db, rows: Prisma.QuestionAttemptCreateManyInput[]) => {
-      for (const part of chunk(rows)) await db.questionAttempt.createMany({ data: part });
+    insertAttempts: async (db: Db, rows: Omit<Prisma.QuestionAttemptCreateManyInput, 'userId'>[]) => {
+      for (const part of chunk(rows)) {
+        await db.questionAttempt.createMany({ data: part.map((r) => ({ ...r, userId: currentUserId() })) });
+      }
     },
 
     findTrack: (db: Db, id: string) =>
@@ -182,10 +185,11 @@ export function createExamsRepository(prisma: PrismaClient) {
           FROM question_attempts qa
           JOIN questions q2 ON q2.id = qa.question_id
           JOIN topics t2 ON t2.id = q2.topic_id
-          WHERE t2.track_id = ${f.trackId}
+          WHERE t2.track_id = ${f.trackId} AND qa.user_id = ${currentUserId()}
           GROUP BY qa.question_id
         ) a ON a.question_id = q.id
         WHERE t.track_id = ${f.trackId}
+          AND q.user_id = ${currentUserId()} AND t.user_id = ${currentUserId()}
           AND q.deleted_at IS NULL
           AND q.type <> 'essay'
           ${difficulty}
@@ -213,9 +217,10 @@ export function createExamsRepository(prisma: PrismaClient) {
       return out;
     },
 
-    insertExam: (db: Db, data: Prisma.ExamUncheckedCreateInput) => db.exam.create({ data }),
+    insertExam: (db: Db, data: Omit<Prisma.ExamUncheckedCreateInput, 'userId'>) =>
+      db.exam.create({ data: { ...data, userId: currentUserId() } }),
     insertItems: async (db: Db, rows: NewExamQuestion[]) => {
-      for (const part of chunk(rows)) await db.examQuestion.createMany({ data: part });
+      for (const part of chunk(rows)) await db.examQuestion.createMany({ data: part.map((r) => ({ ...r, userId: currentUserId() })) });
     },
 
     // Texto ao vivo: inclui opções soft-deleted presentes no snapshot.

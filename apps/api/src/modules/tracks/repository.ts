@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const withDomains = {
   domains: { orderBy: [{ position: 'asc' }, { name: 'asc' }] },
@@ -7,7 +8,7 @@ const withDomains = {
 type Tx = Prisma.TransactionClient;
 
 const lockTrack = (tx: Tx, id: string) =>
-  tx.$queryRaw<{ id: string }[]>`SELECT id FROM tracks WITH (UPDLOCK, HOLDLOCK) WHERE id = ${id}`;
+  tx.$queryRaw<{ id: string }[]>`SELECT id FROM tracks WITH (UPDLOCK, HOLDLOCK) WHERE id = ${id} AND user_id = ${currentUserId()}`;
 
 async function lockAndFind(tx: Tx, id: string) {
   if ((await lockTrack(tx, id)).length === 0) return null;
@@ -20,7 +21,7 @@ export function createTracksRepository(prisma: PrismaClient) {
       prisma.track.findMany({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }], include: withDomains }),
     findById: (id: string) => prisma.track.findUnique({ where: { id }, include: withDomains }),
     create: (data: { name: string; description?: string | null }) =>
-      prisma.track.create({ data, include: withDomains }),
+      prisma.track.create({ data: { ...data, userId: currentUserId() }, include: withDomains }),
     // Lê, valida e grava na MESMA tx com a linha travada: PATCHes concorrentes não validam sobre valores velhos.
     // `build` recebe a trilha atual e devolve os dados (ou lança). null = trilha não existe.
     update: (
@@ -51,7 +52,7 @@ export function createTracksRepository(prisma: PrismaClient) {
     countDomains: (trackId: string) => prisma.domain.count({ where: { trackId } }),
     findDomain: (id: string) => prisma.domain.findUnique({ where: { id } }),
     createDomain: (data: { trackId: string; name: string; weightPercent: number; position: number }) =>
-      prisma.domain.create({ data }),
+      prisma.domain.create({ data: { ...data, userId: currentUserId() } }),
     updateDomain: (id: string, data: { name?: string; weightPercent?: number }) =>
       prisma.domain.update({ where: { id }, data }),
     deleteDomain: (id: string) => prisma.domain.delete({ where: { id } }),

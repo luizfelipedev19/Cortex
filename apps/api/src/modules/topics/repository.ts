@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from '../../generated/prisma/client.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 const topicSelect = {
   id: true,
@@ -30,7 +31,7 @@ export function createTopicsRepository(prisma: PrismaClient | Prisma.Transaction
       parentId: string | null;
       name: string;
       position: number;
-    }) => prisma.topic.create({ data, select: topicSelect }),
+    }) => prisma.topic.create({ data: { ...data, userId: currentUserId() }, select: topicSelect }),
     update: (
       id: string,
       data: {

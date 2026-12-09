@@ -2,10 +2,14 @@ import fp from 'fastify-plugin';
 import { PrismaMssql } from '@prisma/adapter-mssql';
 import { PrismaClient } from '../generated/prisma/client.js';
 import type { Config } from '../config.js';
+import { withTenantScope } from '../lib/tenant-prisma.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
+    /** Cliente com escopo de usuário: é o único que os módulos de dados devem usar. */
     prisma: PrismaClient;
+    /** Cliente sem escopo: só para autenticação (tabela de usuários), exclusão de conta e saúde. */
+    prismaRoot: PrismaClient;
   }
 }
 
@@ -31,10 +35,11 @@ interface DbOptions {
 
 export const dbPlugin = fp<DbOptions>(
   async (app, { config, prisma }) => {
-    const client = prisma ?? createPrisma(config);
-    app.decorate('prisma', client);
+    const root = prisma ?? createPrisma(config);
+    app.decorate('prismaRoot', root);
+    app.decorate('prisma', withTenantScope(root));
     app.addHook('onClose', async () => {
-      await client.$disconnect();
+      await root.$disconnect();
     });
   },
   { name: 'db' },

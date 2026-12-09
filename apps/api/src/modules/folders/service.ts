@@ -2,6 +2,7 @@ import { MAX_FOLDER_DEPTH } from '@cortex/shared';
 import type { CreateFolder, Folder, UpdateFolder } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
+import { currentUserId } from '../../lib/tenant.js';
 
 type Row = { id: string; parentId: string | null; name: string; position: number; color: string | null };
 
@@ -58,6 +59,7 @@ export function createFoldersService(prisma: PrismaClient) {
       const last = await prisma.folder.aggregate({ where: { parentId }, _max: { position: true } });
       const created = await prisma.folder.create({
         data: {
+          userId: currentUserId(),
           name: input.name,
           parentId,
           color: input.color ?? null,

@@ -17,7 +17,7 @@ import {
 import type { CsvDelimiter, ImportReport, QuestionDetail } from '@cortex/shared';
 import { buildApp } from '../src/app.js';
 import { createPrisma } from '../src/plugins/db.js';
-import { config, expectIso, setupHarness } from './helpers/session.js';
+import { config, deleteTestUser, expectIso, setupHarness } from './helpers/session.js';
 import type { Harness } from './helpers/session.js';
 import { Fixtures, qs } from './helpers/fixtures.js';
 
@@ -1646,23 +1646,24 @@ describe('IDA E VOLTA (export → import numa segunda trilha)', () => {
 
 describe('rate limit do import (10/min)', () => {
   let rl: FastifyInstance | undefined;
-  const username = `t_rl_${randomUUID().slice(0, 8)}`;
+  const email = `t_rl_${randomUUID().slice(0, 8)}@teste.local`;
 
   afterAll(async () => {
     await rl?.close();
-    await h?.prisma.user.deleteMany({ where: { username } });
+    const owner = await h?.prisma.user.findUnique({ where: { email } });
+    if (owner) await deleteTestUser(h.prisma, owner.id);
   });
 
   it('11 requisições rápidas do mesmo cliente → a 11ª dá 429; nada gravado', async () => {
     const password = `pw-${randomUUID()}`;
-    await h.prisma.user.create({ data: { username, passwordHash: await hash(password) } });
+    await h.prisma.user.create({ data: { email, displayName: 'RL', passwordHash: await hash(password) } });
     rl = await buildApp(config, { prisma: createPrisma(config) });
     await rl.ready();
     const ip = '192.0.2.77';
     const login = await rl.inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { username, password },
+      payload: { email, password },
       remoteAddress: '192.0.2.78',
     });
     expect(login.statusCode).toBe(200);
@@ -1670,10 +1671,19 @@ describe('rate limit do import (10/min)', () => {
     expect(c).toBeDefined();
     const cookie = `cortex_session=${encodeURIComponent(c!.value)}`;
 
+    // Esta conta é outra pessoa: precisa da própria trilha (a de `h` é invisível para ela).
+    const own = await rl.inject({
+      method: 'POST',
+      url: '/api/v1/tracks',
+      payload: { name: `rl-${randomUUID()}` },
+      remoteAddress: '192.0.2.79',
+      headers: { cookie },
+    });
+    expect(own.statusCode).toBe(201);
     const m = marker();
     const payload = {
       format: 'json',
-      trackId: trackA,
+      trackId: own.json().id as string,
       content: jsonDoc([essay(`${m} rl`)]),
       dryRun: true,
     };
