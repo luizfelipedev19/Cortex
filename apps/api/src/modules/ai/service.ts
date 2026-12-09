@@ -135,7 +135,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         'Seja preciso e objetivo; a explicação deve ensinar. Não repita questões.\n' +
         `Devolva: {"questions":[...]}${material}`;
 
-      const raw = await completeJson(cfg, QUESTION_SYSTEM, user, 4000);
+      const raw = await completeJson(cfg, QUESTION_SYSTEM, user, 6000);
       const list = listFrom(raw, ['questions', 'questoes', 'questões', 'items', 'data']);
       const drafts: CreateQuestion[] = [];
       let dropped = 0;

@@ -44,7 +44,8 @@ function textFromOpenAi(data: unknown): string | null {
     if (Array.isArray(v)) return v.map((p) => (typeof p === 'string' ? p : typeof (p as { text?: unknown })?.text === 'string' ? (p as { text: string }).text : '')).join('');
     return '';
   };
-  const text = parts(msg.content).trim() || parts(msg.reasoning_content).trim() || parts(msg.reasoning).trim();
+  // Só o `content`: o raciocínio do modelo (reasoning_content) não é a resposta e nunca deve ser lido como tal.
+  const text = parts(msg.content).replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
   return text || null;
 }
 
@@ -53,7 +54,11 @@ function describeShape(data: unknown): string {
   const d = data as { choices?: { finish_reason?: unknown; message?: Record<string, unknown> }[]; error?: unknown };
   const c = d?.choices?.[0];
   if (!c) return `sem "choices" (campos: ${Object.keys(d ?? {}).slice(0, 6).join(', ') || 'nenhum'})`;
-  return `sem texto na mensagem (finish_reason: ${String(c.finish_reason ?? '?')}; campos: ${Object.keys(c.message ?? {}).slice(0, 6).join(', ') || 'nenhum'})`;
+  const cut = c.finish_reason === 'length';
+  return (
+    `sem texto na resposta (finish_reason: ${String(c.finish_reason ?? '?')}; campos: ${Object.keys(c.message ?? {}).slice(0, 6).join(', ') || 'nenhum'})` +
+    (cut ? '. O modelo gastou o limite de texto raciocinando: use um modelo sem raciocínio, como mistralai/mistral-large-4-1t-a52b' : '')
+  );
 }
 
 function textFromAnthropic(data: unknown): string | null {
@@ -143,17 +148,17 @@ export async function listModels(cfg: AiConfig): Promise<string[]> {
 
 /** Tira cercas de código e texto solto em volta do JSON que o modelo devolveu. */
 export function extractJson(text: string): unknown {
-  const cleaned = text.replace(/```(?:json)?/gi, '');
+  const cleaned = text.replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```(?:json)?/gi, '');
   // Trecho da resposta para a pessoa ver o que veio (é texto do próprio modelo, sem a chave).
   const peek = `início da resposta: “${cleaned.trim().slice(0, 140).replace(/\s+/g, ' ')}”`;
   const starts = [cleaned.indexOf('{'), cleaned.indexOf('[')].filter((i) => i >= 0);
-  if (starts.length === 0) throw new AppError(502, 'ai_bad_response', `a IA não devolveu JSON (${peek})`);
+  if (starts.length === 0) throw new AppError(502, 'ai_bad_response', `a IA não devolveu JSON (${peek}). Se o início parece raciocínio ("thinking process"), o modelo é de raciocínio: use um sem raciocínio, como mistralai/mistral-large-4-1t-a52b`);
   const start = Math.min(...starts);
   const end = Math.max(cleaned.lastIndexOf('}'), cleaned.lastIndexOf(']'));
   if (end <= start) throw new AppError(502, 'ai_bad_response', `JSON incompleto, talvez cortado (${peek})`);
   try {
     return JSON.parse(cleaned.slice(start, end + 1));
   } catch {
-    throw new AppError(502, 'ai_bad_response', `JSON inválido, talvez cortado (${peek})`);
+    throw new AppError(502, 'ai_bad_response', `JSON inválido, talvez cortado (${peek}). Se o início parece raciocínio ("thinking process"), o modelo é de raciocínio: use um sem raciocínio, como mistralai/mistral-large-4-1t-a52b`);
   }
 }
