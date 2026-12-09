@@ -29,7 +29,7 @@ function providerReason(text: string, apiKey: string): string | undefined {
 function failFromStatus(status: number, text: string, apiKey: string): never {
   if (status === 401 || status === 403) throw new AppError(502, 'ai_auth');
   if (status === 404) throw new AppError(502, 'ai_model_not_found', providerReason(text, apiKey));
-  if (status === 429) throw new AppError(502, 'ai_rate_limited');
+  if (status === 429) throw new AppError(502, 'ai_rate_limited', providerReason(text, apiKey));
   if (status >= 400 && status < 500) throw new AppError(502, 'ai_bad_request', providerReason(text, apiKey));
   throw new AppError(502, 'ai_provider_error');
 }
