@@ -8,7 +8,10 @@ export function baseName(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, '').trim() || 'Documento importado';
 }
 
-async function docxToMarkdown(file: File): Promise<string> {
+/** Prefixo dos marcadores de imagem do Word; viram URLs reais só ao salvar (ver `uploadPendingImages`). */
+export const PENDING_IMAGE = 'pending-image:';
+
+async function docxToMarkdown(file: File, images?: Map<string, Blob>): Promise<string> {
   // Bibliotecas pesadas só carregam quando o usuário importa algo.
   const [{ default: mammoth }, { default: TurndownService }, { gfm }] = await Promise.all([
     import('mammoth/mammoth.browser'),
@@ -17,13 +20,23 @@ async function docxToMarkdown(file: File): Promise<string> {
   ]);
   const { value: html } = await mammoth.convertToHtml(
     { arrayBuffer: await file.arrayBuffer() },
-    // Imagens embutidas não são importadas (o Markdown do Cortex não renderiza data: URIs).
-    { convertImage: mammoth.images.imgElement(() => Promise.resolve({ src: '' })) },
+    // Sem `images`, as imagens são descartadas. Com ele, ficam na memória até a pessoa confirmar o salvamento.
+    {
+      convertImage: mammoth.images.imgElement(async (image) => {
+        if (!images) return { src: '' };
+        const id = String(images.size + 1);
+        images.set(id, new Blob([await image.readAsArrayBuffer()], { type: image.contentType }));
+        return { src: `${PENDING_IMAGE}${id}` };
+      }),
+    },
   );
   const td = new TurndownService({ headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced' });
   td.use(gfm);
-  td.addRule('semImagens', { filter: 'img', replacement: () => '' });
-  return td.turndown(html.replace(/<img[^>]*>/g, ''));
+  if (!images) {
+    td.addRule('semImagens', { filter: 'img', replacement: () => '' });
+    return td.turndown(html.replace(/<img[^>]*>/g, ''));
+  }
+  return td.turndown(html);
 }
 
 async function pdfToMd(file: File): Promise<string> {
@@ -64,13 +77,13 @@ export function kindOf(fileName: string): ImportKind | null {
 }
 
 /** Converte o arquivo em capítulos (um por título de nível 1). Lança Error com mensagem legível. */
-export async function convertFile(file: File): Promise<Chapter[]> {
+export async function convertFile(file: File, images?: Map<string, Blob>): Promise<Chapter[]> {
   const kind = kindOf(file.name);
   if (!kind) throw new Error('Formato não suportado. Use .docx, .pdf, .md ou .txt.');
   if (file.size > 30 * 1024 * 1024) throw new Error('Arquivo grande demais (máximo de 30 MB).');
   let markdown: string;
   try {
-    markdown = kind === 'docx' ? await docxToMarkdown(file) : kind === 'pdf' ? await pdfToMd(file) : await file.text();
+    markdown = kind === 'docx' ? await docxToMarkdown(file, images) : kind === 'pdf' ? await pdfToMd(file) : await file.text();
   } catch (err) {
     console.error('Falha ao converter', file.name, err instanceof Error ? `${err.name}: ${err.message}` : err);
     throw new Error('Não foi possível ler o arquivo. Ele pode estar corrompido ou protegido por senha.');

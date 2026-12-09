@@ -16,6 +16,12 @@ const TYPES = {
     b.length > 12 && b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP',
 } as const;
 
+/** O tipo declarado é aceito e bate com os primeiros bytes? (não confiamos no cabeçalho) */
+export function isValidImage(contentType: string, body: Buffer): boolean {
+  const check = TYPES[contentType as ImageType];
+  return !!check && check(body);
+}
+
 export type ImageType = keyof typeof TYPES;
 export const IMAGE_TYPES = Object.keys(TYPES) as ImageType[];
 

@@ -9,6 +9,7 @@ import { authErrorText } from '../lib/authForm';
 
 interface LoginState {
   registered?: boolean;
+  reset?: boolean;
   email?: string;
 }
 
@@ -47,6 +48,11 @@ export function LoginPage() {
         {state.registered && !error && (
           <p className="success" role="status">
             Conta criada! Agora entre com o seu e-mail e a sua senha.
+          </p>
+        )}
+        {state.reset && !error && (
+          <p className="success" role="status">
+            Senha alterada! Entre com a nova senha.
           </p>
         )}
         {error && (
@@ -107,6 +113,9 @@ export function LoginPage() {
           <LogIn size={18} strokeWidth={1.75} aria-hidden="true" />
           {submitting ? 'Entrando…' : 'Entrar'}
         </button>
+        <p className="auth-alt">
+          <Link to="/forgot-password">Esqueci minha senha</Link>
+        </p>
         <p className="auth-alt">
           Ainda não tem conta? <Link to="/register">Criar conta</Link>
         </p>

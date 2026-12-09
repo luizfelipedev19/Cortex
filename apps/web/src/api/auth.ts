@@ -14,3 +14,9 @@ export async function updateProfile(body: UpdateProfileBody): Promise<PublicUser
 export const changePassword = (body: ChangePasswordBody) => apiFetch<void>(`${base}/password`, json('POST', body));
 
 export const deleteAccount = (password: string) => apiFetch<void>(`${base}/me/delete`, json('POST', { password }));
+
+export const verifyEmail = (token: string) => apiFetch<void>(`${base}/verify-email`, json('POST', { token }));
+export const resendVerification = () => apiFetch<void>(`${base}/resend-verification`, { method: 'POST' });
+export const forgotPassword = (email: string) => apiFetch<void>(`${base}/forgot-password`, json('POST', { email }));
+export const resetPassword = (token: string, password: string) =>
+  apiFetch<void>(`${base}/reset-password`, json('POST', { token, password }));

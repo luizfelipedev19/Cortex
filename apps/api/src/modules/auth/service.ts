@@ -1,7 +1,10 @@
+import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
+import { checkPassword } from '@cortex/shared';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import type { Config } from '../../config.js';
 import { AppError } from '../../lib/errors.js';
+import type { Mailer } from '../../lib/mailer.js';
 import { hashPassword, verifyPassword } from '../../lib/password.js';
 import { createAuthRepository } from './repository.js';
 
@@ -14,6 +17,7 @@ export interface SessionUser {
   headline: string | null;
   avatarVersion: number;
   bannerVersion: number;
+  emailVerified: boolean;
 }
 
 const uuid = z.uuid();
@@ -71,7 +75,19 @@ export class LoginThrottle {
 }
 
 /** `prisma` aqui é o cliente SEM escopo de usuário (ver createAuthRepository). */
-export function createAuthService(prisma: PrismaClient, config: Config) {
+const VERIFY_TTL_MS = 48 * 3600_000;
+const RESET_TTL_MS = 60 * 60_000;
+/** Pedidos de redefinição para a mesma conta: no máximo um por minuto (evita usar o site para encher a caixa de alguém). */
+const RESET_COOLDOWN_MS = 60_000;
+
+const hashToken = (raw: string) => createHash('sha256').update(raw).digest('hex');
+
+export function createAuthService(
+  prisma: PrismaClient,
+  config: Config,
+  mailer: Mailer = { send: async () => {} },
+  log: { warn: (o: object, m: string) => void } = { warn: () => {} },
+) {
   const repo = createAuthRepository(prisma);
   const originThrottle = new LoginThrottle(10, 15 * 60_000);
   const accountThrottle = new LoginThrottle(100, 15 * 60_000);
@@ -82,14 +98,36 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
     const exp = Math.floor(Date.now() / 1000) + config.SESSION_TTL_HOURS * 3600;
     return `${u.id}.${u.sessionVersion}.${exp}`;
   };
-  const toUser = (u: SessionUser): SessionUser => ({
+  const toUser = (u: Omit<SessionUser, 'emailVerified'> & { emailVerifiedAt: Date | null }): SessionUser => ({
     id: u.id,
     email: u.email,
     displayName: u.displayName,
     headline: u.headline,
     avatarVersion: u.avatarVersion,
     bannerVersion: u.bannerVersion,
+    emailVerified: u.emailVerifiedAt !== null,
   });
+
+  /** Gera um link de uso único; só o hash vai para o banco. */
+  async function issueToken(user: { id: string; email: string }, kind: 'verify' | 'reset', ttlMs: number): Promise<string> {
+    const raw = randomBytes(32).toString('base64url');
+    await repo.replaceToken({ userId: user.id, kind, email: user.email, tokenHash: hashToken(raw), expiresAt: new Date(Date.now() + ttlMs) });
+    return raw;
+  }
+
+  /** Envio em segundo plano: a resposta da API não pode depender (nem revelar pelo tempo) do que aconteceu com o e-mail. */
+  function sendInBackground(job: () => Promise<void>): void {
+    void job().catch((e: unknown) => log.warn({ err: e instanceof Error ? e.message : String(e) }, 'falha ao enviar e-mail'));
+  }
+
+  async function sendVerification(user: { id: string; email: string; displayName: string }): Promise<void> {
+    const token = await issueToken(user, 'verify', VERIFY_TTL_MS);
+    await mailer.send({
+      to: user.email,
+      subject: 'Confirme seu e-mail no Cortex',
+      text: `Olá, ${user.displayName}!\n\nConfirme seu e-mail para proteger sua conta:\n${config.APP_URL}/verify-email?token=${token}\n\nO link vale por 48 horas. Se você não criou uma conta no Cortex, ignore esta mensagem.`,
+    });
+  }
 
   async function confirmPassword(userId: string, password: string): Promise<void> {
     const user = await repo.findById(userId);
@@ -103,7 +141,9 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
       if (await repo.findByEmail(input.email)) throw new AppError(409, 'email_taken');
       const passwordHash = await hashPassword(input.password);
       try {
-        return toUser(await repo.create({ email: input.email, displayName: input.displayName, passwordHash }));
+        const created = await repo.create({ email: input.email, displayName: input.displayName, passwordHash });
+        sendInBackground(() => sendVerification(created));
+        return toUser(created);
       } catch (e) {
         // Dois cadastros simultâneos com o mesmo e-mail: o índice único decide.
         if (isUniqueViolation(e)) throw new AppError(409, 'email_taken');
@@ -175,17 +215,65 @@ export function createAuthService(prisma: PrismaClient, config: Config) {
           // Texto vazio apaga a frase.
           headline: patch.headline === undefined ? undefined : patch.headline?.trim() || null,
           email: emailChanged ? patch.email : undefined,
+          // Endereço novo: volta a ser não confirmado até a pessoa abrir o link enviado a ele.
+          emailVerifiedAt: emailChanged ? null : undefined,
         });
         if (!emailChanged) return { user: toUser(updated), cookieValue: null };
         // Trocar o e-mail encerra as demais sessões (como a troca de senha): quem retomou a conta é barrado.
         await repo.bumpSessionVersion(userId);
         const fresh = await repo.findSessionById(userId);
         if (!fresh) throw new AppError(401, 'unauthorized');
+        sendInBackground(() => sendVerification(updated));
         return { user: toUser(fresh), cookieValue: cookieFor(fresh) };
       } catch (e) {
         if (isUniqueViolation(e)) throw new AppError(409, 'email_taken');
         throw e;
       }
+    },
+
+    /** Reenvia o link de confirmação da conta logada (o limite de uso fica na rota). */
+    async resendVerification(userId: string): Promise<void> {
+      const user = await repo.findById(userId);
+      if (!user || user.emailVerifiedAt) return;
+      sendInBackground(() => sendVerification(user));
+    },
+
+    /** Confirma o e-mail. Link inválido, usado, vencido ou de um endereço antigo dá o mesmo erro. */
+    async verifyEmail(token: string): Promise<void> {
+      const row = await repo.findToken(hashToken(token), 'verify');
+      const user = row ? await repo.findById(row.userId) : null;
+      if (!row || !user || user.email !== row.email || !(await repo.consumeToken(row.id))) {
+        throw new AppError(400, 'invalid_token');
+      }
+      await repo.markVerified(user.id);
+    },
+
+    /** Sempre responde igual, exista ou não a conta (não revela quem tem cadastro). */
+    async forgotPassword(email: string): Promise<void> {
+      const user = await repo.findByEmail(email);
+      if (!user) return;
+      const last = await repo.latestTokenAt(user.id, 'reset');
+      if (last && Date.now() - last.getTime() < RESET_COOLDOWN_MS) return;
+      sendInBackground(async () => {
+        const token = await issueToken(user, 'reset', RESET_TTL_MS);
+        await mailer.send({
+          to: user.email,
+          subject: 'Redefinir sua senha do Cortex',
+          text: `Olá, ${user.displayName}!\n\nPara escolher uma nova senha, abra:\n${config.APP_URL}/reset-password?token=${token}\n\nO link vale por 1 hora e só funciona uma vez. Se não foi você, ignore esta mensagem: sua senha continua a mesma.`,
+        });
+      });
+    },
+
+    /** Define a nova senha, encerra todas as sessões abertas e consome o link. */
+    async resetPassword(token: string, newPassword: string): Promise<void> {
+      const row = await repo.findToken(hashToken(token), 'reset');
+      const user = row ? await repo.findById(row.userId) : null;
+      if (!row || !user || user.email !== row.email) throw new AppError(400, 'invalid_token');
+      if (checkPassword(newPassword, user.email)) throw new AppError(400, 'weak_password');
+      if (!(await repo.consumeToken(row.id))) throw new AppError(400, 'invalid_token');
+      await repo.setPassword(user.id, await hashPassword(newPassword));
+      // Abriu o link na própria caixa de entrada: isso também prova que o e-mail é dela.
+      if (!user.emailVerifiedAt) await repo.markVerified(user.id);
     },
 
     async deleteAccount(userId: string, password: string): Promise<void> {

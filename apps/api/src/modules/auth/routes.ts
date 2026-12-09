@@ -3,7 +3,10 @@ import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
   changePasswordBodySchema,
   deleteAccountBodySchema,
+  forgotPasswordBodySchema,
   registerBodySchema,
+  resetPasswordBodySchema,
+  verifyEmailBodySchema,
   updateProfileBodySchema,
 } from '@cortex/shared';
 import type { Config } from '../../config.js';
@@ -105,6 +108,56 @@ export const authRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app,
       );
       const { value, ...opts } = sessionCookie(cookieValue);
       return reply.setCookie(SESSION_COOKIE, value, opts).code(204).send();
+    },
+  );
+
+  // Os links chegam por e-mail e valem uma vez. Erros iguais para link inválido, usado ou vencido.
+  app.post(
+    '/auth/verify-email',
+    {
+      config: { public: true, rateLimit: { max: 10, timeWindow: '1 minute' } },
+      schema: { body: verifyEmailBodySchema, response: { 204: z.undefined(), 400: err } },
+    },
+    async (req, reply) => {
+      await app.authService.verifyEmail(req.body.token);
+      return reply.code(204).send();
+    },
+  );
+
+  app.post(
+    '/auth/resend-verification',
+    {
+      config: { rateLimit: { max: 3, timeWindow: '1 hour' } },
+      schema: { response: { 204: z.undefined() } },
+    },
+    async (req, reply) => {
+      await app.authService.resendVerification(req.user!.id);
+      return reply.code(204).send();
+    },
+  );
+
+  // Resposta idêntica exista ou não a conta: não revela quem tem cadastro.
+  app.post(
+    '/auth/forgot-password',
+    {
+      config: { public: true, rateLimit: { max: 5, timeWindow: '1 hour' } },
+      schema: { body: forgotPasswordBodySchema, response: { 204: z.undefined(), 429: err } },
+    },
+    async (req, reply) => {
+      await app.authService.forgotPassword(req.body.email);
+      return reply.code(204).send();
+    },
+  );
+
+  app.post(
+    '/auth/reset-password',
+    {
+      config: { public: true, rateLimit: { max: 10, timeWindow: '1 hour' } },
+      schema: { body: resetPasswordBodySchema, response: { 204: z.undefined(), 400: err, 429: err } },
+    },
+    async (req, reply) => {
+      await app.authService.resetPassword(req.body.token, req.body.password);
+      return reply.code(204).send();
     },
   );
 

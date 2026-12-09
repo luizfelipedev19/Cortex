@@ -2,6 +2,7 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Avatar } from './Avatar';
 import { EngagementLayer } from './EngagementLayer';
+import { VerifyEmailBanner } from './VerifyEmailBanner';
 import {
   ArrowLeft,
   CalendarDays,
@@ -276,6 +277,7 @@ export function Layout() {
           </div>
         )}
         <main id="conteudo" className="content" tabIndex={-1}>
+          {!focus && <VerifyEmailBanner />}
           {!focus && <EngagementLayer />}
           <div key={pathname} className="route">
             <Suspense fallback={<Loading />}>

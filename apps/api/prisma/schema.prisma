@@ -16,6 +16,7 @@ model User {
   bannerVersion  Int      @default(0) @map("banner_version")
   passwordHash   String   @map("password_hash") @db.NVarChar(255)
   sessionVersion Int      @default(0) @map("session_version")
+  emailVerifiedAt DateTime? @map("email_verified_at")
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
@@ -42,6 +43,8 @@ model User {
   planItems        PlanItem[]
   achievements     Achievement[]
   images           UserImage[]
+  noteImages       NoteImage[]
+  emailTokens      EmailToken[]
 
   @@map("users")
 }
@@ -506,6 +509,36 @@ model Achievement {
 
   @@id([userId, code])
   @@map("achievements")
+}
+
+/// Links de uso único enviados por e-mail (confirmar o endereço, redefinir a senha). Só o hash fica guardado.
+model EmailToken {
+  id        String    @id @default(uuid()) @db.UniqueIdentifier
+  userId    String    @map("user_id") @db.UniqueIdentifier
+  user      User      @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  kind      String    @db.NVarChar(10)
+  /// E-mail ao qual o link foi enviado: se a conta trocar de endereço, o link antigo deixa de valer.
+  email     String    @db.NVarChar(254)
+  tokenHash String    @unique(map: "email_tokens_token_hash_key") @map("token_hash") @db.NVarChar(64)
+  expiresAt DateTime  @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, kind], map: "email_tokens_user_id_kind_idx")
+  @@map("email_tokens")
+}
+
+/// Imagens coladas nas notas (Markdown aponta para /api/v1/note-images/:id). Só o dono lê.
+model NoteImage {
+  id          String   @id @default(uuid()) @db.UniqueIdentifier
+  userId      String   @map("user_id") @db.UniqueIdentifier
+  user        User     @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  contentType String   @map("content_type") @db.NVarChar(32)
+  data        Bytes    @db.VarBinary(Max)
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([userId], map: "note_images_user_id_idx")
+  @@map("note_images")
 }
 
 model UserImage {

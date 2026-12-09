@@ -44,6 +44,12 @@ export const updateProfileBodySchema = z.object({
   currentPassword: z.string().min(1).max(256).optional(),
 });
 
+/** Links enviados por e-mail: 32 bytes em base64url (43 caracteres). */
+const tokenSchema = z.string().min(20).max(100).regex(/^[A-Za-z0-9_-]+$/);
+export const verifyEmailBodySchema = z.object({ token: tokenSchema });
+export const forgotPasswordBodySchema = z.object({ email: emailSchema });
+export const resetPasswordBodySchema = z.object({ token: tokenSchema, password: newPasswordSchema });
+
 export const deleteAccountBodySchema = z.object({ password: z.string().min(1).max(256) });
 
 export const publicUserSchema = z.object({
@@ -54,6 +60,8 @@ export const publicUserSchema = z.object({
   /** 0 = sem imagem; muda a cada troca (serve de cache-buster na URL). */
   avatarVersion: z.number().int(),
   bannerVersion: z.number().int(),
+  /** O e-mail foi confirmado pelo link enviado a ele. */
+  emailVerified: z.boolean(),
 });
 
 export const authUserResponseSchema = z.object({ user: publicUserSchema });

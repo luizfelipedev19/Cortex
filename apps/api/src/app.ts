@@ -9,6 +9,7 @@ import type { Config } from './config.js';
 import { dbPlugin } from './plugins/db.js';
 import { securityPlugin } from './plugins/security.js';
 import { swaggerPlugin } from './plugins/swagger.js';
+import type { Mailer } from './lib/mailer.js';
 import { authPlugin } from './plugins/auth.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { healthRoutes } from './modules/health/routes.js';
@@ -18,6 +19,7 @@ import { tagsRoutes } from './modules/tags/routes.js';
 import { engagementRoutes } from './modules/engagement/routes.js';
 import { foldersRoutes } from './modules/folders/routes.js';
 import { planRoutes } from './modules/plan/routes.js';
+import { noteImagesRoutes } from './modules/note-images/routes.js';
 import { profileRoutes } from './modules/profile/routes.js';
 import { notesRoutes } from './modules/notes/routes.js';
 import { settingsRoutes } from './modules/settings/routes.js';
@@ -40,7 +42,7 @@ declare module 'fastify' {
 
 export async function buildApp(
   config: Config,
-  deps: { prisma?: PrismaClient } = {},
+  deps: { prisma?: PrismaClient; mailer?: Mailer } = {},
 ): Promise<FastifyInstance> {
   const app = Fastify({
     logger: {
@@ -62,7 +64,7 @@ export async function buildApp(
   await app.register(dbPlugin, { config, prisma: deps.prisma });
 
   await app.register(errorsPlugin);
-  await app.register(authPlugin, { config });
+  await app.register(authPlugin, { config, mailer: deps.mailer });
 
   await app.register(healthRoutes);
   await app.register(authRoutes, { prefix: '/api/v1', config });
@@ -75,6 +77,7 @@ export async function buildApp(
       await api.register(planRoutes);
       await api.register(engagementRoutes);
       await api.register(profileRoutes);
+      await api.register(noteImagesRoutes);
       await api.register(notesRoutes);
       await api.register(settingsRoutes);
       await api.register(cardsRoutes);

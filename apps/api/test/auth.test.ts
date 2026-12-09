@@ -114,7 +114,7 @@ describe('POST /api/v1/auth/login', () => {
     const res = await login(app, { email, password });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      user: { id: userId, email, displayName: 'Teste', headline: null, avatarVersion: 0, bannerVersion: 0 },
+      user: { id: userId, email, displayName: 'Teste', headline: null, avatarVersion: 0, bannerVersion: 0, emailVerified: false },
     });
   });
 
@@ -200,7 +200,7 @@ describe('GET /api/v1/auth/me', () => {
     const res = await me(app, cookie);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toEqual({
-      user: { id: userId, email, displayName: 'Teste', headline: null, avatarVersion: 0, bannerVersion: 0 },
+      user: { id: userId, email, displayName: 'Teste', headline: null, avatarVersion: 0, bannerVersion: 0, emailVerified: false },
     });
   });
 

@@ -2,6 +2,7 @@ import fp from 'fastify-plugin';
 import type { FastifyRequest } from 'fastify';
 import type { Config } from '../config.js';
 import { tenantStorage } from '../lib/tenant.js';
+import { createMailer, type Mailer } from '../lib/mailer.js';
 import {
   SESSION_COOKIE,
   createAuthService,
@@ -21,10 +22,10 @@ declare module 'fastify' {
 
 const API_PREFIX = '/api/v1';
 
-export const authPlugin = fp<{ config: Config }>(
-  async (app, { config }) => {
+export const authPlugin = fp<{ config: Config; mailer?: Mailer }>(
+  async (app, { config, mailer }) => {
     // Autenticação usa o cliente sem escopo: a tabela de usuários não pertence a nenhum usuário.
-    const service = createAuthService(app.prismaRoot, config);
+    const service = createAuthService(app.prismaRoot, config, mailer ?? createMailer(config, app.log), app.log);
     app.decorate('authService', service);
     app.decorate('getSessionUser', async (request: FastifyRequest) => {
       const raw = request.cookies[SESSION_COOKIE];

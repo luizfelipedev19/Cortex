@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { createFolder } from '../api/folders';
 import { createNote } from '../api/notes';
 import { FolderSelect } from '../components/FolderSelect';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText } from '../hooks/useLoad';
+import { uploadNoteImage } from '../api/noteImages';
+import { prepareNoteImage } from '../lib/noteImage';
 import { ACCEPTED, baseName, convertFile } from '../lib/import/convert';
+import { resolvePendingImages, usesPendingImages } from '../lib/import/pendingImages';
 
 const MAX_BODY = 500_000;
 
@@ -30,14 +33,18 @@ export function DocsImportPage() {
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  // Imagens do Word ficam aqui até salvar; só então sobem (desistir não deixa nada no servidor).
+  const images = useRef(new Map<string, Blob>());
+
   async function onPick(list: FileList | null) {
     if (!list?.length) return;
     setReading(true);
     setError(null);
+    images.current = new Map();
     const out: Imported[] = [];
     for (const file of [...list]) {
       try {
-        const chapters = await convertFile(file);
+        const chapters = await convertFile(file, images.current);
         out.push({
           fileName: file.name,
           items: chapters.map((c) => ({ ...c, selected: c.bodyMd.length <= MAX_BODY })),
@@ -63,6 +70,7 @@ export function DocsImportPage() {
     setError(null);
     let done = 0;
     let firstId: string | null = null;
+    const uploaded = new Map<string, string | null>();
     try {
       for (const f of files) {
         const chosen = f.items.filter((i) => i.selected && i.title.trim());
@@ -73,9 +81,19 @@ export function DocsImportPage() {
         }
         for (const [pos, item] of chosen.entries()) {
           setProgress(`Salvando ${done + 1} de ${total}…`);
+          let bodyMd = item.bodyMd;
+          if (usesPendingImages(bodyMd)) {
+            const r = await resolvePendingImages(
+              bodyMd,
+              images.current,
+              async (b) => uploadNoteImage(await prepareNoteImage(b)),
+              uploaded,
+            );
+            bodyMd = r.md;
+          }
           const note = await createNote({
             title: item.title.trim().slice(0, 200),
-            bodyMd: item.bodyMd,
+            bodyMd,
             folderId,
             position: pos,
             topicIds: [],

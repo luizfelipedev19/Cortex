@@ -7,6 +7,7 @@ export interface UserRecord {
   headline: string | null;
   avatarVersion: number;
   bannerVersion: number;
+  emailVerifiedAt: Date | null;
   passwordHash: string;
   sessionVersion: number;
 }
@@ -14,7 +15,7 @@ export interface UserRecord {
 export type SessionRecord = Omit<UserRecord, 'passwordHash'>;
 
 // O hash só é lido no login e nas confirmações de senha; o lookup por request não o traz.
-const profile = { displayName: true, headline: true, avatarVersion: true, bannerVersion: true } as const;
+const profile = { displayName: true, headline: true, avatarVersion: true, bannerVersion: true, emailVerifiedAt: true } as const;
 const select = { id: true, email: true, ...profile, passwordHash: true, sessionVersion: true } as const;
 const sessionSelect = { id: true, email: true, ...profile, sessionVersion: true } as const;
 
@@ -30,7 +31,7 @@ export function createAuthRepository(prisma: PrismaClient) {
       prisma.user.create({ data, select: sessionSelect }),
     async update(
       id: string,
-      data: { email?: string; displayName?: string; headline?: string | null },
+      data: { email?: string; displayName?: string; headline?: string | null; emailVerifiedAt?: Date | null },
     ): Promise<SessionRecord> {
       return prisma.user.update({ where: { id }, data, select: sessionSelect });
     },
@@ -40,6 +41,26 @@ export function createAuthRepository(prisma: PrismaClient) {
         where: { id },
         data: { passwordHash, sessionVersion: { increment: 1 } },
       });
+    },
+    /** Um link por tipo: o anterior deixa de valer assim que um novo é emitido. */
+    async replaceToken(data: { userId: string; kind: string; email: string; tokenHash: string; expiresAt: Date }): Promise<void> {
+      await prisma.$transaction([
+        prisma.emailToken.deleteMany({ where: { userId: data.userId, kind: data.kind } }),
+        prisma.emailToken.create({ data }),
+      ]);
+    },
+    findToken: (tokenHash: string, kind: string) =>
+      prisma.emailToken.findFirst({ where: { tokenHash, kind, usedAt: null, expiresAt: { gt: new Date() } } }),
+    latestTokenAt: async (userId: string, kind: string): Promise<Date | null> =>
+      (await prisma.emailToken.findFirst({ where: { userId, kind }, orderBy: { createdAt: 'desc' }, select: { createdAt: true } }))
+        ?.createdAt ?? null,
+    async consumeToken(id: string): Promise<boolean> {
+      // updateMany com usedAt nulo: dois cliques simultâneos no mesmo link não passam os dois.
+      const { count } = await prisma.emailToken.updateMany({ where: { id, usedAt: null }, data: { usedAt: new Date() } });
+      return count === 1;
+    },
+    async markVerified(id: string): Promise<void> {
+      await prisma.user.update({ where: { id }, data: { emailVerifiedAt: new Date() } });
     },
     async bumpSessionVersion(id: string): Promise<void> {
       await prisma.user.update({ where: { id }, data: { sessionVersion: { increment: 1 } } });
@@ -74,7 +95,9 @@ export function createAuthRepository(prisma: PrismaClient) {
           await tx.$executeRaw`DELETE FROM topics WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM domains WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM tracks WHERE user_id = ${id}`;
+          await tx.$executeRaw`DELETE FROM email_tokens WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM user_images WHERE user_id = ${id}`;
+          await tx.$executeRaw`DELETE FROM note_images WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM settings WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM achievements WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM users WHERE id = ${id}`;

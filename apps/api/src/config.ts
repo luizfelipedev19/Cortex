@@ -60,8 +60,17 @@ export const envSchema = z
       .default('info'),
     TRUST_PROXY: trustProxyHops,
     DOCS_ENABLED: boolFlag.optional(),
+    // E-mails de confirmação e de redefinição de senha. 'log' só escreve no log da API (dev/testes).
+    MAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
+    MAIL_FROM: z.string().default('Cortex <onboarding@resend.dev>'),
+    RESEND_API_KEY: z.string().default(''),
+    // Endereço público do site: base dos links enviados por e-mail.
+    APP_URL: z.url().default('http://localhost:5173'),
   })
   .superRefine((env, ctx) => {
+    if (env.MAIL_PROVIDER === 'resend' && !env.RESEND_API_KEY) {
+      ctx.addIssue({ code: 'custom', path: ['RESEND_API_KEY'], message: 'obrigatório com MAIL_PROVIDER=resend' });
+    }
     if (env.NODE_ENV === 'production' && env.SESSION_SECRET.some((x) => EXAMPLE_SESSION_SECRETS.includes(x))) {
       ctx.addIssue({
         code: 'custom',
