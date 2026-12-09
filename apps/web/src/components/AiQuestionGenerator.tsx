@@ -8,7 +8,7 @@ import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
 import { saveQueue } from '../lib/trainQueue';
 
-type Draft = CreateQuestion & { _on: boolean };
+type Draft = CreateQuestion & { _on: boolean; _show: boolean };
 
 const DIFFS = [
   ['mixed', 'Variada'],
@@ -61,7 +61,7 @@ export function AiQuestionGenerator({ topicId }: { topicId: string }) {
         difficulty,
         types: tf ? ['single', 'true_false'] : ['single'],
       });
-      setDrafts(r.drafts.map((d) => ({ ...d, _on: true })));
+      setDrafts(r.drafts.map((d) => ({ ...d, _on: true, _show: false })));
       if (r.dropped > 0) setInfo(`${r.dropped} ${r.dropped === 1 ? 'questão veio' : 'questões vieram'} fora do formato e foi descartada.`);
     } catch (err) {
       setError(aiErrorText(err));
@@ -78,8 +78,9 @@ export function AiQuestionGenerator({ topicId }: { topicId: string }) {
     try {
       const ids: string[] = [];
       for (const d of chosen) {
-        const { _on, ...body } = d;
+        const { _on, _show, ...body } = d;
         void _on;
+        void _show;
         const created = await createQuestion({ ...body, ...(topicId ? { topicId } : {}) } as CreateQuestion);
         ids.push(created.id);
       }
@@ -97,6 +98,7 @@ export function AiQuestionGenerator({ topicId }: { topicId: string }) {
     }
   }
 
+  const reveal = (i: number) => setDrafts((d) => d.map((x, j) => (j === i ? { ...x, _show: !x._show } : x)));
   const toggle = (i: number) => setDrafts((d) => d.map((x, j) => (j === i ? { ...x, _on: !x._on } : x)));
   const selected = drafts.filter((d) => d._on).length;
 
@@ -182,14 +184,24 @@ export function AiQuestionGenerator({ topicId }: { topicId: string }) {
                 {d.type === 'single' && (
                   <ul className="ai-options">
                     {d.options.map((o, j) => (
-                      <li key={j} className={o.isCorrect ? 'ai-correct' : undefined}>
-                        {o.isCorrect ? <Check size={14} aria-label="Correta" /> : <X size={14} aria-hidden="true" />} {o.textMd}
+                      <li key={j} className={d._show && o.isCorrect ? 'ai-correct' : undefined}>
+                        {d._show ? (
+                          o.isCorrect ? <Check size={14} aria-label="Correta" /> : <X size={14} aria-hidden="true" />
+                        ) : (
+                          <span className="ai-bullet" aria-hidden="true">
+                            {String.fromCharCode(65 + j)})
+                          </span>
+                        )}{' '}
+                        {o.textMd}
                       </li>
                     ))}
                   </ul>
                 )}
-                {d.type === 'true_false' && <p className="muted">Resposta: {d.correctAnswer ? 'Verdadeiro' : 'Falso'}</p>}
-                {d.explanationMd && <p className="muted">{d.explanationMd}</p>}
+                {d.type === 'true_false' && <p className="muted">Verdadeiro ou falso?{d._show && ` Resposta: ${d.correctAnswer ? 'Verdadeiro' : 'Falso'}`}</p>}
+                {d._show && d.explanationMd && <p className="muted">{d.explanationMd}</p>}
+                <button type="button" className="ai-reveal" onClick={() => reveal(i)}>
+                  {d._show ? 'Esconder resposta' : 'Mostrar resposta'}
+                </button>
               </li>
             ))}
           </ul>

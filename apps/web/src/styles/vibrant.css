@@ -1330,3 +1330,10 @@ ul.page-grid {
   border-radius: 14px;
   border: 2px solid var(--border, #e5e5e5);
 }
+.ai-bullet {
+  font-weight: 700;
+  min-width: 1.2rem;
+}
+.ai-reveal {
+  justify-self: start;
+}
