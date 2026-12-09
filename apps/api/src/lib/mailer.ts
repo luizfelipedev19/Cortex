@@ -31,7 +31,9 @@ export function createMailer(config: Config, log: FastifyBaseLogger): Mailer {
   }
   return {
     async send(msg) {
-      log.info({ to: msg.to, subject: msg.subject, text: msg.text }, 'e-mail (provedor "log": não foi enviado)');
+      // Em produção o corpo (que traz o link de acesso) não vai para o log.
+      const body = config.NODE_ENV === 'production' ? {} : { text: msg.text };
+      log.info({ to: msg.to, subject: msg.subject, ...body }, 'e-mail (provedor "log": não foi enviado)');
     },
   };
 }

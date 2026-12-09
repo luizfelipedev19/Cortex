@@ -36,11 +36,11 @@ export function createAuthRepository(prisma: PrismaClient) {
       return prisma.user.update({ where: { id }, data, select: sessionSelect });
     },
     async setPassword(id: string, passwordHash: string): Promise<void> {
-      // Trocar a senha encerra as sessões abertas em todos os dispositivos.
-      await prisma.user.update({
-        where: { id },
-        data: { passwordHash, sessionVersion: { increment: 1 } },
-      });
+      // Trocar a senha encerra as sessões abertas em todos os dispositivos e invalida links de redefinição pendentes.
+      await prisma.$transaction([
+        prisma.user.update({ where: { id }, data: { passwordHash, sessionVersion: { increment: 1 } } }),
+        prisma.emailToken.deleteMany({ where: { userId: id, kind: 'reset' } }),
+      ]);
     },
     /** Um link por tipo: o anterior deixa de valer assim que um novo é emitido. */
     async replaceToken(data: { userId: string; kind: string; email: string; tokenHash: string; expiresAt: Date }): Promise<void> {

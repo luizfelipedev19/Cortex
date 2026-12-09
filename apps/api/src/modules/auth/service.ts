@@ -120,12 +120,13 @@ export function createAuthService(
     void job().catch((e: unknown) => log.warn({ err: e instanceof Error ? e.message : String(e) }, 'falha ao enviar e-mail'));
   }
 
-  async function sendVerification(user: { id: string; email: string; displayName: string }): Promise<void> {
+  // Saudação fixa: o nome vem de quem cadastrou e o e-mail pode ir a um endereço que não é dele (texto de phishing).
+  async function sendVerification(user: { id: string; email: string }): Promise<void> {
     const token = await issueToken(user, 'verify', VERIFY_TTL_MS);
     await mailer.send({
       to: user.email,
       subject: 'Confirme seu e-mail no Cortex',
-      text: `Olá, ${user.displayName}!\n\nConfirme seu e-mail para proteger sua conta:\n${config.APP_URL}/verify-email?token=${token}\n\nO link vale por 48 horas. Se você não criou uma conta no Cortex, ignore esta mensagem.`,
+      text: `Olá!\n\nConfirme seu e-mail para proteger sua conta:\n${config.APP_URL}/verify-email?token=${token}\n\nO link vale por 48 horas. Se você não criou uma conta no Cortex, ignore esta mensagem.`,
     });
   }
 
@@ -259,7 +260,7 @@ export function createAuthService(
         await mailer.send({
           to: user.email,
           subject: 'Redefinir sua senha do Cortex',
-          text: `Olá, ${user.displayName}!\n\nPara escolher uma nova senha, abra:\n${config.APP_URL}/reset-password?token=${token}\n\nO link vale por 1 hora e só funciona uma vez. Se não foi você, ignore esta mensagem: sua senha continua a mesma.`,
+          text: `Olá!\n\nPara escolher uma nova senha, abra:\n${config.APP_URL}/reset-password?token=${token}\n\nO link vale por 1 hora e só funciona uma vez. Se não foi você, ignore esta mensagem: sua senha continua a mesma.`,
         });
       });
     },

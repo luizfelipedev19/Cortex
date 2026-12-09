@@ -179,4 +179,20 @@ describe('esqueci a senha', () => {
     const me = await app.inject({ method: 'GET', url: '/api/v1/auth/me', remoteAddress: nextIp(), headers: { cookie } });
     expect((me.json() as { user: { emailVerified: boolean } }).user.emailVerified).toBe(true);
   });
+
+  it('trocar a senha por dentro invalida um link de redefinição pendente', async () => {
+    const u = await signUp();
+    await post('/auth/forgot-password', { email: u.email });
+    const token = tokenOf(await nextMail(u.email, 'Redefinir'));
+    const cookie = await login(u.email, u.password);
+    const change = await post('/auth/password', { currentPassword: u.password, newPassword: testPassword() }, cookie);
+    expect(change.statusCode).toBe(204);
+    expect((await post('/auth/reset-password', { token, password: testPassword() })).statusCode).toBe(400);
+  });
+
+  it('o e-mail não leva o nome de exibição (saudação fixa)', async () => {
+    const u = await signUp();
+    const m = await nextMail(u.email, 'Confirme');
+    expect(m.text.startsWith('Olá!')).toBe(true);
+  });
 });
