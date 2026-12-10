@@ -468,3 +468,5 @@ button.choice[aria-pressed='true'] { background: var(--primary); color: var(--on
   .qb-layout { grid-template-columns: 1fr; } .qb-side { position: static; grid-auto-flow: column; grid-auto-columns: minmax(10rem, 1fr); overflow-x: auto; padding-bottom: 0.3rem; }
   .qb-new { min-width: 12rem; } .qb-type { display: none; }
 }
+
+.field-warn { color: var(--warn, #b45309); font-size: 0.85em; }

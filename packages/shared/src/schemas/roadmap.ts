@@ -32,9 +32,9 @@ const weekdaysSchema = z.array(z.number().int().min(0).max(6)).min(1).max(7);
 
 export const generateRoadmapSchema = z.object({
   /** Assuntos livres, um por linha ou separados por vírgula. */
-  subjects: z.string().trim().min(2).max(600),
+  subjects: z.string().trim().min(2).max(3000),
   /** Objetivo e contexto: "quero migrar para back-end", "tenho 3 meses", "já sei o básico"… */
-  context: z.string().trim().max(1500).optional(),
+  context: z.string().trim().max(6000).optional(),
   level: roadmapLevelSchema.default('beginner'),
   weeks: z.number().int().min(2).max(26).default(8),
   dailyMinutes: z.number().int().min(15).max(720),

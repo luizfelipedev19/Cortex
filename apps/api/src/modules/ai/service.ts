@@ -319,6 +319,16 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         '- em cada etapa, os assuntos citados (pode dividir ou ordenar como fizer sentido; cada assunto citado deve aparecer);\n' +
         '- em cada assunto, de 3 a 10 tópicos em ordem de estudo; o ÚLTIMO tópico de cada etapa é uma prática ou mini-projeto integrando o que foi visto (nome começando com "Prática:" ou "Projeto:");\n' +
         '- "minutes" de 30 a 240; "goal" começa com "Você consegue…"; "how" diz o tipo de material/atividade, sem links.\n' +
+        '- respeite as preferências do contexto (ex.: no máximo N temas por semana, bloco diário de idioma, entregável semanal) e cubra TODOS os temas listados, sem omitir nenhum;
+' +
+        '- respeite dependências: um tópico só aparece depois dos que ele pressupõe (ex.: idempotência antes de Saga e mensageria);
+' +
+        '- inclua revisão espaçada com flashcards/questões ao longo do roadmap (e uma etapa ou tópico de revisão e simulado a cada 4 semanas, se o prazo permitir), não só no final;
+' +
+        '- não ensine do zero o que a pessoa disse que já domina: vá para casos avançados, trade-offs e prática aplicada ao trabalho dela;
+' +
+        '- o "goal" deve ser verificável (ex.: "Você consegue reduzir uma query de X para Y ms e explicar o EXPLAIN"), nunca vago como "revisar tudo";
+' +
         'Proibido: tópicos genéricos como "Introdução", "Conceitos básicos" ou "Revisão geral" sozinhos; use o nome do que será aprendido.\n' +
         'Devolva: {"title":"nome do roadmap","stages":[{"title":"Etapa","summary":"uma frase","subjects":[{"name":"Assunto","topics":[{"name":"Tópico específico","minutes":60,"goal":"Você consegue…","how":"tipo de material ou prática"}]}]}]}';
       const raw = await completeJson(cfg, ROADMAP_SYSTEM, user, 8000, 0.6);

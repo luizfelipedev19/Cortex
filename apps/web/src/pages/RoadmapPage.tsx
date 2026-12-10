@@ -150,20 +150,22 @@ export function RoadmapPage() {
           id="rm-subjects"
           required
           rows={3}
-          maxLength={600}
+          maxLength={3000}
           placeholder={'Arquitetura de sistemas\nLinux\nBack-end com PHP\nInglês'}
           value={subjects}
           onChange={(e) => setSubjects(e.target.value)}
         />
+        <small className={subjects.length > 2700 ? 'field-warn' : 'muted'}>{subjects.length}/3000 caracteres</small>
         <label htmlFor="rm-context">Contexto e objetivo (opcional)</label>
         <textarea
           id="rm-context"
           rows={3}
-          maxLength={1500}
+          maxLength={6000}
           placeholder="Ex.: quero conseguir uma vaga de back-end júnior em 6 meses; já sei lógica de programação; inglês só leitura."
           value={context}
           onChange={(e) => setContext(e.target.value)}
         />
+        <small className={context.length > 5400 ? 'field-warn' : 'muted'}>{context.length}/6000 caracteres</small>
         <div className="filters">
           <div>
             <label htmlFor="rm-level">Seu nível</label>
