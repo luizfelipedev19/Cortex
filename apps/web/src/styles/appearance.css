@@ -415,3 +415,6 @@
 .rank-pos { min-width: 2.4rem; text-align: center; font-size: 1.4rem; font-weight: 800; }
 .rank-name { flex: 1; min-width: 0; display: grid; }
 .rank-me { border-color: var(--primary); background: var(--primary-soft); }
+
+.install-steps { display: grid; gap: 0.6rem; padding-left: 1.2rem; }
+.install-steps svg { vertical-align: -3px; }

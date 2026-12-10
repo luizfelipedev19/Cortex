@@ -17,8 +17,8 @@ export function LogoMark({ className = 'auth-logo', size }: { className?: string
       <g fill="#fff"><circle cx="23" cy="35" r="6" /><circle cx="41" cy="35" r="6" /></g>
       <g fill="#17132F"><circle cx="24" cy="36" r="3" /><circle cx="42" cy="36" r="3" /></g>
       <g stroke="#17132F" strokeWidth="2.4" fill="none"><circle cx="23" cy="35" r="8.4" /><circle cx="41" cy="35" r="8.4" /><path d="M31 34q1 -2 2 0" /></g>
-      <path d="M30 45 l2 2.4 2 -2.4z" fill="#FF8AA0" />
-      <path d="M32 47v2M27 50q5 4 5 -1q0 5 5 1" stroke="#17132F" strokeWidth="2" strokeLinecap="round" />
+      <path d="M30 42.5 l2 2.4 2 -2.4z" fill="#FF8AA0" />
+      <path d="M32 45v2M27.5 48q4.5 3.4 4.5 -1q0 4.4 4.5 1" stroke="#17132F" strokeWidth="2" strokeLinecap="round" />
       <path d="M54 4l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" fill="#FFB703" />
     </svg>
   );

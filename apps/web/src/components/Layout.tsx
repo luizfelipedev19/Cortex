@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Avatar } from './Avatar';
+import { InstallApp } from './InstallApp';
 import { LogoMark } from './Logo';
 import { EngagementLayer } from './EngagementLayer';
 import { VerifyEmailBanner } from './VerifyEmailBanner';
@@ -267,6 +268,7 @@ export function Layout() {
             <Settings {...ICON} />
             <span className="side-label">Configurações</span>
           </NavLink>
+          <InstallApp />
           <button type="button" className="side-item" onClick={toggle} data-label="Alternar tema">
             {theme === 'dark' ? <Sun {...ICON} /> : <Moon {...ICON} />}
             <span className="side-label">{theme === 'dark' ? 'Tema claro' : 'Tema escuro'}</span>

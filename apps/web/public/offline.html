@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sem conexão · Cortexo</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; text-align: center;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #f6f5ff; color: #1b1740; }
+  @media (prefers-color-scheme: dark) { body { background: #0f0d1f; color: #ece9ff; } .card { background: #181530; border-color: #2f2a58; } p { color: #a9a4d2; } }
+  .card { max-width: 26rem; padding: 2rem 1.5rem; background: #fff; border: 2px solid #dcd8f2; border-radius: 24px; }
+  img { width: 96px; height: 96px; }
+  h1 { margin: 1rem 0 .5rem; font-size: 1.5rem; }
+  p { margin: 0 0 1.25rem; color: #5a5780; line-height: 1.5; }
+  button { font: inherit; font-weight: 800; padding: .8rem 1.4rem; border-radius: 14px; border: 2px solid #3b2da8; border-bottom-width: 4px;
+    background: #5b4bdb; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+  <main class="card">
+    <img src="/icons/icon-192.png" alt="" />
+    <h1>Você está sem internet</h1>
+    <p>O Cortexo precisa de conexão para carregar seus estudos. Confira o Wi-Fi ou os dados móveis e tente de novo. Suas anotações estão seguras.</p>
+    <button type="button" onclick="location.reload()">Tentar de novo</button>
+  </main>
+</body>
+</html>
