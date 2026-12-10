@@ -370,3 +370,17 @@
   gap: 0.5rem;
 }
 .chat-form input { flex: 1; min-width: 0; }
+
+/* ---- Roadmap editável --------------------------------------------------------- */
+.rm-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.rm-title { flex: 1; min-width: 0; font-weight: 800; font-size: var(--text-lg); }
+.rm-subject { flex: 1; min-width: 0; font-weight: 700; }
+.roadmap-topics li { gap: 0.4rem; }
+.rm-topic { flex: 1 1 12rem; min-width: 0; }
+.rm-min { width: 5.2rem; }
+.rm-goal { flex-basis: 100%; }
+.roadmap-topics button, .rm-row button { padding-inline: 0.55rem; min-height: 2.4rem; }

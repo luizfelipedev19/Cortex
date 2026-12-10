@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { Compass, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowUp, Compass, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { LIMITS, addTopic, moveStage, moveTopic, removeStage, removeSubject, removeTopic, renameStage, renameSubject, renameTopic, setTopicMinutes, validateRoadmap } from '../lib/roadmapEdit';
 import { ROADMAP_LEVEL_LABEL, scheduleRoadmap } from '@cortex/shared';
 import type { ApplyRoadmapResponse, GenerateRoadmap, Roadmap } from '@cortex/shared';
 import { applyRoadmap, generateRoadmap, getAiSettings } from '../api/ai';
@@ -26,6 +27,11 @@ export function RoadmapPage() {
   const [created, setCreated] = useState<ApplyRoadmapResponse | null>(null);
   const [busy, setBusy] = useState<'gen' | 'apply' | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const edit = (next: Roadmap) => {
+    setRoadmap(next);
+    setError(null);
+  };
 
   const schedule = useMemo(
     () =>
@@ -53,6 +59,11 @@ export function RoadmapPage() {
 
   async function apply() {
     if (!roadmap) return;
+    const problem = validateRoadmap(roadmap);
+    if (problem) {
+      setError(problem);
+      return;
+    }
     setBusy('apply');
     setError(null);
     try {
@@ -216,25 +227,65 @@ export function RoadmapPage() {
             {schedule.endDate ? `, terminando em ${dayLabel(schedule.endDate)}` : ''}.
             {schedule.truncated && ' Nem tudo cabe antes da data limite: aumente os minutos por dia ou a data.'}
           </p>
+          <p className="muted">Ajuste o que quiser antes de criar: renomeie, mude o tempo, reordene, remova ou adicione tópicos.</p>
           <ol className="roadmap-stages">
             {roadmap.stages.map((st, i) => (
               <li key={i} className="panel stack">
-                <h3>
-                  <span className="roadmap-num">{i + 1}</span> {st.title}
-                </h3>
+                <div className="rm-row">
+                  <span className="roadmap-num">{i + 1}</span>
+                  <input aria-label={`Nome da etapa ${i + 1}`} className="rm-title" maxLength={120} value={st.title} onChange={(e) => edit(renameStage(roadmap, i, e.target.value))} />
+                  <button type="button" aria-label="Subir etapa" disabled={i === 0} onClick={() => edit(moveStage(roadmap, i, -1))}>
+                    <ArrowUp size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" aria-label="Descer etapa" disabled={i === roadmap.stages.length - 1} onClick={() => edit(moveStage(roadmap, i, 1))}>
+                    <ArrowDown size={16} aria-hidden="true" />
+                  </button>
+                  <button type="button" className="danger" aria-label={`Remover etapa ${st.title}`} onClick={() => edit(removeStage(roadmap, i))}>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </div>
                 {st.summary && <p className="muted">{st.summary}</p>}
                 {st.subjects.map((su, j) => (
                   <div key={j} className="stack">
-                    <strong>{su.name}</strong>
+                    <div className="rm-row">
+                      <input aria-label={`Nome do assunto ${su.name}`} className="rm-subject" maxLength={120} value={su.name} onChange={(e) => edit(renameSubject(roadmap, i, j, e.target.value))} />
+                      <button type="button" className="danger" aria-label={`Remover assunto ${su.name}`} onClick={() => edit(removeSubject(roadmap, i, j))}>
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    </div>
                     <ul className="roadmap-topics">
                       {su.topics.map((t, k) => (
                         <li key={k}>
-                          <span>{t.name}</span>
-                          {t.goal && <small className="muted">{t.goal}</small>}
-                          <span className="chip">{formatMinutes(t.minutes)}</span>
+                          <input aria-label={`Tópico ${k + 1} de ${su.name}`} className="rm-topic" maxLength={160} value={t.name} onChange={(e) => edit(renameTopic(roadmap, i, j, k, e.target.value))} />
+                          <input
+                            aria-label={`Minutos do tópico ${t.name}`}
+                            className="rm-min"
+                            type="number"
+                            min={15}
+                            max={600}
+                            step={15}
+                            value={t.minutes}
+                            onChange={(e) => edit(setTopicMinutes(roadmap, i, j, k, Number(e.target.value)))}
+                          />
+                          <span className="muted">min</span>
+                          <button type="button" aria-label="Subir tópico" disabled={k === 0} onClick={() => edit(moveTopic(roadmap, i, j, k, -1))}>
+                            <ArrowUp size={16} aria-hidden="true" />
+                          </button>
+                          <button type="button" aria-label="Descer tópico" disabled={k === su.topics.length - 1} onClick={() => edit(moveTopic(roadmap, i, j, k, 1))}>
+                            <ArrowDown size={16} aria-hidden="true" />
+                          </button>
+                          <button type="button" className="danger" aria-label={`Remover tópico ${t.name}`} onClick={() => edit(removeTopic(roadmap, i, j, k))}>
+                            <Trash2 size={16} aria-hidden="true" />
+                          </button>
+                          {t.goal && <small className="muted rm-goal">{t.goal}</small>}
                         </li>
                       ))}
                     </ul>
+                    <div>
+                      <button type="button" disabled={su.topics.length >= LIMITS.topicsPerSubject} onClick={() => edit(addTopic(roadmap, i, j))}>
+                        <Plus size={16} aria-hidden="true" /> Adicionar tópico
+                      </button>
+                    </div>
                   </div>
                 ))}
               </li>
