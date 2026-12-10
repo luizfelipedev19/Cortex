@@ -104,9 +104,14 @@ export function CardsListPage() {
     <div className="page">
       <div className="page-head">
         <h1>Cards</h1>
-        <Link to="/cards/new" className="button primary">
-          Novo card
-        </Link>
+        <div className="docs-lib-actions">
+          <Link to="/cards/import" className="button">
+            Importar do Anki
+          </Link>
+          <Link to="/cards/new" className="button primary">
+            Novo card
+          </Link>
+        </div>
       </div>
 
       <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Filtros">

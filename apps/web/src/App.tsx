@@ -25,6 +25,7 @@ import { QuestionsTransferPage } from './pages/QuestionsTransferPage';
 import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { SessionPage } from './pages/SessionPage';
+import { AnkiImportPage } from './pages/AnkiImportPage';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { RoadmapPage } from './pages/RoadmapPage';
 import { TrainPage } from './pages/TrainPage';
@@ -75,6 +76,7 @@ export function App() {
         <Route path="tracks" element={<TracksPage />} />
         <Route path="settings" element={<SettingsPage />} />
         <Route path="cards" element={<CardsListPage />} />
+        <Route path="cards/import" element={<AnkiImportPage />} />
         <Route path="cards/new" element={<CardEditPage />} />
         <Route path="cards/:id" element={<CardEditPage />} />
         <Route path="cards/:id/edit" element={<CardEditPage />} />
