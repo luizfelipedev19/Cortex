@@ -203,11 +203,29 @@ function DeleteForm() {
 }
 
 /** Perfil, senha e exclusão da conta (em Configurações). */
+function ExportData() {
+  return (
+    <section className="panel settings-card">
+      <h2>Meus dados</h2>
+      <p className="muted">
+        Baixe uma cópia de tudo o que você criou (notas, cards, questões, trilhas, cronograma e tempo de estudo) em um arquivo
+        JSON. Não inclui senha, chave de IA nem imagens.
+      </p>
+      <div>
+        <a className="button" href="/api/v1/account/export" download>
+          Baixar meus dados
+        </a>
+      </div>
+    </section>
+  );
+}
+
 export function AccountSection() {
   return (
     <section className="settings-form" aria-label="Conta">
       <ProfileForm />
       <PasswordForm />
+      <ExportData />
       <DeleteForm />
     </section>
   );

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { CalendarPlus, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { PlanItem, Track } from '@cortex/shared';
 import { getSettings } from '../api/settings';
 import { clearPlan, generatePlan, listPlan } from '../api/plan';
@@ -8,6 +8,7 @@ import { listTracks } from '../api/tracks';
 import { AiPlanGenerator } from '../components/AiPlanGenerator';
 import { PlanTaskList } from '../components/PlanTaskList';
 import { errorText, useLoad } from '../hooks/useLoad';
+import { downloadText, planToIcs } from '../lib/ics';
 import { dayKey, dayLabel, formatMinutes, monthGrid, monthLabel, shiftMonth } from '../lib/calendar';
 import { Loading } from '../components/Loading';
 
@@ -127,6 +128,7 @@ export function PlanPage() {
   const todayKey = dayKey(new Date());
   const [cursor, setCursor] = useState(() => ({ year: new Date().getFullYear(), month: new Date().getMonth() }));
   const [selected, setSelected] = useState(todayKey);
+  const [exportMsg, setExportMsg] = useState<string | null>(null);
   const grid = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
 
   const planQ = useLoad(
@@ -173,9 +175,38 @@ export function PlanPage() {
     : null;
   const todayItems = byDay.get(todayKey) ?? [];
 
+  async function exportIcs() {
+    if (!track) return;
+    setExportMsg(null);
+    try {
+      const to = track.examDate && track.examDate >= todayKey ? track.examDate : dayKey(new Date(Date.now() + 365 * 86_400_000));
+      const all = await listPlan({ trackId: track.id, from: todayKey, to });
+      if (all.length === 0) {
+        setExportMsg('Ainda não há tarefas para exportar.');
+        return;
+      }
+      downloadText(`cronograma-${track.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cortexo'}.ics`, 'text/calendar', planToIcs(all, track.name));
+      setExportMsg(`${all.length} tarefas exportadas. Abra o arquivo para adicionar ao Google Agenda, Apple Calendário ou Outlook.`);
+    } catch (err) {
+      setExportMsg(errorText(err));
+    }
+  }
+
   return (
     <div className="page stack">
-      <h1>Cronograma</h1>
+      <div className="page-head">
+        <h1>Cronograma</h1>
+        {items.length > 0 && (
+          <button type="button" onClick={() => void exportIcs()}>
+            <CalendarPlus size={16} strokeWidth={1.75} aria-hidden="true" /> Exportar para o calendário
+          </button>
+        )}
+      </div>
+      {exportMsg && (
+        <p className="muted" role="status">
+          {exportMsg}
+        </p>
+      )}
 
       {tracks.length > 1 && (
         <div className="stack">
