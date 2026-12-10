@@ -94,6 +94,15 @@ export const aiRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app, {
   );
 
   app.post(
+    '/ai/questions/:id/chat',
+    {
+      config: heavy,
+      schema: { params: idParamSchema, body: noteChatSchema, response: { 200: noteChatResponseSchema, 404: err, 409: err, 502: err, 504: err } },
+    },
+    async (req) => service.chatAboutQuestion(req.params.id, req.body),
+  );
+
+  app.post(
     '/ai/notes/:id/chat',
     {
       config: heavy,

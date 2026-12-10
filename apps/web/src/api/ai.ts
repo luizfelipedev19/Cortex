@@ -30,6 +30,8 @@ export const generateCards = (body: GenerateCards) =>
   apiFetch<GenerateCardsResponse>(`${base}/ai/cards/generate`, json('POST', body));
 export const explainMistake = (questionId: string, body: ExplainMistake) =>
   apiFetch<{ explanationMd: string }>(`${base}/ai/questions/${questionId}/explain`, json('POST', body));
+export const chatAboutQuestion = (questionId: string, messages: NoteChat['messages']) =>
+  apiFetch<{ reply: string }>(`${base}/ai/questions/${questionId}/chat`, json('POST', { messages }));
 export const chatAboutNote = (noteId: string, messages: NoteChat['messages']) =>
   apiFetch<{ reply: string }>(`${base}/ai/notes/${noteId}/chat`, json('POST', { messages }));
 export const testAi = () => apiFetch<{ ok: boolean; message: string }>(`${base}/ai/test`, { method: 'POST' });

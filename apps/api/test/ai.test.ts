@@ -144,12 +144,60 @@ describe('gerar questões', () => {
   it('envia os enunciados já gerados para a IA não repetir (lotes)', async () => {
     completeMock.mockClear();
     completeMock.mockResolvedValueOnce(JSON.stringify(good));
-    const res = await h.api('POST', '/ai/questions/generate', { theme: 'S3', count: 5, avoid: ['Qual serviço guarda objetos?', 'Outra questão já feita'] });
+    const res = await h.api('POST', '/ai/questions/generate', { theme: 'S3', count: 5, types: ['single', 'true_false'], avoid: ['Qual serviço guarda objetos?', 'Outra questão já feita'] });
     expect(res.statusCode, res.body).toBe(200);
     const prompt = completeMock.mock.calls[0]![2] as string;
     expect(prompt).toContain('não repita nem reformule');
     expect(prompt).toContain('- Qual serviço guarda objetos?');
+    // a questão que repetia o enunciado informado foi descartada; a outra ficou
+    const out = res.json() as { drafts: { statementMd: string }[]; dropped: number };
+    expect(out.drafts.map((d) => d.statementMd)).toEqual(['S3 é um banco relacional.']);
+    expect(out.dropped).toBeGreaterThanOrEqual(1);
     expect((await h.api('POST', '/ai/questions/generate', { theme: 'S3', avoid: Array.from({ length: 41 }, () => 'x') })).statusCode).toBe(400);
+  });
+
+  it('pede variedade (estilos, nível, evitar definição) e explicação por alternativa', async () => {
+    completeMock.mockClear();
+    const rich = {
+      questions: [
+        {
+          type: 'single',
+          subtopic: 'classes',
+          statementMd: 'Uma empresa guarda logs que quase nunca são lidos, mas precisa mantê-los por 7 anos com o menor custo. Qual classe usar?',
+          options: [
+            { textMd: 'S3 Standard', isCorrect: false, why: 'serve para acesso frequente e custa mais' },
+            { textMd: 'S3 Glacier Deep Archive', isCorrect: true, why: 'é a mais barata para retenção longa' },
+            { textMd: 'EBS gp3', isCorrect: false, why: 'é disco de instância, não arquivamento' },
+            { textMd: 'S3 One Zone-IA', isCorrect: false, why: 'é barata, mas sem a durabilidade entre zonas e ainda cara para anos de retenção' },
+          ],
+          explanationMd: 'Para dado frio e longa retenção, o que importa é o custo de armazenamento.',
+          difficulty: 'medium',
+        },
+      ],
+    };
+    completeMock.mockResolvedValueOnce(JSON.stringify(rich));
+    const res = await h.api('POST', '/ai/questions/generate', { theme: 'classes do S3', count: 1, difficulty: 'medium' });
+    expect(res.statusCode, res.body).toBe(200);
+    const prompt = completeMock.mock.calls[0]![2] as string;
+    expect(prompt).toContain('Estilo de cada questão');
+    expect(prompt).toContain('subtópico DIFERENTE');
+    expect(prompt).toContain('Evite perguntas do tipo');
+    expect(prompt).toContain('MÉDIA');
+    const q = (res.json() as { drafts: { explanationMd: string; options: { textMd: string; isCorrect: boolean }[] }[] }).drafts[0]!;
+    expect(q.explanationMd).toContain('Por que as outras estão erradas');
+    expect(q.explanationMd).toContain('**EBS gp3:** é disco de instância');
+    expect(q.explanationMd).not.toContain('**S3 Glacier Deep Archive:**');
+    expect(q.options.filter((o) => o.isCorrect)).toHaveLength(1);
+    expect(q.options).toHaveLength(4);
+  });
+
+  it('as últimas questões de IA sobre o tema entram no pedido para a IA não repetir', async () => {
+    const stmt = 'Um bucket com versionamento ligado recebe um delete: o que acontece com o objeto anterior?';
+    await h.api('POST', '/questions', { type: 'true_false', statementMd: stmt, correctAnswer: true, tags: ['gerada-por-ia'] });
+    completeMock.mockClear();
+    completeMock.mockResolvedValueOnce(JSON.stringify(good));
+    await h.api('POST', '/ai/questions/generate', { theme: 'bucket versionamento', count: 3 });
+    expect(completeMock.mock.calls[0]![2] as string).toContain('Um bucket com versionamento ligado recebe um delete');
   });
 
   it('valida a entrada', async () => {
@@ -344,6 +392,15 @@ describe('cards, erro explicado e tutor da nota', () => {
     const prompt = completeMock.mock.calls[0]![2] as string;
     expect(prompt).toContain('S3  [CORRETA]');
     expect(prompt).toContain('EC2  [MARCADA PELO ALUNO]');
+    expect(prompt).toContain('O aluno marcou: EC2');
+    // dúvida de acompanhamento sobre a mesma questão
+    completeMock.mockClear();
+    completeMock.mockResolvedValueOnce('Porque EC2 é computação, não armazenamento.');
+    const chat = await h.api('POST', `/ai/questions/${q.id}/chat`, { messages: [{ role: 'assistant', content: 'explicação' }, { role: 'user', content: 'Não entendi a diferença' }] });
+    expect(chat.statusCode, chat.body).toBe(200);
+    expect(chat.json()).toEqual({ reply: 'Porque EC2 é computação, não armazenamento.' });
+    expect(completeMock.mock.calls[0]![2] as string).toContain('S3  [CORRETA]');
+    expect((await b.api('POST', `/ai/questions/${q.id}/chat`, { messages: [{ role: 'user', content: 'oi' }] })).statusCode).toBe(404);
     // questão de outra conta
     expect((await b.api('POST', `/ai/questions/${q.id}/explain`, {})).statusCode).toBe(404);
   });
