@@ -6,6 +6,7 @@ import { getSettings } from '../api/settings';
 import { clearPlan, generatePlan, listPlan } from '../api/plan';
 import { listTracks } from '../api/tracks';
 import { AiPlanGenerator } from '../components/AiPlanGenerator';
+import { OverdueBanner } from '../components/OverdueBanner';
 import { PlanTaskList } from '../components/PlanTaskList';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { downloadText, planToIcs } from '../lib/ics';
@@ -207,6 +208,8 @@ export function PlanPage() {
           {exportMsg}
         </p>
       )}
+
+      <OverdueBanner onMoved={planQ.reload} />
 
       {tracks.length > 1 && (
         <div className="stack">

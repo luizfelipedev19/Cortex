@@ -4,6 +4,7 @@ import { getDashboardToday } from '../api/dashboard';
 import { listPlan } from '../api/plan';
 import { getTrackProgress } from '../api/stats';
 import { listTracks } from '../api/tracks';
+import { OverdueBanner } from '../components/OverdueBanner';
 import { PlanTaskList } from '../components/PlanTaskList';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { dayKey } from '../lib/calendar';
@@ -58,6 +59,7 @@ export function SessionPage() {
   return (
     <div className="page stack">
       <h1>Estudar agora</h1>
+      <OverdueBanner onMoved={reload} />
       <p className="muted">O roteiro de hoje, na ordem em que rende mais. Siga a próxima etapa.</p>
 
       {finished ? (

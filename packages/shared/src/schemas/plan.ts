@@ -40,3 +40,21 @@ export type PlanItem = z.infer<typeof planItemSchema>;
 export type PlanQuery = z.infer<typeof planQuerySchema>;
 export type GeneratePlan = z.infer<typeof generatePlanSchema>;
 export type GeneratePlanResponse = z.infer<typeof generatePlanResponseSchema>;
+
+export const overdueSchema = z.object({ count: z.number().int(), minutes: z.number().int() });
+
+export const rescheduleSchema = z.object({
+  dailyMinutes: z.number().int().min(15).max(720).optional(),
+  weekdays: z.array(z.number().int().min(0).max(6)).min(1).max(7).optional(),
+});
+
+export const rescheduleResponseSchema = z.object({
+  moved: z.number().int(),
+  /** Não coube antes da data da prova da trilha. */
+  unplaced: z.number().int(),
+  endDate: z.string().nullable(),
+});
+
+export type Overdue = z.infer<typeof overdueSchema>;
+export type Reschedule = z.infer<typeof rescheduleSchema>;
+export type RescheduleResponse = z.infer<typeof rescheduleResponseSchema>;

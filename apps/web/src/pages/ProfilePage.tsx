@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { Link } from 'react-router';
-import { levelFor } from '@cortex/shared';
+import { catStageFor, levelFor } from '@cortex/shared';
 import { Award, Camera, Flame, Pencil, Timer, Trash2 } from 'lucide-react';
 import { authUserResponseSchema } from '@cortex/shared';
 import { apiFetch } from '../api/client';
@@ -11,6 +11,7 @@ import { useAuth } from '../auth/AuthContext';
 import { ActivityHeatmap } from '../components/ActivityHeatmap';
 import { Avatar } from '../components/Avatar';
 import { ImageCropDialog } from '../components/ImageCropDialog';
+import { Mascot } from '../components/Mascot';
 import { Loading } from '../components/Loading';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { formatMinutes } from '../lib/calendar';
@@ -25,6 +26,9 @@ function LevelCard({ xp }: { xp: number }) {
   const l = levelFor(xp);
   return (
     <section className="level-card" aria-label="Nível">
+      <Link to="/collection" aria-label={`Gato ${catStageFor(l.level).name}: abrir a coleção`}>
+        <Mascot size={72} stage={catStageFor(l.level).id} />
+      </Link>
       <div className="level-badge" aria-hidden="true">
         {l.level}
       </div>

@@ -517,3 +517,8 @@ button.choice[aria-pressed='true'] { background: var(--primary); color: var(--on
 @media (prefers-reduced-motion: reduce) { .tour-spot { transition: none; } }
 
 [hidden] { display: none !important; }
+
+.cat-teaser { display: flex; gap: 1rem; align-items: center; }
+.overdue { border-color: var(--warning); background: var(--warning-soft); color: var(--warning-ink); }
+.rank-list .mascot { flex: none; }
+.level-card > a { display: grid; place-items: center; }

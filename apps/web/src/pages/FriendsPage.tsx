@@ -3,7 +3,9 @@ import type { FormEvent } from 'react';
 import { Check, Copy, RefreshCw, Trophy, UserMinus, UserPlus, X } from 'lucide-react';
 import { ApiError } from '../api/client';
 import { acceptFriendRequest, getFriends, regenerateFriendCode, removeFriend, sendFriendRequest, setFriendVisibility } from '../api/friends';
+import { catStageFor, levelFor } from '@cortex/shared';
 import { EmptyState } from '../components/EmptyState';
+import { Mascot } from '../components/Mascot';
 import { Loading } from '../components/Loading';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { RANK_LABEL, describeEntry, rankEntries } from '../lib/ranking';
@@ -164,6 +166,7 @@ export function FriendsPage() {
                 <span className="rank-pos" aria-label={e.position ? `${e.position}º lugar` : 'sem posição'}>
                   {e.position ? (MEDAL[e.position - 1] ?? `${e.position}º`) : '–'}
                 </span>
+                {e.stats && <Mascot size={36} stage={catStageFor(levelFor(e.stats.xp).level).id} />}
                 <span className="rank-name">
                   <strong>{e.isMe ? `${e.displayName} (você)` : e.displayName}</strong>
                   <small className="muted">{describeEntry(e, rank)}</small>

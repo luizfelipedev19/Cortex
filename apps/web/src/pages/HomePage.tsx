@@ -13,7 +13,9 @@ import { getDashboardToday } from '../api/dashboard';
 import { useAuth } from '../auth/AuthContext';
 import { DailyMissions } from '../components/DailyMissions';
 import { HomeHero } from '../components/HomeHero';
+import { CatTeaser } from '../components/CatTeaser';
 import { Onboarding } from '../components/Onboarding';
+import { OverdueBanner } from '../components/OverdueBanner';
 import { TodayPlan } from '../components/TodayPlan';
 import { WeeklySummary } from '../components/WeeklySummary';
 import { WelcomePopup } from '../components/WelcomePopup';
@@ -134,6 +136,7 @@ export function HomePage() {
       />
 
       <Onboarding />
+      <OverdueBanner onMoved={reload} />
 
       {loading && !data && (
         <Loading />
@@ -207,6 +210,7 @@ export function HomePage() {
           {/* Com meta definida o anel acima já mostra o progresso; aqui só o convite para definir uma. */}
           {data.studyGoal.targetMin === 0 && <GoalBlock goal={data.studyGoal} />}
           <WeeklySummary />
+          <CatTeaser />
         </>
       )}
 

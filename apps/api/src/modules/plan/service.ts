@@ -1,5 +1,5 @@
-import { buildStudyPlan, localDayKey } from '@cortex/shared';
-import type { GeneratePlan, GeneratePlanResponse, PlanItem, PlanKind, PlanQuery } from '@cortex/shared';
+import { buildStudyPlan, localDayKey, rescheduleOverdue } from '@cortex/shared';
+import type { GeneratePlan, Overdue, Reschedule, RescheduleResponse, GeneratePlanResponse, PlanItem, PlanKind, PlanQuery } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { getSettings } from '../settings/service.js';
@@ -114,6 +114,62 @@ export function createPlanService(prisma: PrismaClient) {
         studyDays: plan.studyDays,
         needsQuestions: plan.needsQuestions,
       };
+    },
+
+    /** Tarefas de dias passados que ainda não foram feitas. */
+    async overdue(): Promise<Overdue> {
+      const settings = await getSettings(prisma);
+      const today = localDayKey(new Date(), settings.timezone);
+      const rows = await prisma.planItem.findMany({ where: { doneAt: null, date: { lt: asDate(today) } }, select: { minutes: true } });
+      return { count: rows.length, minutes: rows.reduce((n, r) => n + r.minutes, 0) };
+    },
+
+    /**
+     * Redistribui as tarefas atrasadas nos próximos dias de estudo, na mesma ordem, sem passar da data da prova da trilha.
+     * Limite diário: o informado, ou a meta de estudo, ou 60 min. Dias de estudo: os informados, ou os que o cronograma já usa.
+     */
+    async reschedule(input: Reschedule): Promise<RescheduleResponse> {
+      const settings = await getSettings(prisma);
+      const today = localDayKey(new Date(), settings.timezone);
+      const todayDate = asDate(today);
+      const overdue = await prisma.planItem.findMany({
+        where: { doneAt: null, date: { lt: todayDate } },
+        orderBy: [{ date: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        select: { id: true, trackId: true, minutes: true, track: { select: { examDate: true } } },
+      });
+      if (overdue.length === 0) return { moved: 0, unplaced: 0, endDate: null };
+
+      const recent = new Date(todayDate.getTime() - 28 * 86_400_000);
+      const around = await prisma.planItem.findMany({ where: { date: { gte: recent } }, select: { date: true, minutes: true, doneAt: true } });
+      const load = new Map<string, number>();
+      const seenDays = new Set<number>();
+      for (const r of around) {
+        seenDays.add(r.date.getUTCDay());
+        if (r.date >= todayDate && r.doneAt === null) {
+          const k = r.date.toISOString().slice(0, 10);
+          load.set(k, (load.get(k) ?? 0) + r.minutes);
+        }
+      }
+      const weekdays = input.weekdays ?? (seenDays.size > 0 ? [...seenDays] : [1, 2, 3, 4, 5]);
+      const dailyMinutes = input.dailyMinutes ?? (settings.dailyStudyGoalMin >= 15 ? settings.dailyStudyGoalMin : 60);
+
+      // Uma trilha por vez (cada uma com a sua data de prova), dividindo o mesmo mapa de carga por dia.
+      const byTrack = new Map<string, typeof overdue>();
+      for (const o of overdue) byTrack.set(o.trackId, [...(byTrack.get(o.trackId) ?? []), o]);
+      const moves: { id: string; date: string }[] = [];
+      let unplaced = 0;
+      for (const items of byTrack.values()) {
+        const exam = items[0]!.track.examDate?.toISOString().slice(0, 10) ?? null;
+        const r = rescheduleOverdue({ overdue: items, load, today, dailyMinutes, weekdays, endBy: exam });
+        for (const m of r.moves) load.set(m.date, (load.get(m.date) ?? 0) + (items.find((i) => i.id === m.id)?.minutes ?? 0));
+        moves.push(...r.moves);
+        unplaced += r.unplaced.length;
+      }
+      await prisma.$transaction(async (tx) => {
+        for (const m of moves) await tx.planItem.updateMany({ where: { id: m.id, doneAt: null }, data: { date: asDate(m.date) } });
+      });
+      const endDate = moves.length ? moves.map((m) => m.date).sort().at(-1)! : null;
+      return { moved: moves.length, unplaced, endDate };
     },
 
     async setDone(id: string, done: boolean): Promise<PlanItem> {

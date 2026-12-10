@@ -5,6 +5,9 @@ import {
   generatePlanResponseSchema,
   generatePlanSchema,
   idParamSchema,
+  overdueSchema,
+  rescheduleResponseSchema,
+  rescheduleSchema,
   planItemSchema,
   planQuerySchema,
   planResponseSchema,
@@ -41,6 +44,14 @@ export const planRoutes: FastifyPluginAsyncZod = async (app) => {
       await service.clear(req.params.id);
       return reply.code(204).send();
     },
+  );
+
+  app.get('/plan/overdue', { schema: { response: { 200: overdueSchema } } }, async () => service.overdue());
+
+  app.post(
+    '/plan/reschedule',
+    { schema: { body: rescheduleSchema, response: { 200: rescheduleResponseSchema } } },
+    async (req) => service.reschedule(req.body),
   );
 
   app.patch(
