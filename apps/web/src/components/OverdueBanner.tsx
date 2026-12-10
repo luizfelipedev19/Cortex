@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CalendarClock } from 'lucide-react';
-import { getOverdue, rescheduleOverdue } from '../api/plan';
+import { clearOverdue, getOverdue, rescheduleOverdue } from '../api/plan';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { formatMinutes } from '../lib/calendar';
 import { dayLabel } from '../lib/calendar';
@@ -27,6 +27,22 @@ export function OverdueBanner({ onMoved }: { onMoved?: () => void }) {
     }
   }
 
+  async function discard() {
+    if (!window.confirm('Apagar as tarefas atrasadas de todas as trilhas? Elas saem do cronograma de vez.')) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const r = await clearOverdue();
+      setMsg({ kind: 'ok', text: `${r.removed} ${r.removed === 1 ? 'tarefa atrasada apagada' : 'tarefas atrasadas apagadas'}.` });
+      reload();
+      onMoved?.();
+    } catch (err) {
+      setMsg({ kind: 'error', text: errorText(err) });
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!data || (data.count === 0 && !msg)) return null;
   return (
     <section className="panel stack overdue" aria-label="Tarefas atrasadas">
@@ -39,6 +55,9 @@ export function OverdueBanner({ onMoved }: { onMoved?: () => void }) {
           <div className="actions">
             <button type="button" className="primary" disabled={busy} onClick={() => void run()}>
               {busy ? 'Reorganizando…' : 'Reorganizar nos próximos dias'}
+            </button>
+            <button type="button" className="danger" disabled={busy} onClick={() => void discard()}>
+              Apagar atrasadas
             </button>
           </div>
         </>

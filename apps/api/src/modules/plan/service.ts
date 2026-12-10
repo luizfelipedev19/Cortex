@@ -1,5 +1,5 @@
 import { buildStudyPlan, localDayKey, rescheduleOverdue } from '@cortex/shared';
-import type { GeneratePlan, Overdue, Reschedule, RescheduleResponse, GeneratePlanResponse, PlanItem, PlanKind, PlanQuery } from '@cortex/shared';
+import type { ClearPlanScope, GeneratePlan, Overdue, Reschedule, RescheduleResponse, GeneratePlanResponse, PlanItem, PlanKind, PlanQuery } from '@cortex/shared';
 import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError, notFound } from '../../lib/errors.js';
 import { getSettings } from '../settings/service.js';
@@ -181,11 +181,34 @@ export function createPlanService(prisma: PrismaClient) {
       return toItem(await prisma.planItem.findUniqueOrThrow({ where: { id } }));
     },
 
-    /** Remove o que ainda não foi feito de hoje em diante. */
-    async clear(trackId: string): Promise<void> {
+    /**
+     * Apaga tarefas de uma trilha. `pending` (padrão): o que não foi feito de hoje em diante; `overdue`: o que ficou para
+     * trás sem fazer; `all`: o cronograma inteiro, inclusive o que já foi concluído.
+     */
+    async clear(trackId: string, scope: ClearPlanScope = 'pending'): Promise<void> {
       const settings = await getSettings(prisma);
-      const today = localDayKey(new Date(), settings.timezone);
-      await prisma.planItem.deleteMany({ where: { trackId, date: { gte: asDate(today) }, doneAt: null } });
+      const today = asDate(localDayKey(new Date(), settings.timezone));
+      const where =
+        scope === 'all'
+          ? { trackId }
+          : scope === 'overdue'
+            ? { trackId, date: { lt: today }, doneAt: null }
+            : { trackId, date: { gte: today }, doneAt: null };
+      await prisma.planItem.deleteMany({ where });
+    },
+
+    /** Apaga uma tarefa avulsa. */
+    async removeItem(id: string): Promise<void> {
+      const { count } = await prisma.planItem.deleteMany({ where: { id } });
+      if (count === 0) throw notFound();
+    },
+
+    /** Apaga as tarefas atrasadas de todas as trilhas. */
+    async clearOverdue(): Promise<{ removed: number }> {
+      const settings = await getSettings(prisma);
+      const today = asDate(localDayKey(new Date(), settings.timezone));
+      const { count } = await prisma.planItem.deleteMany({ where: { date: { lt: today }, doneAt: null } });
+      return { removed: count };
     },
   };
 }

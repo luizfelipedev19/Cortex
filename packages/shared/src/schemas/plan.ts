@@ -41,6 +41,10 @@ export type PlanQuery = z.infer<typeof planQuerySchema>;
 export type GeneratePlan = z.infer<typeof generatePlanSchema>;
 export type GeneratePlanResponse = z.infer<typeof generatePlanResponseSchema>;
 
+/** O que apagar do cronograma de uma trilha: o pendente daqui para frente, só o atrasado ou tudo (inclusive o já feito). */
+export const clearPlanQuerySchema = z.object({ scope: z.enum(['pending', 'overdue', 'all']).default('pending') });
+export type ClearPlanScope = z.infer<typeof clearPlanQuerySchema>['scope'];
+
 export const overdueSchema = z.object({ count: z.number().int(), minutes: z.number().int() });
 
 export const rescheduleSchema = z.object({

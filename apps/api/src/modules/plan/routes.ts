@@ -4,6 +4,7 @@ import {
   errorResponseSchema,
   generatePlanResponseSchema,
   generatePlanSchema,
+  clearPlanQuerySchema,
   idParamSchema,
   overdueSchema,
   rescheduleResponseSchema,
@@ -39,9 +40,24 @@ export const planRoutes: FastifyPluginAsyncZod = async (app) => {
 
   app.delete(
     '/tracks/:id/plan',
-    { schema: { params: idParamSchema, response: { 204: z.undefined() } } },
+    { schema: { params: idParamSchema, querystring: clearPlanQuerySchema, response: { 204: z.undefined() } } },
     async (req, reply) => {
-      await service.clear(req.params.id);
+      await service.clear(req.params.id, req.query.scope);
+      return reply.code(204).send();
+    },
+  );
+
+  app.delete(
+    '/plan/overdue',
+    { schema: { response: { 200: z.object({ removed: z.number().int() }) } } },
+    async () => service.clearOverdue(),
+  );
+
+  app.delete(
+    '/plan/:id',
+    { schema: { params: idParamSchema, response: { 204: z.undefined(), 404: err } } },
+    async (req, reply) => {
+      await service.removeItem(req.params.id);
       return reply.code(204).send();
     },
   );

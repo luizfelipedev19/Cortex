@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { PlanItem } from '@cortex/shared';
-import { setPlanItemDone } from '../api/plan';
+import { Trash2 } from 'lucide-react';
+import { deletePlanItem, setPlanItemDone } from '../api/plan';
 import { errorText } from '../hooks/useLoad';
 import { formatMinutes } from '../lib/calendar';
 
@@ -14,6 +15,17 @@ export function PlanTaskList({ items, onChange }: { items: PlanItem[]; onChange:
     setError(null);
     try {
       await setPlanItemDone(item.id, item.doneAt === null);
+      onChange();
+    } catch (err) {
+      setError(errorText(err));
+    }
+  }
+
+  async function remove(item: PlanItem) {
+    if (!window.confirm(`Remover a tarefa "${item.title}" do cronograma?`)) return;
+    setError(null);
+    try {
+      await deletePlanItem(item.id);
       onChange();
     } catch (err) {
       setError(errorText(err));
@@ -36,6 +48,9 @@ export function PlanTaskList({ items, onChange }: { items: PlanItem[]; onChange:
             </label>
             <span className={`pill plan-kind plan-kind-${i.kind}`}>{KIND_LABEL[i.kind]}</span>
             <span className="muted plan-min">{formatMinutes(i.minutes)}</span>
+            <button type="button" className="icon-btn" aria-label={`Remover a tarefa ${i.title}`} title="Remover tarefa" onClick={() => void remove(i)}>
+              <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+            </button>
           </li>
         ))}
       </ul>

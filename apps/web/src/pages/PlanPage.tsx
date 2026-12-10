@@ -61,6 +61,17 @@ function GenerateForm({ track, defaultMinutes, hasPlan, onDone }: {
     }
   }
 
+  async function clearAll() {
+    if (!window.confirm('Excluir o cronograma inteiro desta trilha? Isso apaga todas as tarefas, inclusive as já concluídas e as atrasadas. A trilha e os temas continuam.')) return;
+    try {
+      await clearPlan(track.id, 'all');
+      setMsg({ kind: 'ok', text: 'Cronograma excluído.' });
+      onDone();
+    } catch (err) {
+      setMsg({ kind: 'error', text: errorText(err) });
+    }
+  }
+
   return (
     <form
       className="panel stack"
@@ -113,6 +124,9 @@ function GenerateForm({ track, defaultMinutes, hasPlan, onDone }: {
             Limpar pendentes
           </button>
         )}
+        <button type="button" className="danger" onClick={() => void clearAll()}>
+          Excluir cronograma inteiro
+        </button>
       </div>
     </form>
   );

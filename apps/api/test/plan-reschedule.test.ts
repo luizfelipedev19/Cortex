@@ -71,3 +71,59 @@ describe('replanejar atrasadas', () => {
     expect(other.count).toBe(0);
   });
 });
+
+describe('apagar cronograma', () => {
+  it('exige login', async () => {
+    expect((await h.anon('DELETE', '/plan/overdue')).statusCode).toBe(401);
+    expect((await h.anon('DELETE', '/plan/9f0b3a8e-1c2d-4e5f-8a9b-0c1d2e3f4a5b')).statusCode).toBe(401);
+  });
+
+  it('apaga uma tarefa avulsa; id desconhecido ou de outra conta dá 404', async () => {
+    const track = (await b.api('POST', '/tracks', { name: uniq('del') })).json() as { id: string };
+    const one = await mk(b, track.id, day(3), 'Avulsa');
+    const keep = await mk(b, track.id, day(3), 'Fica');
+    expect((await b.api('DELETE', `/plan/${one.id}`)).statusCode).toBe(204);
+    expect((await b.api('DELETE', `/plan/${one.id}`)).statusCode).toBe(404);
+    expect((await h.api('DELETE', `/plan/${keep.id}`)).statusCode).toBe(404);
+    expect((await plan(b, day(0), day(10))).some((i) => i.id === keep.id)).toBe(true);
+  });
+
+  it('escopos: pendentes daqui para frente, só atrasadas, ou tudo (inclusive o feito)', async () => {
+    const track = (await b.api('POST', '/tracks', { name: uniq('escopos') })).json() as { id: string };
+    const other = (await b.api('POST', '/tracks', { name: uniq('outra') })).json() as { id: string };
+    const seed = async () => {
+      await h.prisma.planItem.deleteMany({ where: { userId: b.id } });
+      await mk(b, track.id, day(-2), 'atrasada');
+      const done = await mk(b, track.id, day(-1), 'feita');
+      await b.api('PATCH', `/plan/${done.id}`, { done: true });
+      await mk(b, track.id, day(2), 'futura');
+      await mk(b, other.id, day(-2), 'outra-trilha');
+    };
+    const titles = async () => (await plan(b, day(-10), day(10))).map((i) => i.title).sort();
+
+    await seed();
+    expect((await b.api('DELETE', `/tracks/${track.id}/plan`)).statusCode).toBe(204); // padrão: pending
+    expect(await titles()).toEqual(['atrasada', 'feita', 'outra-trilha']);
+
+    await seed();
+    await b.api('DELETE', `/tracks/${track.id}/plan?scope=overdue`);
+    expect(await titles()).toEqual(['feita', 'futura', 'outra-trilha']);
+
+    await seed();
+    await b.api('DELETE', `/tracks/${track.id}/plan?scope=all`);
+    expect(await titles()).toEqual(['outra-trilha']);
+    expect((await b.api('DELETE', `/tracks/${track.id}/plan?scope=xyz`)).statusCode).toBe(400);
+  });
+
+  it('apagar atrasadas leva as de todas as trilhas e só as da própria conta', async () => {
+    await h.prisma.planItem.deleteMany({ where: { userId: b.id } });
+    const t1 = (await b.api('POST', '/tracks', { name: uniq('a1') })).json() as { id: string };
+    const t2 = (await b.api('POST', '/tracks', { name: uniq('a2') })).json() as { id: string };
+    await mk(b, t1.id, day(-3), 'x');
+    await mk(b, t2.id, day(-1), 'y');
+    await mk(b, t2.id, day(1), 'futura');
+    expect((await b.api('DELETE', '/plan/overdue')).json()).toEqual({ removed: 2 });
+    expect((await b.api('GET', '/plan/overdue')).json()).toEqual({ count: 0, minutes: 0 });
+    expect((await plan(b, day(-10), day(10))).map((i) => i.title)).toEqual(['futura']);
+  });
+});
