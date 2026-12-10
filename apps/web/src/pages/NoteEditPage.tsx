@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { NoteTemplatePicker } from '../components/NoteTemplatePicker';
 import type { Note } from '@cortex/shared';
 import { createNote, getNote, updateNote } from '../api/notes';
 import { FolderSelect } from '../components/FolderSelect';
@@ -106,6 +107,14 @@ function NoteForm({ note }: { note?: Note }) {
         maxLength={200}
         required
       />
+      {!note && bodyMd.trim() === '' && (
+        <NoteTemplatePicker
+          onPick={(t) => {
+            setBodyMd(t.bodyMd);
+            setTitle((cur) => (cur.trim() === '' ? t.title : cur));
+          }}
+        />
+      )}
       <MarkdownEditor
         id="note-body"
         label="Conteúdo (Markdown)"

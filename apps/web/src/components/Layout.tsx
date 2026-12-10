@@ -29,6 +29,7 @@ import {
   Sun,
   Timer,
   Users,
+  ListChecks,
   Lock,
   Trophy,
   X,
@@ -65,6 +66,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Planejar',
     items: [
+      { to: '/metodo', label: 'Montar meu método', icon: <ListChecks {...ICON} /> },
       { to: '/roadmap', label: 'Roadmap com IA', icon: <Compass {...ICON} />, ai: true },
       { to: '/tracks', label: 'Trilhas de estudo', icon: <Route {...ICON} /> },
       { to: '/plan', label: 'Cronograma diário', icon: <CalendarDays {...ICON} /> },

@@ -38,6 +38,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ de
 const TracksPage = lazy(() => import('./pages/TracksPage').then((m) => ({ default: m.TracksPage })));
 
 // Importação (mammoth, pdf.js) e telas de simulado fora do bundle inicial.
+const MethodWizardPage = lazy(() => import('./pages/MethodWizardPage').then((m) => ({ default: m.MethodWizardPage })));
 const DocsImportPage = lazy(() =>
   import('./pages/DocsImportPage').then((m) => ({ default: m.DocsImportPage })),
 );
@@ -104,6 +105,7 @@ export function App() {
         <Route path="train" element={<TrainPage />} />
         <Route path="exercises" element={<ExercisesPage />} />
         <Route path="roadmap" element={<RoadmapPage />} />
+        <Route path="metodo" element={<MethodWizardPage />} />
         <Route path="session" element={<SessionPage />} />
         <Route path="study" element={<StudySessionsPage />} />
         <Route path="review" element={<ReviewPage />} />

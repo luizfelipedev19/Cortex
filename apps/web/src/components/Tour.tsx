@@ -37,7 +37,8 @@ export const TOUR_STEPS: Step[] = [
   { id: 'collection', route: '/collection', selector: link('/collection'), menu: true, title: 'Nível, conquistas e coleção', body: 'Estudar dá XP e sobe seu nível. Cada nível desbloqueia itens para a sala do Gato Gênio, e o gato evolui com você.' },
   { id: 'friends', route: '/friends', selector: link('/friends'), menu: true, title: 'Amigos e ranking', body: 'Adicione amigos pelo código e compare a sequência de estudo. Você decide o que aparece para eles.' },
   { id: 'settings', route: '/settings?aba=ia', selector: '.sidebar a[href="/settings"]', menu: true, title: 'Configurações', body: 'Estudo, aparência, conta e a credencial de IA. A IA é opcional e usa a sua própria chave: sem ela, você usa tudo, menos os recursos com cadeado.' },
-  { id: 'end', route: '/', title: 'Tudo pronto!', body: 'Um bom primeiro passo é criar a sua trilha de estudo. Você pode refazer este tour quando quiser, em Configurações → Conta e segurança.' },
+  { id: 'method', route: '/metodo', selector: link('/metodo'), menu: true, title: 'Montar meu método', body: 'Um assistente que cria a sua trilha, a meta diária e uma rotina de estudo a partir do que você quer estudar, da data e do tempo que tem. Sem IA.' },
+  { id: 'end', route: '/', title: 'Tudo pronto!', body: 'O melhor primeiro passo é montar o seu método. Você pode refazer este tour quando quiser, em Configurações → Conta e segurança.' },
 ];
 
 const PAD = 6;
@@ -230,10 +231,10 @@ export function Tour({ onMenu }: { onMenu: (open: boolean) => void }) {
                 className="primary"
                 onClick={() => {
                   finish('done');
-                  void navigate('/tracks');
+                  void navigate('/metodo');
                 }}
               >
-                Criar minha trilha
+                Montar meu método
               </button>
               <button type="button" onClick={() => finish('done')}>
                 Concluir
