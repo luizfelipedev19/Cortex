@@ -34,9 +34,10 @@ export function createEngagementService(prisma: PrismaClient) {
     return [...set].sort().reverse();
   }
 
-  async function metrics(tz: string): Promise<EngagementMetrics> {
+  /** Totais e dias ativos numa leitura só: quem precisa de mais de um número calcula isto uma vez por requisição. */
+  async function snapshot(tz: string): Promise<{ metrics: EngagementMetrics; days: string[] }> {
     const [t, days] = await Promise.all([repo.totals(), activeDayKeys(tz)]);
-    return {
+    const metrics: EngagementMetrics = {
       reviews: t.reviews,
       attempts: t.attempts,
       correctAttempts: t.correct,
@@ -47,11 +48,12 @@ export function createEngagementService(prisma: PrismaClient) {
       notes: t.notes,
       planDone: t.planDone,
     };
+    return { metrics, days };
   }
 
   /** Registra as conquistas atingidas que ainda não estavam salvas; devolve as novas e o conjunto salvo. */
   async function check(tz: string) {
-    const [m, stored] = await Promise.all([metrics(tz), repo.storedAchievements()]);
+    const [{ metrics: m, days }, stored] = await Promise.all([snapshot(tz), repo.storedAchievements()]);
     const have = new Map(stored.map((s) => [s.code, s.unlockedAt]));
     const newly: AchievementsCheckResponse['newlyUnlocked'] = [];
     for (const def of ACHIEVEMENTS) {
@@ -65,7 +67,25 @@ export function createEngagementService(prisma: PrismaClient) {
         if (!(e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002')) throw e;
       }
     }
-    return { metrics: m, stored: have, newly };
+    return { metrics: m, days, stored: have, newly };
+  }
+
+  function buildList(m: EngagementMetrics, stored: Map<string, Date>): AchievementsResponse {
+    const items = ACHIEVEMENTS.map((def) => {
+      const p = progressOf(def, m);
+      // Tempo de estudo vem em ms; a tela mostra em minutos.
+      const unit = def.metric === 'studyMs' ? 60_000 : 1;
+      return {
+        code: def.code,
+        title: def.title,
+        description: def.description,
+        tier: def.tier,
+        progress: Math.floor(p.progress / unit),
+        target: Math.floor(def.target / unit),
+        unlockedAt: stored.get(def.code)?.toISOString() ?? null,
+      };
+    });
+    return { items, unlocked: items.filter((i) => i.unlockedAt !== null).length, total: items.length };
   }
 
   return {
@@ -73,36 +93,43 @@ export function createEngagementService(prisma: PrismaClient) {
 
     /** XP total da conta. */
     async xp(tz: string): Promise<number> {
-      return computeXp(await metrics(tz));
+      return computeXp((await snapshot(tz)).metrics);
     },
 
     async streak(today: string, tz: string): Promise<number> {
       return computeStreak(await activeDayKeys(tz), today);
     },
 
+    /** Confere as conquistas e já devolve o XP: a tela avisa de nível novo sem outra ida ao servidor. */
     async check(): Promise<AchievementsCheckResponse> {
       const { timezone } = await getSettings(prisma);
-      return { newlyUnlocked: (await check(timezone)).newly };
+      const r = await check(timezone);
+      return { newlyUnlocked: r.newly, xp: computeXp(r.metrics) };
+    },
+
+    /** XP e sequência com uma única leitura dos dados (início). */
+    async streakAndXp(today: string, tz: string): Promise<{ xp: number; streak: number }> {
+      const { metrics: m, days } = await snapshot(tz);
+      return { xp: computeXp(m), streak: computeStreak(days, today) };
+    },
+
+    /** XP, sequência e resumo da semana com uma leitura só (ranking de amigos). */
+    async summary(today: string, tz: string) {
+      const { metrics: m, days } = await snapshot(tz);
+      return { xp: computeXp(m), streak: computeStreak(days, today), week: await this.weekly(days) };
+    },
+
+    /** Conquistas e XP juntos, sem calcular as métricas duas vezes (coleção do gato). */
+    async listWithXp(): Promise<AchievementsResponse & { xp: number }> {
+      const { timezone } = await getSettings(prisma);
+      const { metrics: m, stored } = await check(timezone);
+      return { ...buildList(m, stored), xp: computeXp(m) };
     },
 
     async list(): Promise<AchievementsResponse> {
       const { timezone } = await getSettings(prisma);
       const { metrics: m, stored } = await check(timezone);
-      const items = ACHIEVEMENTS.map((def) => {
-        const p = progressOf(def, m);
-        // Tempo de estudo vem em ms; a tela mostra em minutos.
-        const unit = def.metric === 'studyMs' ? 60_000 : 1;
-        return {
-          code: def.code,
-          title: def.title,
-          description: def.description,
-          tier: def.tier,
-          progress: Math.floor(p.progress / unit),
-          target: Math.floor(def.target / unit),
-          unlockedAt: stored.get(def.code)?.toISOString() ?? null,
-        };
-      });
-      return { items, unlocked: items.filter((i) => i.unlockedAt !== null).length, total: items.length };
+      return buildList(m, stored);
     },
 
     /** Números do perfil: totais de sempre, sequência recorde e as últimas medalhas. */
@@ -159,7 +186,7 @@ export function createEngagementService(prisma: PrismaClient) {
     },
 
     /** Últimos 7 dias (incluindo hoje) contra os 7 anteriores. */
-    async weekly(): Promise<WeeklySummary> {
+    async weekly(knownDays?: string[]): Promise<WeeklySummary> {
       const { timezone } = await getSettings(prisma);
       const today = localDayKey(new Date(), timezone);
       const from = addDays(today, -6);
@@ -175,7 +202,7 @@ export function createEngagementService(prisma: PrismaClient) {
       const [current, previous, days] = await Promise.all([
         win(from, today),
         win(prevFrom, prevTo),
-        activeDayKeys(timezone),
+        knownDays ?? activeDayKeys(timezone),
       ]);
       const countDays = (a: string, b: string) => days.filter((d) => d >= a && d <= b).length;
       return {

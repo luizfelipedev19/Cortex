@@ -21,6 +21,7 @@ export const achievementsResponseSchema = z.object({
 
 export const achievementsCheckResponseSchema = z.object({
   newlyUnlocked: z.array(z.object({ code: z.string(), title: z.string(), tier: achievementTierSchema })),
+  xp: z.number().int(),
 });
 
 const weekStats = z.object({

@@ -11,15 +11,14 @@ export function createDashboardService(prisma: PrismaClient) {
       const s = await loadDayState(prisma);
       const studyDay = studyDayDate(s.day);
       const { start, end } = localDayRangeUtc(s.day, s.settings.timezone);
-      const [streak, practice, exams, sessions, attemptsToday, planDoneToday, xp] = await Promise.all([
+      const [{ streak, xp }, practice, exams, sessions, attemptsToday, planDoneToday] = await Promise.all([
         // Sequência unificada: cards, questões, sessões, simulados e tarefas do cronograma contam juntos.
-        engagement.streak(s.day, s.settings.timezone),
+        engagement.streakAndXp(s.day, s.settings.timezone),
         repo.practiceMs(prisma, studyDay),
         repo.examMs(prisma, start, end),
         repo.sessionMs(prisma, studyDay),
         repo.attemptsOn(prisma, studyDay),
         repo.planDoneBetween(prisma, start, end),
-        engagement.xp(s.settings.timezone),
       ]);
       return {
         day: s.day,

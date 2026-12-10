@@ -47,7 +47,7 @@ export function createFriendsService(root: PrismaClient, scoped: PrismaClient) {
     return runAsUser(userId, async () => {
       const { timezone } = await getSettings(scoped);
       const today = localDayKey(new Date(), timezone);
-      const [xp, streak, week] = await Promise.all([engagement.xp(timezone), engagement.streak(today, timezone), engagement.weekly()]);
+      const { xp, streak, week } = await engagement.summary(today, timezone);
       return { xp, streak, weekStudyMs: week.current.studyMs, weekActiveDays: week.current.activeDays };
     });
   }
@@ -70,20 +70,20 @@ export function createFriendsService(root: PrismaClient, scoped: PrismaClient) {
       });
 
       const accepted = rows.filter((r) => r.status === 'accepted');
-      const friends: FriendEntry[] = [
-        { friendshipId: null, displayName: me.displayName, isMe: true, stats: await statsOf(userId) },
-        ...(await Promise.all(
-          accepted.map(async (r) => {
-            const other = r.requesterId === userId ? r.addressee : r.requester;
-            return {
-              friendshipId: r.id,
-              displayName: other.displayName,
-              isMe: false,
-              stats: other.friendStatsVisible ? await statsOf(other.id) : null,
-            };
-          }),
-        )),
-      ];
+      // Tudo em paralelo: a própria pessoa e cada amigo (cada um calculado no contexto da sua conta).
+      const [mine, ...others] = await Promise.all([
+        statsOf(userId),
+        ...accepted.map(async (r) => {
+          const other = r.requesterId === userId ? r.addressee : r.requester;
+          return {
+            friendshipId: r.id,
+            displayName: other.displayName,
+            isMe: false,
+            stats: other.friendStatsVisible ? await statsOf(other.id) : null,
+          } satisfies FriendEntry;
+        }),
+      ]);
+      const friends: FriendEntry[] = [{ friendshipId: null, displayName: me.displayName, isMe: true, stats: mine as FriendStats }, ...(others as FriendEntry[])];
 
       return {
         code: pretty(code),

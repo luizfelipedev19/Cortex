@@ -212,7 +212,7 @@ export function HomePage() {
           {data.studyGoal.targetMin === 0 && <GoalBlock goal={data.studyGoal} />}
           <WeeklyDiagnosis />
           <WeeklySummary />
-          <CatTeaser />
+          <CatTeaser xp={data.xp} />
         </>
       )}
 

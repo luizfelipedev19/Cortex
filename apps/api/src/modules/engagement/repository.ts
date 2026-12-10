@@ -45,19 +45,24 @@ export function createEngagementRepository(prisma: PrismaClient) {
     /** Totais de sempre (cards, questões, simulados, notas, plano e tempo de estudo). */
     async totals() {
       const uid = currentUserId();
+      // Uma passada por tabela (antes eram 11 subconsultas, com cards/questões/simulados lidos várias vezes).
       const [r] = await prisma.$queryRaw<Record<string, unknown>[]>`
-        SELECT
-          (SELECT COUNT(*) FROM card_reviews WHERE user_id = ${uid}) AS reviews,
-          (SELECT COUNT(*) FROM question_attempts WHERE user_id = ${uid}) AS attempts,
-          (SELECT COUNT(*) FROM question_attempts WHERE user_id = ${uid} AND is_correct = 1) AS correct,
-          (SELECT COUNT(*) FROM exams WHERE user_id = ${uid} AND status = 'finished') AS exams,
-          (SELECT COUNT(*) FROM exams WHERE user_id = ${uid} AND status = 'finished' AND passed = 1) AS passed,
-          (SELECT COUNT(*) FROM notes WHERE user_id = ${uid} AND deleted_at IS NULL) AS notes,
-          (SELECT COUNT(*) FROM plan_items WHERE user_id = ${uid} AND done_at IS NOT NULL) AS plan_done,
-          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM card_reviews WHERE user_id = ${uid}) AS ms_cards,
-          (SELECT ISNULL(SUM(CAST(response_ms AS bigint)), 0) FROM question_attempts WHERE user_id = ${uid} AND source = 'practice') AS ms_practice,
-          (SELECT ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) FROM exams WHERE user_id = ${uid} AND status = 'finished') AS ms_exams,
-          (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) FROM study_sessions WHERE user_id = ${uid}) AS s_sessions`;
+        SELECT cr.n AS reviews, cr.ms AS ms_cards,
+               qa.n AS attempts, qa.ok AS correct, qa.ms AS ms_practice,
+               ex.n AS exams, ex.passed AS passed, ex.ms AS ms_exams,
+               nt.n AS notes, pl.n AS plan_done, ss.s AS s_sessions
+        FROM (SELECT COUNT(*) AS n, ISNULL(SUM(CAST(response_ms AS bigint)), 0) AS ms FROM card_reviews WHERE user_id = ${uid}) cr,
+             (SELECT COUNT(*) AS n,
+                     ISNULL(SUM(CASE WHEN is_correct = 1 THEN 1 ELSE 0 END), 0) AS ok,
+                     ISNULL(SUM(CASE WHEN source = 'practice' THEN CAST(response_ms AS bigint) ELSE 0 END), 0) AS ms
+                FROM question_attempts WHERE user_id = ${uid}) qa,
+             (SELECT COUNT(*) AS n,
+                     ISNULL(SUM(CASE WHEN passed = 1 THEN 1 ELSE 0 END), 0) AS passed,
+                     ISNULL(SUM(CAST(elapsed_ms AS bigint)), 0) AS ms
+                FROM exams WHERE user_id = ${uid} AND status = 'finished') ex,
+             (SELECT COUNT(*) AS n FROM notes WHERE user_id = ${uid} AND deleted_at IS NULL) nt,
+             (SELECT COUNT(*) AS n FROM plan_items WHERE user_id = ${uid} AND done_at IS NOT NULL) pl,
+             (SELECT ISNULL(SUM(CAST(duration_s AS bigint)), 0) AS s FROM study_sessions WHERE user_id = ${uid}) ss`;
       return {
         reviews: num(r?.reviews),
         attempts: num(r?.attempts),
@@ -116,7 +121,7 @@ export function createEngagementRepository(prisma: PrismaClient) {
       return rows.map((r) => ({ t: r.t, ms: num(r.ms) }));
     },
 
-    storedAchievements: () => prisma.achievement.findMany(),
+    storedAchievements: () => prisma.achievement.findMany({ select: { code: true, unlockedAt: true } }),
     unlock: (code: string) => prisma.achievement.create({ data: { code, userId: currentUserId() } }),
   };
 }

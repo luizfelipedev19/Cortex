@@ -306,6 +306,7 @@ model CardReview {
   @@index([studyDay, wasNew, responseMs], map: "card_reviews_study_day_was_new_response_ms_idx")
   @@index([reviewedAt], map: "card_reviews_reviewed_at_idx")
   @@index([userId], map: "card_reviews_user_id_idx")
+  @@index([userId, studyDay], map: "card_reviews_user_id_study_day_idx")
   @@map("card_reviews")
 }
 
@@ -411,6 +412,7 @@ model QuestionAttempt {
   @@index([answeredAt], map: "question_attempts_answered_at_idx")
   @@index([studyDay], map: "question_attempts_study_day_idx")
   @@index([userId], map: "question_attempts_user_id_idx")
+  @@index([userId, studyDay], map: "question_attempts_user_id_study_day_idx")
   @@map("question_attempts")
 }
 
@@ -444,6 +446,7 @@ model Exam {
 
   @@index([trackId, status, finishedAt], map: "exams_track_id_status_finished_at_idx")
   @@index([userId], map: "exams_user_id_idx")
+  @@index([userId, status, finishedAt], map: "exams_user_id_status_finished_at_idx")
   @@map("exams")
 }
 
@@ -494,6 +497,7 @@ model StudySession {
   @@index([studyDay], map: "study_sessions_study_day_idx")
   @@index([topicId], map: "study_sessions_topic_id_idx")
   @@index([userId], map: "study_sessions_user_id_idx")
+  @@index([userId, studyDay], map: "study_sessions_user_id_study_day_idx")
   @@map("study_sessions")
 }
 
@@ -525,6 +529,8 @@ model PlanItem {
   @@index([trackId, date], map: "plan_items_track_id_date_idx")
   @@index([date], map: "plan_items_date_idx")
   @@index([userId], map: "plan_items_user_id_idx")
+  @@index([userId, doneAt], map: "plan_items_user_id_done_at_idx")
+  @@index([userId, date], map: "plan_items_user_id_date_idx")
   @@map("plan_items")
 }
 

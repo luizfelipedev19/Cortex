@@ -13,7 +13,6 @@ import type { PrismaClient } from '../../generated/prisma/client.js';
 import { AppError } from '../../lib/errors.js';
 import { currentUserId } from '../../lib/tenant.js';
 import { createEngagementService } from '../engagement/service.js';
-import { getSettings } from '../settings/service.js';
 import { settingsRepository } from '../settings/repository.js';
 
 const ROOM_KEY = 'room';
@@ -50,8 +49,7 @@ export function createRewardsService(prisma: PrismaClient) {
   }
 
   async function get(): Promise<Rewards> {
-    const { timezone } = await getSettings(prisma);
-    const [xp, ach, room, topics] = await Promise.all([engagement.xp(timezone), engagement.list(), readRoom(), topicAttempts()]);
+    const [{ xp, ...ach }, room, topics] = await Promise.all([engagement.listWithXp(), readRoom(), topicAttempts()]);
     const info = levelFor(xp);
     const have = new Set(ach.items.filter((i) => i.unlockedAt !== null).map((i) => i.code));
     const stage = catStageFor(info.level);

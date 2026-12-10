@@ -53,16 +53,17 @@ export function EngagementLayer() {
     const now = Date.now();
     if (now - lastCheck.current < MIN_ACHIEVEMENT_GAP_MS) return;
     lastCheck.current = now;
+    let xp = 0;
     checkAchievements()
       .then((r) => {
+        xp = r.xp;
         if (r.newlyUnlocked.length) {
           setUnlocked((u) => [...u, ...r.newlyUnlocked]);
           fireConfetti();
         }
       })
-      .then(() => getDashboardToday())
-      .then((d) => {
-        const lv = levelFor(d.xp);
+      .then(() => {
+        const lv = levelFor(xp);
         const prev = Number(read(LEVEL_KEY));
         write(LEVEL_KEY, String(lv.level));
         // Sem nível guardado é a primeira visita neste navegador: só registra, sem comemorar.
