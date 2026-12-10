@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { checkPassword } from '@cortex/shared';
+import { CURRENT_TERMS_VERSION, checkPassword } from '@cortex/shared';
 import { Prisma, type PrismaClient } from '../../generated/prisma/client.js';
 import type { Config } from '../../config.js';
 import { AppError } from '../../lib/errors.js';
@@ -18,6 +18,7 @@ export interface SessionUser {
   avatarVersion: number;
   bannerVersion: number;
   emailVerified: boolean;
+  termsAccepted: boolean;
 }
 
 const uuid = z.uuid();
@@ -98,7 +99,7 @@ export function createAuthService(
     const exp = Math.floor(Date.now() / 1000) + config.SESSION_TTL_HOURS * 3600;
     return `${u.id}.${u.sessionVersion}.${exp}`;
   };
-  const toUser = (u: Omit<SessionUser, 'emailVerified'> & { emailVerifiedAt: Date | null }): SessionUser => ({
+  const toUser = (u: Omit<SessionUser, 'emailVerified' | 'termsAccepted'> & { emailVerifiedAt: Date | null; termsVersion: string | null }): SessionUser => ({
     id: u.id,
     email: u.email,
     displayName: u.displayName,
@@ -106,6 +107,7 @@ export function createAuthService(
     avatarVersion: u.avatarVersion,
     bannerVersion: u.bannerVersion,
     emailVerified: u.emailVerifiedAt !== null,
+    termsAccepted: u.termsVersion === CURRENT_TERMS_VERSION,
   });
 
   /** Gera um link de uso único; só o hash vai para o banco. */
@@ -138,11 +140,17 @@ export function createAuthService(
   }
 
   return {
-    async register(input: { email: string; displayName: string; password: string }): Promise<SessionUser> {
+    async register(input: { email: string; displayName: string; password: string; acceptTerms: true }): Promise<SessionUser> {
       if (await repo.findByEmail(input.email)) throw new AppError(409, 'email_taken');
       const passwordHash = await hashPassword(input.password);
       try {
-        const created = await repo.create({ email: input.email, displayName: input.displayName, passwordHash });
+        const created = await repo.create({
+          email: input.email,
+          displayName: input.displayName,
+          passwordHash,
+          termsAcceptedAt: new Date(),
+          termsVersion: CURRENT_TERMS_VERSION,
+        });
         sendInBackground(() => sendVerification(created));
         return toUser(created);
       } catch (e) {
@@ -230,6 +238,11 @@ export function createAuthService(
         if (isUniqueViolation(e)) throw new AppError(409, 'email_taken');
         throw e;
       }
+    },
+
+    /** Registra o aceite da versão vigente dos Termos e da Política (quem já tinha conta aceita ao entrar). */
+    async acceptTerms(userId: string): Promise<void> {
+      await repo.acceptTerms(userId, CURRENT_TERMS_VERSION);
     },
 
     /** Reenvia o link de confirmação da conta logada (o limite de uso fica na rota). */

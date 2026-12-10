@@ -14,11 +14,16 @@ export const loginBodySchema = z.object({
   password: z.string().min(1).max(256),
 });
 
+/** Versão vigente dos Termos de Uso e da Política de Privacidade. Mudou o texto? Mude a data: todos aceitam de novo. */
+export const CURRENT_TERMS_VERSION = '2026-12-09';
+
 export const registerBodySchema = z
   .object({
     email: emailSchema,
     displayName: displayNameSchema,
     password: newPasswordSchema,
+    /** Aceite dos Termos de Uso e da Política de Privacidade (guardamos a data e a versão). */
+    acceptTerms: z.literal(true),
   })
   .superRefine((v, ctx) => {
     const problem = checkPassword(v.password, v.email);
@@ -62,6 +67,8 @@ export const publicUserSchema = z.object({
   bannerVersion: z.number().int(),
   /** O e-mail foi confirmado pelo link enviado a ele. */
   emailVerified: z.boolean(),
+  /** Aceitou a versão vigente dos Termos e da Política de Privacidade? */
+  termsAccepted: z.boolean(),
 });
 
 export const authUserResponseSchema = z.object({ user: publicUserSchema });

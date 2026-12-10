@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Avatar } from './Avatar';
+import { TermsGate } from './TermsGate';
 import { InstallApp } from './InstallApp';
 import { LogoMark } from './Logo';
 import { EngagementLayer } from './EngagementLayer';
@@ -297,6 +298,7 @@ export function Layout() {
           </div>
         )}
         <main id="conteudo" className="content" tabIndex={-1}>
+          <TermsGate />
           {!focus && <VerifyEmailBanner />}
           {!focus && <EngagementLayer />}
           <div key={pathname} className="route">

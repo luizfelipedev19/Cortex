@@ -132,6 +132,19 @@
   .cat-card:nth-child(1) { background: #efecff; } .cat-card:nth-child(2) { background: #fff4d6; } .cat-card:nth-child(3) { background: #ffe5ea; } .cat-card:nth-child(4) { background: #dcf8ee; }
   .cat-card svg { width: 100%; max-width: 150px; } .cat-card b { display: block; font: 800 1.05rem var(--display); margin-top: .4rem; } .cat-card span { font-size: .92rem; color: var(--ink-2); }
 
+  /* LGPD */
+  .lgpd { background: #fff; border: 3px solid var(--ink); border-radius: 32px; box-shadow: 8px 8px 0 var(--ink); padding: 3rem 2.2rem; }
+  .lgpd-head { display: grid; gap: 1.2rem; grid-template-columns: auto 1fr; align-items: center; margin-bottom: 2rem; }
+  .lgpd-badge { width: 84px; height: 84px; display: grid; place-items: center; font-size: 2.6rem; background: var(--mint); border: 3px solid var(--ink); border-radius: 24px; transform: rotate(-5deg); }
+  .lgpd h2 { font-size: clamp(1.8rem, 4vw, 2.7rem); font-weight: 900; } .lgpd-head p { margin: .5rem 0 0; color: var(--ink-2); font-size: 1.1rem; }
+  .lgpd-grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); }
+  .lgpd-item { border: 2px solid var(--line); border-radius: 18px; padding: 1.1rem 1.2rem; background: var(--bg); }
+  .lgpd-item b { display: block; font: 800 1.05rem var(--display); letter-spacing: -0.02em; margin-bottom: .3rem; } .lgpd-item span { color: var(--ink-2); font-size: .97rem; }
+  .lgpd-rights { margin: 1.8rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+  .lgpd-rights li { font: 700 .85rem var(--display); background: #efecff; color: var(--violet-d); padding: .35rem .8rem; border-radius: 99px; border: 2px solid #d8d2ff; }
+  .lgpd-links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1.8rem; align-items: center; }
+  .lgpd-links .btn { padding: .7rem 1.2rem; font-size: .95rem; }
+  .small { font-size: .88rem; color: var(--ink-2); margin: 1.2rem 0 0; }
   /* instalar */
   .inst { display: grid; gap: 1.4rem; grid-template-columns: repeat(3, 1fr); }
   .inst .card { background: #fff; border: 3px solid var(--ink); border-radius: 22px; padding: 1.6rem; box-shadow: 5px 5px 0 var(--ink); }
@@ -162,6 +175,7 @@
   @media (max-width: 980px) {
     .hero-grid, .ia-grid { grid-template-columns: 1fr; } .stage { margin: 2rem 0 5rem; } .steps, .inst { grid-template-columns: 1fr; }
     .bento { grid-template-columns: repeat(2, 1fr); } .tile, .tile.w3, .tile.w4 { grid-column: span 2; } .cats { grid-template-columns: repeat(2, 1fr); }
+    .lgpd-grid { grid-template-columns: 1fr; } .lgpd { padding: 2rem 1.2rem; } .lgpd-head { grid-template-columns: 1fr; }
     .nav ul { display: none; } .nav .btn.ghost { margin-left: auto; } .strip { margin-inline: -1rem; } .ia { margin: 0; border-radius: 28px; }
   }
   @media (max-width: 520px) { .nav .btn.ghost { display: none; } .nav .btn.primary { margin-left: auto; } .cat-hero { width: 120px; right: -4px; bottom: -48px; } .bubble { display: none; } .chip.c2 { right: -8px; } .chip.c3 { left: -8px; } .hero { padding-top: 2.5rem; } }
@@ -180,6 +194,7 @@
       <li><a href="#recursos">Recursos</a></li>
       <li><a href="#ia">IA</a></li>
       <li><a href="#instalar">Instalar</a></li>
+      <li><a href="#lgpd">LGPD</a></li>
       <li><a href="#faq">Perguntas</a></li>
     </ul>
     <a class="btn ghost" data-app="/login" href="https://app.cortexo.com.br/login">Entrar</a>
@@ -307,13 +322,43 @@
   </div>
 </section>
 
+<section id="lgpd" style="padding-top:2rem">
+  <div class="wrap">
+    <div class="lgpd rv">
+      <div class="lgpd-head">
+        <div class="lgpd-badge" aria-hidden="true">🛡️</div>
+        <div>
+          <h2>Seus dados, de acordo com a LGPD</h2>
+          <p>O Cortexo segue a Lei Geral de Proteção de Dados (Lei 13.709/2018). Você sabe o que guardamos, para quê, e decide o que fazer com os seus dados.</p>
+        </div>
+      </div>
+      <div class="lgpd-grid">
+        <div class="lgpd-item"><b>Só o necessário</b><span>Nome, e-mail, senha (guardada de forma irreversível) e o que você mesmo cria. Sem dados sensíveis, sem localização, sem rastreadores de terceiros.</span></div>
+        <div class="lgpd-item"><b>Nada de publicidade</b><span>Não vendemos nem compartilhamos seus dados para anúncios. Os únicos compartilhamentos são os necessários para o serviço funcionar.</span></div>
+        <div class="lgpd-item"><b>Contas isoladas</b><span>Cada conta só enxerga os próprios dados, com testes automatizados para isso. Seus amigos veem só números gerais, nunca suas notas.</span></div>
+        <div class="lgpd-item"><b>IA sob o seu controle</b><span>Você usa a sua chave, e o conteúdo só vai ao provedor quando você aciona um recurso. Nada gerado é salvo sem a sua aprovação.</span></div>
+        <div class="lgpd-item"><b>Baixe tudo</b><span>Um botão baixa uma cópia dos seus dados em JSON: notas, cards, questões, trilhas e cronograma.</span></div>
+        <div class="lgpd-item"><b>Exclua quando quiser</b><span>Ao excluir a conta, apagamos seus dados na hora. Cópias de segurança são limpas em até 30 dias.</span></div>
+      </div>
+      <ul class="lgpd-rights" aria-label="Seus direitos">
+        <li>Confirmação e acesso</li><li>Correção</li><li>Eliminação</li><li>Portabilidade</li><li>Informação sobre compartilhamento</li><li>Revogar consentimento</li><li>Reclamar à ANPD</li>
+      </ul>
+      <div class="lgpd-links">
+        <a class="btn dark" href="privacidade.html">Política de Privacidade completa</a>
+        <a class="btn" href="termos.html">Termos de Uso</a>
+      </div>
+      <p class="small">Para exercer seus direitos, use o próprio app (Configurações → Conta) ou fale com o encarregado pelo contato da política.</p>
+    </div>
+  </div>
+</section>
+
 <section id="faq" style="padding-top:2rem">
   <div class="wrap">
     <div class="sec-head rv"><h2>Perguntas rápidas</h2></div>
     <div class="faq">
       <details class="rv"><summary>É grátis?</summary><p>Durante o beta, sim. Os planos ainda não foram definidos, e quem entrar agora será avisado antes de qualquer cobrança.</p></details>
       <details class="rv"><summary>Preciso pagar a IA?</summary><p>O Cortexo não cobra pela IA, mas você precisa da sua chave. Há provedores com plano gratuito, como o da NVIDIA. Sem chave, você ainda usa cards, questões, simulados e cronograma comuns.</p></details>
-      <details class="rv"><summary>Meus dados ficam seguros?</summary><p>Cada conta é isolada das outras. A senha é guardada de forma irreversível, a chave de IA fica cifrada e você pode baixar todos os seus dados ou excluir a conta quando quiser.</p></details>
+      <details class="rv"><summary>Meus dados ficam seguros?</summary><p>Cada conta é isolada das outras. A senha é guardada de forma irreversível, a chave de IA fica cifrada e você pode baixar todos os seus dados ou excluir a conta quando quiser. Veja a <a href="privacidade.html">Política de Privacidade</a> (LGPD).</p></details>
       <details class="rv"><summary>Posso trazer meus baralhos do Anki?</summary><p>Sim. Exporte do Anki como “Notas em texto simples” e importe no Cortexo. Cards de lacuna são mantidos; imagens e áudio ficam de fora.</p></details>
       <details class="rv"><summary>Para que tipo de estudo serve?</summary><p>Certificações, concursos, faculdade, idiomas, programação ou qualquer assunto que você queira dominar por etapas.</p></details>
       <details class="rv"><summary>Funciona no celular?</summary><p>Sim, é responsivo e instalável como app. O modo offline completo ainda não existe.</p></details>
@@ -342,7 +387,7 @@
 <footer>
   <div class="wrap foot">
     <span><strong>Cortexo</strong> · estude com a mente afiada</span>
-    <nav><a data-app="/privacidade" href="https://app.cortexo.com.br/privacidade">Privacidade</a><a href="#faq">Perguntas</a><a data-app="/login" href="https://app.cortexo.com.br/login">Entrar</a></nav>
+    <nav><a href="privacidade.html">Política de Privacidade</a><a href="termos.html">Termos de Uso</a><a href="#lgpd">LGPD</a><a href="#faq">Perguntas</a><a data-app="/login" href="https://app.cortexo.com.br/login">Entrar</a></nav>
   </div>
 </footer>
 

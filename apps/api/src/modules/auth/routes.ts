@@ -111,6 +111,18 @@ export const authRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app,
     },
   );
 
+  app.post(
+    '/auth/accept-terms',
+    {
+      config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+      schema: { response: { 204: z.undefined() } },
+    },
+    async (req, reply) => {
+      await app.authService.acceptTerms(req.user!.id);
+      return reply.code(204).send();
+    },
+  );
+
   // Os links chegam por e-mail e valem uma vez. Erros iguais para link inválido, usado ou vencido.
   app.post(
     '/auth/verify-email',

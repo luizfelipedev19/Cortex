@@ -19,6 +19,9 @@ model User {
   emailVerifiedAt DateTime? @map("email_verified_at")
   /// Código para amigos te adicionarem (único quando preenchido: índice filtrado criado na migration).
   friendCode      String?   @map("friend_code") @db.NVarChar(12)
+  /// Aceite dos Termos e da Política de Privacidade (prova do consentimento: quando e qual versão).
+  termsAcceptedAt DateTime? @map("terms_accepted_at")
+  termsVersion    String?   @map("terms_version") @db.NVarChar(16)
   /// Os amigos veem os seus números (XP, sequência, estudo da semana)?
   friendStatsVisible Boolean @default(true) @map("friend_stats_visible")
   createdAt      DateTime @default(now()) @map("created_at")

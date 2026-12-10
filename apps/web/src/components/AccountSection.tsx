@@ -203,6 +203,26 @@ function DeleteForm() {
 }
 
 /** Perfil, senha e exclusão da conta (em Configurações). */
+function PrivacyRights() {
+  return (
+    <section className="panel settings-card">
+      <h2>Privacidade e seus direitos (LGPD)</h2>
+      <p className="muted">
+        Você controla os seus dados: pode baixar uma cópia (abaixo), corrigir o perfil, excluir a conta, remover a chave de IA em IA e ocultar
+        seus números dos amigos em Amigos e ranking. Para outros pedidos, fale com o encarregado pelo contato da política.
+      </p>
+      <div className="actions">
+        <Link className="button" to="/privacidade">
+          Política de Privacidade
+        </Link>
+        <Link className="button" to="/termos">
+          Termos de Uso
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 function ExportData() {
   return (
     <section className="panel settings-card">
@@ -225,6 +245,7 @@ export function AccountSection() {
     <section className="settings-form" aria-label="Conta">
       <ProfileForm />
       <PasswordForm />
+      <PrivacyRights />
       <ExportData />
       <DeleteForm />
     </section>

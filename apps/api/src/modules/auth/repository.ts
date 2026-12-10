@@ -8,6 +8,7 @@ export interface UserRecord {
   avatarVersion: number;
   bannerVersion: number;
   emailVerifiedAt: Date | null;
+  termsVersion: string | null;
   passwordHash: string;
   sessionVersion: number;
 }
@@ -15,7 +16,7 @@ export interface UserRecord {
 export type SessionRecord = Omit<UserRecord, 'passwordHash'>;
 
 // O hash só é lido no login e nas confirmações de senha; o lookup por request não o traz.
-const profile = { displayName: true, headline: true, avatarVersion: true, bannerVersion: true, emailVerifiedAt: true } as const;
+const profile = { displayName: true, headline: true, avatarVersion: true, bannerVersion: true, emailVerifiedAt: true, termsVersion: true } as const;
 const select = { id: true, email: true, ...profile, passwordHash: true, sessionVersion: true } as const;
 const sessionSelect = { id: true, email: true, ...profile, sessionVersion: true } as const;
 
@@ -27,8 +28,11 @@ export function createAuthRepository(prisma: PrismaClient) {
     findByEmail: (email: string): Promise<UserRecord | null> =>
       prisma.user.findUnique({ where: { email }, select }),
     findById: (id: string): Promise<UserRecord | null> => prisma.user.findUnique({ where: { id }, select }),
-    create: (data: { email: string; displayName: string; passwordHash: string }) =>
+    create: (data: { email: string; displayName: string; passwordHash: string; termsAcceptedAt: Date; termsVersion: string }) =>
       prisma.user.create({ data, select: sessionSelect }),
+    async acceptTerms(id: string, version: string): Promise<void> {
+      await prisma.user.update({ where: { id }, data: { termsAcceptedAt: new Date(), termsVersion: version } });
+    },
     async update(
       id: string,
       data: { email?: string; displayName?: string; headline?: string | null; emailVerifiedAt?: Date | null },

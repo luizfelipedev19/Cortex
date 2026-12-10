@@ -11,7 +11,8 @@
     "format": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "legal:build": "node scripts/build-legal.mjs"
   },
   "devDependencies": {
     "eslint": "^9.39.5",

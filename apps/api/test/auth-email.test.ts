@@ -37,7 +37,7 @@ const tokenOf = (m: MailMessage) => /token=([A-Za-z0-9_-]+)/.exec(m.text)![1]!;
 async function signUp(): Promise<{ id: string; email: string; password: string }> {
   const email = testEmail('em');
   const password = testPassword();
-  const res = await post('/auth/register', { email, displayName: 'Teste', password });
+  const res = await post('/auth/register', { email, displayName: 'Teste', password, acceptTerms: true });
   expect(res.statusCode).toBe(201);
   const id = (res.json() as { user: { id: string } }).user.id;
   created.push(id);

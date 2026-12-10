@@ -418,3 +418,11 @@
 
 .install-steps { display: grid; gap: 0.6rem; padding-left: 1.2rem; }
 .install-steps svg { vertical-align: -3px; }
+
+/* ---- Páginas legais ------------------------------------------------------------- */
+.legal { max-width: 52rem; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+.legal h2 { margin-top: 1.5rem; }
+.legal section { scroll-margin-top: 1rem; }
+.legal-toc ol { columns: 2; column-gap: 2rem; padding-left: 1.2rem; }
+mark.todo { background: #fff1a8; color: #3a2e00; padding: 0 0.25em; border-radius: 4px; font-weight: 700; }
+@media (max-width: 40rem) { .legal-toc ol { columns: 1; } }

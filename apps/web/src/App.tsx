@@ -29,6 +29,7 @@ import { AnkiImportPage } from './pages/AnkiImportPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { RoadmapPage } from './pages/RoadmapPage';
+import { TermsPage } from './pages/TermsPage';
 import { TrainPage } from './pages/TrainPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TracksPage } from './pages/TracksPage';
@@ -59,6 +60,7 @@ export function App() {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/privacidade" element={<PrivacyPage />} />
+      <Route path="/termos" element={<TermsPage />} />
       <Route
         element={
           <RequireAuth>

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { authUserResponseSchema } from '@cortex/shared';
+import { CURRENT_TERMS_VERSION, authUserResponseSchema } from '@cortex/shared';
 import { LoginThrottle } from '../src/modules/auth/service.js';
 import { addUser, deleteTestUser, nextIp, setupHarness, testEmail, uniq } from './helpers/session.js';
 import type { Harness } from './helpers/session.js';
@@ -11,7 +11,7 @@ const created: string[] = [];
 const STRONG = 'uma frase longa e segura 2026';
 
 function register(body: Record<string, unknown>, ip = nextIp()) {
-  return h.app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: body, remoteAddress: ip });
+  return h.app.inject({ method: 'POST', url: '/api/v1/auth/register', payload: { acceptTerms: true, ...body }, remoteAddress: ip });
 }
 function login(email: string, password: string, ip = nextIp()) {
   return h.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email, password }, remoteAddress: ip });
@@ -350,5 +350,44 @@ describe('LoginThrottle', () => {
     th.fail('k', 0);
     th.fail('k', 2000);
     expect(th.blocked('k', 2001)).toBe(false);
+  });
+});
+
+describe('aceite dos Termos e da Política (LGPD)', () => {
+  it('cadastro sem aceite é recusado', async () => {
+    const res = await h.app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: { email: testEmail('semaceite'), displayName: 'Sem Aceite', password: STRONG },
+      remoteAddress: nextIp(),
+    });
+    expect(res.statusCode).toBe(400);
+    const res2 = await h.app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: { email: testEmail('falso'), displayName: 'Falso', password: STRONG, acceptTerms: false },
+      remoteAddress: nextIp(),
+    });
+    expect(res2.statusCode).toBe(400);
+  });
+
+  it('guarda quando e qual versão foi aceita, e a conta já nasce com o aceite em dia', async () => {
+    const { email } = await registerOk(testEmail('aceite'));
+    const rows = await h.prisma.$queryRawUnsafe<{ terms_accepted_at: Date | null; terms_version: string | null }[]>(
+      'SELECT terms_accepted_at, terms_version FROM users WHERE email = @P1',
+      email,
+    );
+    expect(rows[0]!.terms_version).toBe(CURRENT_TERMS_VERSION);
+    expect(rows[0]!.terms_accepted_at).toBeInstanceOf(Date);
+  });
+
+  it('conta antiga (sem aceite) vê termsAccepted=false e passa a true ao aceitar', async () => {
+    const u = await addUser(h); // criada direto no banco, sem aceite
+    const me = async () => ((await u.api('GET', '/auth/me')).json() as { user: { termsAccepted: boolean } }).user.termsAccepted;
+    expect(await me()).toBe(false);
+    expect((await u.api('POST', '/auth/accept-terms')).statusCode).toBe(204);
+    expect(await me()).toBe(true);
+    expect((await h.anon('POST', '/auth/accept-terms')).statusCode).toBe(401);
+    await deleteTestUser(h.prisma, u.id);
   });
 });

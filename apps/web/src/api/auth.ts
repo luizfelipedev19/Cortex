@@ -15,6 +15,7 @@ export const changePassword = (body: ChangePasswordBody) => apiFetch<void>(`${ba
 
 export const deleteAccount = (password: string) => apiFetch<void>(`${base}/me/delete`, json('POST', { password }));
 
+export const acceptTerms = () => apiFetch<void>(`${base}/accept-terms`, { method: 'POST' });
 export const verifyEmail = (token: string) => apiFetch<void>(`${base}/verify-email`, json('POST', { token }));
 export const resendVerification = () => apiFetch<void>(`${base}/resend-verification`, { method: 'POST' });
 export const forgotPassword = (email: string) => apiFetch<void>(`${base}/forgot-password`, json('POST', { email }));

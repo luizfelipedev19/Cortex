@@ -32,7 +32,7 @@ export function RegisterPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await registerAccount({ email: email.trim(), displayName: displayName.trim(), password });
+      await registerAccount({ email: email.trim(), displayName: displayName.trim(), password, acceptTerms: true });
       // Depois do cadastro, a pessoa vai para o login (com o e-mail já preenchido).
       void navigate('/login', { replace: true, state: { registered: true, email: email.trim().toLowerCase() } });
     } catch (err) {
@@ -147,7 +147,8 @@ export function RegisterPage() {
         <label className="check auth-terms">
           <input type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} />
           <span>
-            Li e concordo com o <Link to="/privacidade">aviso de privacidade</Link>.
+            Li e concordo com os <Link to="/termos" target="_blank">Termos de Uso</Link> e a{' '}
+            <Link to="/privacidade" target="_blank">Política de Privacidade</Link>.
           </span>
         </label>
         <button type="submit" className="primary auth-submit" disabled={!canSubmit || submitting}>
