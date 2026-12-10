@@ -82,7 +82,7 @@ export function buildSessionSteps(input: SessionInput): SessionStep[] {
   steps.push({
     id: 'time',
     title: 'Registrar o tempo estudado',
-    detail: input.studiedMs > 0 ? 'Já há tempo registrado hoje.' : 'Anote quanto você estudou fora do Cortex.',
+    detail: input.studiedMs > 0 ? 'Já há tempo registrado hoje.' : 'Anote quanto você estudou fora do Cortexo.',
     to: '/study',
     done: input.studiedMs > 0,
     optional: true,

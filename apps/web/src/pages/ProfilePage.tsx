@@ -150,7 +150,7 @@ export function ProfilePage() {
             <p className="profile-headline">{user.headline ?? 'Adicione uma frase ao seu perfil.'}</p>
             <p className="muted">
               {user.email}
-              {s && <> · no Cortex desde {since.format(new Date(s.memberSince))}</>}
+              {s && <> · no Cortexo desde {since.format(new Date(s.memberSince))}</>}
             </p>
           </div>
         )}

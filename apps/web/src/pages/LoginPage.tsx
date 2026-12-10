@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Eye, EyeOff, GraduationCap, Lock, LogIn, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { Mascot } from '../components/Mascot';
 import { AuthLayout } from '../components/AuthLayout';
 import { markWelcome } from '../components/WelcomePopup';
 import { authErrorText } from '../lib/authForm';
@@ -42,7 +43,7 @@ export function LoginPage() {
   return (
     <AuthLayout>
       <form className="auth-card" onSubmit={(e) => void onSubmit(e)} aria-labelledby="login-title">
-        <GraduationCap className="auth-cap" size={44} strokeWidth={1.75} aria-hidden="true" />
+        <Mascot mood="cheer" size={84} />
         <h1 id="login-title">Entrar</h1>
         <p className="auth-sub">Continue de onde parou.</p>
         {state.registered && !error && (

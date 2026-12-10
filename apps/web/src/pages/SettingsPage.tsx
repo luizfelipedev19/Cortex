@@ -51,7 +51,7 @@ function SettingsTabs({ data }: { data: Settings }) {
     <div className="page settings">
       <header className="settings-head">
         <h1>Configurações</h1>
-        <p className="muted">Ajuste como o Cortex organiza seus estudos, a IA e a sua conta.</p>
+        <p className="muted">Ajuste como o Cortexo organiza seus estudos, a IA e a sua conta.</p>
       </header>
       <div className="settings-tabs" role="tablist" aria-label="Seções">
         {TABS.map(({ id, label, icon: Icon }) => (
@@ -162,7 +162,7 @@ function SettingsForm({ initial }: { initial: Settings }) {
       <section className="panel settings-card">
         <h2>Lembrete diário</h2>
         <p className="muted">
-          O aviso aparece dentro do Cortex enquanto ele estiver aberto, e só se ainda houver algo a fazer hoje.
+          O aviso aparece dentro do Cortexo enquanto ele estiver aberto, e só se ainda houver algo a fazer hoje.
         </p>
         <div className="settings-grid">
           <label className="check">

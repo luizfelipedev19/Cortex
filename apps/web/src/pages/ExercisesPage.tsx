@@ -89,7 +89,7 @@ export function ExercisesPage() {
         <h2 id="gen-title">
           <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" /> Gerar exercícios
         </h2>
-        <p className="muted">Escolha o tema e o tipo de treino. O Cortex sorteia as questões do seu banco.</p>
+        <p className="muted">Escolha o tema e o tipo de treino. O Cortexo sorteia as questões do seu banco.</p>
 
         <form className="filters" onSubmit={(e) => e.preventDefault()} aria-label="Gerador de exercícios">
           <div>

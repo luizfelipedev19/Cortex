@@ -12,7 +12,7 @@ import { dayKey, dayLabel, formatMinutes } from '../lib/calendar';
 const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const LEVELS = Object.keys(ROADMAP_LEVEL_LABEL) as (keyof typeof ROADMAP_LEVEL_LABEL)[];
 
-/** Roadmap com IA: a pessoa diz o que quer estudar e o contexto; a IA monta as etapas e o Cortex distribui nos dias. */
+/** Roadmap com IA: a pessoa diz o que quer estudar e o contexto; a IA monta as etapas e o Cortexo distribui nos dias. */
 export function RoadmapPage() {
   const ai = useLoad((s) => getAiSettings(s), []);
   const [subjects, setSubjects] = useState('');
@@ -130,7 +130,7 @@ export function RoadmapPage() {
         }}
       >
         <p className="muted">
-          Diga o que quer estudar e para quê. A IA monta as etapas em ordem, o Cortex distribui nos dias e cria a trilha e o
+          Diga o que quer estudar e para quê. A IA monta as etapas em ordem, o Cortexo distribui nos dias e cria a trilha e o
           cronograma.
         </p>
         <label htmlFor="rm-subjects">O que você quer estudar?</label>

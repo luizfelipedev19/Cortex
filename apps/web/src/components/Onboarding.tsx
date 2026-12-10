@@ -86,7 +86,7 @@ export function Onboarding() {
     {
       id: 'plan',
       title: 'Gere seu cronograma',
-      hint: 'O Cortex distribui os temas até a prova.',
+      hint: 'O Cortexo distribui os temas até a prova.',
       to: '/plan',
       cta: 'Gerar',
       done: data.plan > 0,

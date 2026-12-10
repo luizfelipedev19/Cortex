@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Avatar } from './Avatar';
+import { LogoMark } from './Logo';
 import { EngagementLayer } from './EngagementLayer';
 import { VerifyEmailBanner } from './VerifyEmailBanner';
 import {
@@ -192,7 +193,10 @@ export function Layout() {
         >
           <Menu {...ICON} />
         </button>
-        <span className="brand">Cortex</span>
+        <span className="brand">
+          <LogoMark className="brand-mark" size={26} />
+          <span className="brand-name">Cortexo</span>
+        </span>
       </header>
 
       <div className="scrim" onClick={() => setMenuOpen(false)} aria-hidden="true" />
@@ -205,8 +209,9 @@ export function Layout() {
         {...(focus ? { inert: true } : {})}
       >
         <div className="sidebar-top">
-          <Link to="/" className="brand" aria-label="Cortex, ir para o início">
-            Cortex
+          <Link to="/" className="brand" aria-label="Cortexo, ir para o início">
+            <LogoMark className="brand-mark" size={28} />
+            <span className="brand-name">Cortexo</span>
           </Link>
           <button
             type="button"

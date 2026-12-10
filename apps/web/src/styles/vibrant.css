@@ -1450,3 +1450,9 @@ ul.page-grid {
     justify-content: center;
   }
 }
+
+.auth-card > .mascot {
+  display: block;
+  margin: -0.5rem auto 0;
+  align-self: center;
+}

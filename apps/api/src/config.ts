@@ -62,7 +62,7 @@ export const envSchema = z
     DOCS_ENABLED: boolFlag.optional(),
     // E-mails de confirmação e de redefinição de senha. 'log' só escreve no log da API (dev/testes).
     MAIL_PROVIDER: z.enum(['log', 'resend']).default('log'),
-    MAIL_FROM: z.string().default('Cortex <onboarding@resend.dev>'),
+    MAIL_FROM: z.string().default('Cortexo <onboarding@resend.dev>'),
     RESEND_API_KEY: z.string().default(''),
     // Segredo que cifra as chaves de IA guardadas (lista para rotação: o primeiro cifra, todos decifram).
     // Sem ele usa o SESSION_SECRET. Trocar sem manter o antigo na lista faz as chaves salvas pararem de funcionar.

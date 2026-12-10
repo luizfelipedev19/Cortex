@@ -25,7 +25,7 @@ export function PrivacyPage() {
             pode removê-los quando quiser.
           </li>
           <li>
-            <strong>O que você cria no Cortex:</strong> notas, cards, questões, simulados, cronograma, tempo de estudo e
+            <strong>O que você cria no Cortexo:</strong> notas, cards, questões, simulados, cronograma, tempo de estudo e
             conquistas.
           </li>
           <li>
@@ -36,7 +36,7 @@ export function PrivacyPage() {
 
         <h2>Para que usamos</h2>
         <p>
-          Somente para fazer o Cortex funcionar para você. Não vendemos nem compartilhamos seus dados com terceiros, e o
+          Somente para fazer o Cortexo funcionar para você. Não vendemos nem compartilhamos seus dados com terceiros, e o
           conteúdo de cada conta é visível apenas para ela mesma.
         </p>
         <p>

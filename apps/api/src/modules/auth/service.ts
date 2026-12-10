@@ -125,7 +125,7 @@ export function createAuthService(
     const token = await issueToken(user, 'verify', VERIFY_TTL_MS);
     await mailer.send({
       to: user.email,
-      subject: 'Confirme seu e-mail no Cortex',
+      subject: 'Confirme seu e-mail no Cortexo',
       text: `Olá!\n\nConfirme seu e-mail para proteger sua conta:\n${config.APP_URL}/verify-email?token=${token}\n\nO link vale por 48 horas. Se você não criou uma conta no Cortex, ignore esta mensagem.`,
     });
   }
@@ -259,7 +259,7 @@ export function createAuthService(
         const token = await issueToken(user, 'reset', RESET_TTL_MS);
         await mailer.send({
           to: user.email,
-          subject: 'Redefinir sua senha do Cortex',
+          subject: 'Redefinir sua senha do Cortexo',
           text: `Olá!\n\nPara escolher uma nova senha, abra:\n${config.APP_URL}/reset-password?token=${token}\n\nO link vale por 1 hora e só funciona uma vez. Se não foi você, ignore esta mensagem: sua senha continua a mesma.`,
         });
       });
