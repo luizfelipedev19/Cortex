@@ -166,6 +166,26 @@ export function AppearanceSection() {
         </label>
       </section>
 
+      <section className="panel settings-card">
+        <h2>Efeitos de anime</h2>
+        <p className="muted">
+          Para um clima de anime, combine com <strong>Quadro de mangá</strong>, <strong>Impacto (mangá)</strong> nos títulos e os fundos{' '}
+          <strong>Retícula</strong> ou <strong>Linhas de velocidade</strong>.
+        </p>
+        <label className="check">
+          <input type="checkbox" checked={a.impact} onChange={(e) => pick('impact', e.target.checked)} />
+          Explosão de impacto com onomatopeia ao clicar nos botões principais (ドン!, バン!, やった!)
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={a.sparkle} onChange={(e) => pick('sparkle', e.target.checked)} />
+          Brilhos ✦ nos botões principais ao passar o mouse
+        </label>
+        <label className="check">
+          <input type="checkbox" checked={a.petals} onChange={(e) => pick('petals', e.target.checked)} />
+          Pétalas de sakura caindo pela tela
+        </label>
+      </section>
+
       <div className="settings-save">
         <button type="button" onClick={reset}>
           <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /> Restaurar o visual padrão

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cortexo — personagem inspirada nela (v2)</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f6f5ff; color: #1b1740; }
+  h1 { margin: 0; padding: 1.5rem 1.5rem 0; }
+  p.sub { margin: .25rem 1.5rem 1rem; color: #5a5780; }
+  .grid { display: grid; gap: 1.25rem; padding: 0 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .card { background: #fff; border: 2px solid #dcd8f2; border-radius: 20px; padding: 1.25rem; text-align: center; }
+  .card h2 { margin: .25rem 0; }
+  .card p { color: #5a5780; margin: .25rem 0 1rem; }
+  .row { display: flex; align-items: end; justify-content: center; gap: 1rem; padding: 1rem; border-radius: 14px; }
+  .light { background: #f6f5ff; }
+  .dark { background: #17132f; margin-top: .75rem; }
+  .avatar { border-radius: 50%; overflow: hidden; }
+</style>
+</head>
+<body>
+<h1>Cortexo — personagem inspirada nela (v2)</h1>
+<p class="sub">Versão mais detalhada: cabelo com volume e brilho, olhos expressivos, sorriso, sombras suaves e roupa com decote. Grande, redonda (foto de perfil) e pequena.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+let n = 0;
+function girl(o) {
+  const u = 'g' + (n++);
+  const skin1 = '#FFE3D0', skin2 = '#F5C6A8';
+  return `
+<svg viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="${u}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A4E30"/><stop offset=".45" stop-color="#A9794A"/><stop offset="1" stop-color="#D2A56B"/></linearGradient>
+    <linearGradient id="${u}f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A5A38"/><stop offset="1" stop-color="#B98A58"/></linearGradient>
+    <linearGradient id="${u}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${skin1}"/><stop offset="1" stop-color="${skin2}"/></linearGradient>
+    <linearGradient id="${u}t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${o.shirt}"/><stop offset="1" stop-color="${o.shirt2}"/></linearGradient>
+    <radialGradient id="${u}b"><stop offset="0" stop-color="#FF7D9A" stop-opacity=".55"/><stop offset="1" stop-color="#FF7D9A" stop-opacity="0"/></radialGradient>
+    <radialGradient id="${u}i" cx=".4" cy=".35"><stop offset="0" stop-color="#9A6238"/><stop offset="1" stop-color="#4A2A17"/></radialGradient>
+  </defs>
+
+  <!-- cabelo de trás -->
+  <path d="M54 92 C38 38 162 38 146 92 C154 122 162 152 156 186 Q100 204 44 186 C38 152 46 122 54 92Z" fill="url(#${u}h)"/>
+  <path d="M52 110 C46 140 48 164 52 184 M148 110 C154 140 152 164 148 184 M70 70 C62 100 60 130 62 160" stroke="#E2BC82" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+
+  <!-- pescoço e roupa -->
+  <path d="M88 126 V154 Q100 166 112 154 V126Z" fill="#EBB594"/>
+  <path d="M38 204 C40 164 68 148 100 148 C132 148 160 164 162 204Z" fill="url(#${u}t)"/>
+  <path d="M82 150 L100 180 L118 150 Q100 162 82 150Z" fill="url(#${u}s)"/>
+  <path d="M82 150 Q100 162 118 150" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+  ${o.body || ''}
+
+  <!-- mechas à frente dos ombros -->
+  <path d="M58 108 C44 138 46 168 52 192 C66 184 72 156 68 124Z" fill="url(#${u}h)"/>
+  <path d="M142 108 C156 138 154 168 148 192 C134 184 128 156 132 124Z" fill="url(#${u}h)"/>
+
+  <!-- rosto em formato de coração -->
+  <path d="M62 86 C62 54 138 54 138 86 C138 118 120 140 100 140 C80 140 62 118 62 86Z" fill="url(#${u}s)"/>
+  <ellipse cx="62" cy="96" rx="5" ry="8" fill="${skin2}"/><ellipse cx="138" cy="96" rx="5" ry="8" fill="${skin2}"/>
+  <path d="M84 132 Q100 142 116 132" stroke="#E7AE8E" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+
+  <!-- franja com repartido de lado -->
+  <path d="M84 46 C60 54 54 80 58 108 C66 84 78 68 98 60Z" fill="url(#${u}f)"/>
+  <path d="M84 46 C114 36 146 54 144 92 C144 100 144 106 143 112 C136 82 118 64 98 60Z" fill="url(#${u}f)"/>
+  <path d="M92 48 C106 46 122 52 132 64 M70 64 C66 74 64 84 64 94" stroke="#DDB67C" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+
+  <!-- sobrancelhas -->
+  <path d="M68 78 Q80 71 92 76 M108 76 Q120 71 132 78" stroke="#7A4E30" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- olhos -->
+  <g>
+    <path d="M68 93 Q80 82 92 93 Q80 102 68 93Z" fill="#fff"/><path d="M108 93 Q120 82 132 93 Q120 102 108 93Z" fill="#fff"/>
+    <circle cx="80" cy="93" r="6.6" fill="url(#${u}i)"/><circle cx="120" cy="93" r="6.6" fill="url(#${u}i)"/>
+    <circle cx="80" cy="93" r="3" fill="#24130A"/><circle cx="120" cy="93" r="3" fill="#24130A"/>
+    <circle cx="82.6" cy="90.6" r="2" fill="#fff"/><circle cx="122.6" cy="90.6" r="2" fill="#fff"/><circle cx="78" cy="96" r="1" fill="#fff" opacity=".8"/><circle cx="118" cy="96" r="1" fill="#fff" opacity=".8"/>
+    <path d="M66.5 92 Q80 79 93.5 92 M106.5 92 Q120 79 133.5 92" stroke="#2A160C" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M67 91 l-4.5 -3.5 M133 91 l4.5 -3.5" stroke="#2A160C" stroke-width="2.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- bochechas, nariz e sorriso -->
+  <ellipse cx="69" cy="113" rx="13" ry="8" fill="url(#${u}b)"/><ellipse cx="131" cy="113" rx="13" ry="8" fill="url(#${u}b)"/>
+  <path d="M99 100 q-4 9 1 11 q4 1 6 -1" stroke="#E2A98B" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M82 114 Q100 124 118 114 Q113 136 100 136 Q87 136 82 114Z" fill="#fff" stroke="#D6455D" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M90 128 Q100 137 110 128 Q100 133 90 128Z" fill="#F2788F"/>
+  <path d="M82 114 Q100 124 118 114" stroke="#D6455D" stroke-width="3.4" stroke-linecap="round"/>
+
+  ${o.face || ''}
+  ${o.top || ''}
+</svg>`;
+}
+
+const glasses = `<g stroke="#C9962B" stroke-width="3.2" fill="#fff" fill-opacity=".16"><circle cx="80" cy="93" r="17"/><circle cx="120" cy="93" r="17"/><path d="M97 91 q3 -3 6 0" fill="none"/><path d="M63 90 L56 86 M137 90 L144 86" fill="none" stroke-linecap="round"/></g><path d="M68 84 q8 -6 16 -4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>`;
+const book = `<g transform="rotate(-10 44 178)"><rect x="18" y="160" width="52" height="34" rx="4" fill="#FFB703"/><rect x="18" y="160" width="9" height="34" rx="3" fill="#C98A00"/><path d="M34 172 h26 M34 180 h20" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>`;
+const cap = `<path d="M100 10 L172 36 L100 62 L28 36Z" fill="#17132F"/><path d="M66 50 v14 q34 16 68 0 v-14 L100 62Z" fill="#2A2358"/><path d="M168 38 v26" stroke="#FFB703" stroke-width="4" stroke-linecap="round"/><circle cx="168" cy="68" r="5.5" fill="#FFB703"/>`;
+const bulb = `<g><circle cx="168" cy="30" r="12" fill="#FFD84D"/><rect x="162" y="40" width="12" height="7" rx="2" fill="#C98A00"/><path d="M168 8v-4M152 14l-3 -3M184 14l3 -3M146 30h-4M190 30h4" stroke="#FFB703" stroke-width="3" stroke-linecap="round"/><path d="M163 30 q1 -5 5 -5" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/></g>`;
+const flower = `<g transform="translate(134 56)"><g fill="#FF8AA0"><circle cx="0" cy="-9" r="7.5"/><circle cx="9" cy="0" r="7.5"/><circle cx="0" cy="9" r="7.5"/><circle cx="-9" cy="0" r="7.5"/></g><g fill="#FFB0C0"><circle cx="0" cy="-9" r="3.5"/><circle cx="9" cy="0" r="3.5"/><circle cx="0" cy="9" r="3.5"/><circle cx="-9" cy="0" r="3.5"/></g><circle r="5.5" fill="#FFB703"/></g>`;
+const spark = (x, y, s = 1) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#FFB703"/>`;
+const earrings = `<circle cx="62" cy="112" r="3.6" fill="#FFD84D"/><circle cx="138" cy="112" r="3.6" fill="#FFD84D"/>`;
+const necklace = `<path d="M84 152 Q100 168 116 152" stroke="#FFD84D" stroke-width="2.4" stroke-linecap="round" fill="none"/><circle cx="100" cy="166" r="4" fill="#FFD84D"/>`;
+
+const variants = [
+  { title: '1 · Estudiosa', text: 'Óculos dourados redondos e um livro. Foco e concentração.', bg: ['#E6E1FF', '#C9C0FF'], dbg: ['#2A2358', '#3A2F7A'],
+    o: { shirt: '#7B68F5', shirt2: '#5B4BDB', face: glasses, body: book } },
+  { title: '2 · Genial', text: 'Capelo de formatura, lâmpada de ideia e brincos. A versão inteligente e vitoriosa.', bg: ['#DCEBFF', '#B9D8FF'], dbg: ['#16294A', '#1F3E70'],
+    o: { shirt: '#4DA6FF', shirt2: '#2F7FE0', face: earrings, top: cap + bulb } },
+  { title: '3 · Radiante', text: 'Flor no cabelo, colar e faíscas. Leve e carinhosa, combina com comemorações.', bg: ['#FFE3EA', '#FFC9D6'], dbg: ['#40182A', '#5A2540'],
+    o: { shirt: '#FF7D94', shirt2: '#E5506D', face: earrings, body: necklace, top: flower + spark(34, 56, 1.6) + spark(170, 150, 1.2) } },
+];
+
+const grid = document.getElementById('grid');
+variants.forEach((v) => {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>${v.title}</h2><p>${v.text}</p>`;
+  for (const cls of ['light', 'dark']) {
+    const [a, b] = cls === 'light' ? v.bg : v.dbg;
+    const r = document.createElement('div');
+    r.className = 'row ' + cls;
+    const bg = `background:linear-gradient(160deg,${a},${b})`;
+    r.innerHTML = `<div style="width:190px">${girl(v.o)}</div><div class="avatar" style="width:110px;${bg}">${girl(v.o)}</div><div class="avatar" style="width:48px;${bg}">${girl(v.o)}</div>`;
+    card.append(r);
+  }
+  grid.append(card);
+});
+</script>
+</body>
+</html>

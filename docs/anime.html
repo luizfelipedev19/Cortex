@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cortexo — personagem estilo anime de boxe</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #f6f5ff; color: #1b1740; }
+  h1 { margin: 0; padding: 1.5rem 1.5rem 0; }
+  p.sub { margin: .25rem 1.5rem 1rem; color: #5a5780; }
+  .grid { display: grid; gap: 1.25rem; padding: 0 1.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .card { background: #fff; border: 2px solid #dcd8f2; border-radius: 20px; padding: 1.25rem; text-align: center; }
+  .card h2 { margin: .25rem 0; }
+  .card p { color: #5a5780; margin: .25rem 0 1rem; }
+  .row { display: flex; align-items: end; justify-content: center; gap: 1rem; padding: 1rem; border-radius: 14px; }
+  .light { background: #f6f5ff; }
+  .dark { background: #17132f; margin-top: .75rem; }
+  .avatar { border-radius: 50%; overflow: hidden; }
+</style>
+</head>
+<body>
+<h1>Cortexo — estilo anime de boxe (originais)</h1>
+<p class="sub">Traço de anime clássico: contorno firme, rosto anguloso, sobrancelhas grossas, cabelo espetado e olhar determinado. Personagens originais, só inspirados no estilo.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const L = '#1A1033'; // contorno
+const sw = 'stroke="#1A1033" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+
+const glove = (x, y, rot) => `
+<g transform="translate(${x} ${y}) rotate(${rot})">
+  <rect x="-15" y="14" width="30" height="16" rx="4" fill="#fff" ${sw}/>
+  <path d="M-19 -4 C-19 -26 19 -26 19 -4 C19 10 14 16 0 16 C-14 16 -19 10 -19 -4Z" fill="#FF3D5A" ${sw}/>
+  <path d="M-19 0 C-26 0 -26 14 -14 12" fill="#FF3D5A" ${sw}/>
+  <path d="M-8 -14 C0 -20 8 -18 11 -10" stroke="#fff" stroke-width="3" opacity=".55" fill="none" stroke-linecap="round"/>
+</g>`;
+
+const eyes = (iris, lash) => `
+  <!-- olhos determinados -->
+  <path d="M66 93 Q80 84 94 94 Q80 100 66 93Z" fill="#fff" ${sw}/>
+  <path d="M106 94 Q120 84 134 93 Q120 100 106 94Z" fill="#fff" ${sw}/>
+  <ellipse cx="82" cy="93" rx="6.5" ry="6" fill="${iris}"/><ellipse cx="118" cy="93" rx="6.5" ry="6" fill="${iris}"/>
+  <circle cx="82" cy="93" r="2.8" fill="#1A1033"/><circle cx="118" cy="93" r="2.8" fill="#1A1033"/>
+  <circle cx="84.4" cy="90.8" r="1.8" fill="#fff"/><circle cx="120.4" cy="90.8" r="1.8" fill="#fff"/>
+  <path d="M65 93 Q80 82 95 94 M105 94 Q120 82 135 93" stroke="#1A1033" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+  ${lash ? '<path d="M66 92 l-5 -4 M134 92 l5 -4" stroke="#1A1033" stroke-width="3" stroke-linecap="round"/>' : ''}`;
+
+/* 1 — LUTADOR DA MENTE (menino) */
+function lutador() {
+  return `
+<svg viewBox="0 0 200 200" fill="none">
+  <!-- corpo: regata violeta e toalha -->
+  <path d="M36 204 C38 168 66 150 100 150 C134 150 162 168 164 204Z" fill="#6F5CF0" ${sw}/>
+  <path d="M84 150 L100 172 L116 150" fill="#FFE0CC" ${sw}/>
+  <path d="M60 158 Q100 178 140 158 L146 176 Q100 196 54 176Z" fill="#FFFFFF" ${sw}/>
+  <rect x="88" y="128" width="24" height="26" fill="#F2C3A4" ${sw}/>
+  <!-- cabelo espetado (trás) -->
+  <path d="M50 100 L38 64 L60 72 L50 32 L76 56 L84 20 L102 50 L124 18 L128 52 L156 34 L146 70 L166 76 L152 106 L146 86 Q100 52 54 88Z" fill="#4B2FCB" ${sw}/>
+  <!-- rosto -->
+  <path d="M62 78 C62 60 138 60 138 78 L139 108 Q134 134 112 144 Q100 149 88 144 Q66 134 61 108Z" fill="#FFE0CC" ${sw}/>
+  <path d="M121 140 Q134 130 139 108 L139 90 Q126 118 106 132Z" fill="#F2C3A4"/>
+  <ellipse cx="62" cy="100" rx="5" ry="9" fill="#FFE0CC" ${sw}/><ellipse cx="138" cy="100" rx="5" ry="9" fill="#FFE0CC" ${sw}/>
+  <!-- franja zigue-zague -->
+  <path d="M60 84 L68 98 L80 82 L92 98 L104 80 L118 98 L130 82 L140 84 Q100 56 60 84Z" fill="#4B2FCB" ${sw}/>
+  <path d="M74 76 L76 84 M100 72 L100 82 M124 76 L122 84" stroke="#8B7BFF" stroke-width="3" stroke-linecap="round"/>
+  <!-- faixa na testa -->
+  <path d="M58 72 Q100 56 142 72 L142 82 Q100 66 58 82Z" fill="#FFB703" ${sw}/>
+  <circle cx="100" cy="68" r="6" fill="#fff" ${sw}/><path d="M97 68 h6 M100 65 v6" stroke="#FFB703" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- sobrancelhas grossas -->
+  <path d="M64 88 L94 90" stroke="#1A1033" stroke-width="6" stroke-linecap="round"/>
+  <path d="M136 88 L106 90" stroke="#1A1033" stroke-width="7" stroke-linecap="round"/>
+  ${eyes('#F5A623', false)}
+  <!-- nariz e sorriso confiante -->
+  <path d="M100 104 L96 116 L103 117" stroke="#1A1033" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M84 126 Q100 138 118 124" stroke="#1A1033" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <path d="M112 128 l5 -2" stroke="#1A1033" stroke-width="2.4" stroke-linecap="round"/>
+  ${glove(44, 176, -18)}${glove(156, 176, 18)}
+</svg>`;
+}
+
+/* 2 — LUTADORA (inspirada nela: cabelo castanho longo em rabo de cavalo, sorriso) */
+function lutadora() {
+  return `
+<svg viewBox="0 0 200 200" fill="none">
+  <!-- rabo de cavalo -->
+  <path d="M138 70 C176 60 186 120 160 160 C170 120 158 96 134 92Z" fill="#9B6A40" ${sw}/>
+  <path d="M160 100 C170 112 168 132 160 148" stroke="#D9AE76" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <!-- corpo -->
+  <path d="M36 204 C38 168 66 150 100 150 C134 150 162 168 164 204Z" fill="#FF7D94" ${sw}/>
+  <path d="M84 150 L100 170 L116 150" fill="#FFE0CC" ${sw}/>
+  <rect x="88" y="128" width="24" height="26" fill="#F2C3A4" ${sw}/>
+  <!-- cabelo atrás -->
+  <path d="M52 100 C40 46 160 46 148 100 C146 84 130 60 100 56 C70 60 54 84 52 100Z" fill="#9B6A40" ${sw}/>
+  <!-- rosto -->
+  <path d="M62 80 C62 62 138 62 138 80 L138 106 Q133 134 112 144 Q100 149 88 144 Q67 134 62 106Z" fill="#FFE0CC" ${sw}/>
+  <path d="M121 140 Q133 130 138 106 L138 92 Q126 118 106 132Z" fill="#F2C3A4"/>
+  <!-- franja de lado, com mechas pontudas -->
+  <path d="M58 100 C52 62 86 44 112 50 C140 54 146 80 142 104 C140 86 128 70 112 66 L98 88 L90 66 C74 74 64 88 58 100Z" fill="#9B6A40" ${sw}/>
+  <path d="M96 52 C108 50 124 56 132 68 M70 70 C66 78 64 86 62 96" stroke="#D9AE76" stroke-width="3" stroke-linecap="round"/>
+  <!-- faixa -->
+  <path d="M56 62 Q100 44 144 62 L144 72 Q100 54 56 72Z" fill="#FFB703" ${sw}/>
+  <!-- sobrancelhas -->
+  <path d="M66 82 Q80 76 94 82" stroke="#5B3822" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <path d="M134 82 Q120 76 106 82" stroke="#5B3822" stroke-width="5.5" stroke-linecap="round"/>
+  ${eyes('#7A4A28', true)}
+  <ellipse cx="70" cy="112" rx="9" ry="5" fill="#FF7D9A" opacity=".5"/><ellipse cx="130" cy="112" rx="9" ry="5" fill="#FF7D9A" opacity=".5"/>
+  <path d="M100 104 L97 114 L103 115" stroke="#1A1033" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- sorriso aberto de quem vai vencer -->
+  <path d="M82 120 Q100 130 118 120 Q114 140 100 140 Q86 140 82 120Z" fill="#fff" ${sw}/>
+  <path d="M90 132 Q100 139 110 132 Q100 136 90 132Z" fill="#F2788F"/>
+  ${glove(44, 178, -16)}${glove(156, 178, 16)}
+</svg>`;
+}
+
+/* 3 — MESTRE TREINADOR (o "coach" que guia o estudo) */
+function mestre() {
+  return `
+<svg viewBox="0 0 200 200" fill="none">
+  <!-- corpo: agasalho verde com toalha no pescoço -->
+  <path d="M30 204 C34 166 66 150 100 150 C134 150 166 166 170 204Z" fill="#2E8B63" ${sw}/>
+  <path d="M100 152 V204" stroke="#1A1033" stroke-width="3"/>
+  <path d="M58 150 Q100 172 142 150 L150 172 Q100 192 50 172Z" fill="#FFFFFF" ${sw}/>
+  <path d="M66 160 v12 M82 164 v14 M118 164 v14 M134 160 v12" stroke="#FF3D5A" stroke-width="3" stroke-linecap="round"/>
+  <rect x="86" y="128" width="28" height="26" fill="#F2C3A4" ${sw}/>
+  <!-- apito -->
+  <path d="M100 160 L100 176" stroke="#1A1033" stroke-width="2.4"/><rect x="92" y="176" width="16" height="9" rx="4" fill="#FFB703" ${sw}/>
+  <!-- cabelo branco dos lados -->
+  <path d="M58 92 C46 78 52 58 68 62 C66 76 66 86 68 96Z" fill="#fff" ${sw}/>
+  <path d="M142 92 C154 78 148 58 132 62 C134 76 134 86 132 96Z" fill="#fff" ${sw}/>
+  <!-- rosto quadradão -->
+  <path d="M62 66 C62 52 138 52 138 66 L140 106 Q136 136 112 146 Q100 150 88 146 Q64 136 60 106Z" fill="#FFE0CC" ${sw}/>
+  <path d="M123 142 Q136 130 140 106 L140 88 Q128 118 108 134Z" fill="#F2C3A4"/>
+  <ellipse cx="60" cy="98" rx="5" ry="9" fill="#FFE0CC" ${sw}/><ellipse cx="140" cy="98" rx="5" ry="9" fill="#FFE0CC" ${sw}/>
+  <!-- sobrancelhas brancas grossas -->
+  <path d="M62 80 L94 88" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M62 80 L94 88" stroke="#1A1033" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+  <path d="M138 80 L106 88" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M138 80 L106 88" stroke="#1A1033" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+  <!-- óculos redondos -->
+  <g stroke="#1A1033" stroke-width="3.2" fill="#BFE3FF" fill-opacity=".4"><circle cx="80" cy="96" r="14"/><circle cx="120" cy="96" r="14"/><path d="M94 94 q6 -4 12 0" fill="none"/></g>
+  <circle cx="80" cy="96" r="5" fill="#1A1033"/><circle cx="120" cy="96" r="5" fill="#1A1033"/><circle cx="82" cy="94" r="1.8" fill="#fff"/><circle cx="122" cy="94" r="1.8" fill="#fff"/>
+  <!-- bigode e sorriso -->
+  <path d="M100 108 L96 118 L104 119" stroke="#1A1033" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M76 124 C84 112 96 120 100 122 C104 120 116 112 124 124 C114 128 104 124 100 126 C96 124 86 128 76 124Z" fill="#fff" ${sw}/>
+  <path d="M88 134 Q100 142 112 134" stroke="#1A1033" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <!-- lâmpada de ideia no ombro -->
+  <g transform="translate(168 40)"><circle r="11" fill="#FFD84D" ${sw}/><rect x="-6" y="10" width="12" height="7" rx="2" fill="#C98A00" ${sw}/><path d="M0 -20v-5M-16 -12l-4 -3M16 -12l4 -3" stroke="#FFB703" stroke-width="3" stroke-linecap="round"/></g>
+</svg>`;
+}
+
+const variants = [
+  { title: '1 · Lutador da Mente', text: 'Menino determinado, cabelo violeta espetado, faixa na testa e luvas. Sobe de "categoria" conforme o nível.', bg: ['#E6E1FF', '#C9C0FF'], dbg: ['#2A2358', '#3A2F7A'], svg: lutador },
+  { title: '2 · Lutadora', text: 'A versão inspirada nela: cabelo castanho em rabo de cavalo, sorriso de quem vai vencer.', bg: ['#FFE3EA', '#FFC9D6'], dbg: ['#40182A', '#5A2540'], svg: lutadora },
+  { title: '3 · Mestre Treinador', text: 'O "coach" de cabelo branco e óculos que guia o estudo e dá as dicas do dia.', bg: ['#DDF3E7', '#BFE8D0'], dbg: ['#12342A', '#1D5240'], svg: mestre },
+];
+
+const grid = document.getElementById('grid');
+for (const v of variants) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>${v.title}</h2><p>${v.text}</p>`;
+  for (const cls of ['light', 'dark']) {
+    const [a, b] = cls === 'light' ? v.bg : v.dbg;
+    const bg = `background:linear-gradient(160deg,${a},${b})`;
+    const r = document.createElement('div');
+    r.className = 'row ' + cls;
+    r.innerHTML = `<div style="width:190px">${v.svg()}</div><div class="avatar" style="width:110px;${bg}">${v.svg()}</div><div class="avatar" style="width:48px;${bg}">${v.svg()}</div>`;
+    card.append(r);
+  }
+  grid.append(card);
+}
+</script>
+</body>
+</html>

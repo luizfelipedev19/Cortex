@@ -207,3 +207,139 @@
 :root[data-side='clara'] .side-nav a[aria-current='page'] {
   color: var(--primary-strong);
 }
+
+
+/* ==========================================================================
+   Estilo anime / mangá
+   ========================================================================== */
+
+/* Botões de mangá: contorno firme e sombra dura que "afunda" ao clicar */
+:root[data-btn='manga'] :is(button, .button, .auth-submit) {
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-weight: 900;
+  transition: transform 70ms ease, box-shadow 70ms ease, background-color var(--t);
+}
+:root[data-btn='manga'] :is(button, .button, .auth-submit):active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Cartões como quadros de mangá */
+:root[data-cards='manga'] :is(.panel, .today, .weekly > div, .achievements > li, .q-card, .folder-card, .page-card, .level-card, .mission, .auth-card, .docs-article, .preset) {
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+/* Títulos de impacto */
+:root[data-heading='manga'] :is(h1, h2, h3) {
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+/* Fundos de mangá */
+:root[data-bg='tela'] body {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1.4px, transparent 1.8px);
+  background-size: 7px 7px;
+}
+:root[data-bg='linhas'] body {
+  background-image: repeating-conic-gradient(from 0deg at 50% 38%, color-mix(in srgb, var(--primary) 14%, transparent) 0 1.6deg, transparent 1.6deg 7deg);
+}
+
+/* Brilhos ✦ nos botões principais */
+:root[data-sparkle='on'] :is(button.primary, a.button.primary, .auth-submit) {
+  position: relative;
+  overflow: visible;
+}
+:root[data-sparkle='on'] :is(button.primary, a.button.primary, .auth-submit)::after {
+  content: '✦';
+  position: absolute;
+  top: -9px;
+  right: -5px;
+  color: var(--sun, #ffb703);
+  font-size: 1.05rem;
+  line-height: 1;
+  opacity: 0;
+  transform: scale(0.2) rotate(0deg);
+  pointer-events: none;
+  text-shadow: -22px 20px 0 var(--sun, #ffb703);
+}
+:root[data-sparkle='on'] :is(button.primary, a.button.primary, .auth-submit):hover:not(:disabled)::after {
+  animation: kira 0.9s ease-in-out infinite;
+}
+@keyframes kira {
+  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  40% { opacity: 1; transform: scale(1.15) rotate(25deg); }
+  100% { opacity: 0; transform: scale(0.4) rotate(70deg); }
+}
+
+/* Explosão de impacto ao clicar */
+.fx-burst {
+  position: fixed;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.fx-burst::before {
+  content: '';
+  position: absolute;
+  left: -46px;
+  top: -46px;
+  width: 92px;
+  height: 92px;
+  background: var(--sun, #ffb703);
+  clip-path: polygon(50% 0, 60% 28%, 90% 10%, 74% 38%, 100% 50%, 74% 62%, 90% 90%, 60% 72%, 50% 100%, 40% 72%, 10% 90%, 26% 62%, 0 50%, 26% 38%, 10% 10%, 40% 28%);
+  animation: fx-pop 0.6s ease-out forwards;
+}
+.fx-burst b {
+  position: absolute;
+  left: 14px;
+  top: -44px;
+  white-space: nowrap;
+  font-size: 1.5rem;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--coral, #ff6b81);
+  -webkit-text-stroke: 1.5px var(--ink);
+  text-shadow: 2px 2px 0 var(--ink);
+  animation: fx-word 0.6s ease-out forwards;
+}
+@keyframes fx-pop {
+  from { transform: scale(0.1) rotate(-20deg); opacity: 1; }
+  60% { opacity: 1; }
+  to { transform: scale(1.5) rotate(10deg); opacity: 0; }
+}
+@keyframes fx-word {
+  from { transform: translateY(8px) scale(0.5); opacity: 0; }
+  30% { opacity: 1; transform: translateY(0) scale(1.25) rotate(-6deg); }
+  to { transform: translateY(-14px) scale(1) rotate(-6deg); opacity: 0; }
+}
+
+/* Pétalas de sakura */
+#fx-petals {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  pointer-events: none;
+}
+#fx-petals span {
+  position: absolute;
+  top: -30px;
+  width: var(--sz);
+  height: calc(var(--sz) * 0.7);
+  background: linear-gradient(135deg, #ffd0dc, #ff9db6);
+  border-radius: 80% 0 80% 0;
+  opacity: 0.85;
+  animation: petal-fall var(--dur) linear var(--delay) infinite;
+}
+@keyframes petal-fall {
+  from { transform: translate3d(0, -30px, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--drift), 52vh, 0) rotate(200deg); }
+  to { transform: translate3d(calc(var(--drift) * -0.5), 108vh, 0) rotate(420deg); }
+}
+:root[data-motion='reduzida'] #fx-petals,
+:root[data-motion='reduzida'] .fx-burst { display: none; }

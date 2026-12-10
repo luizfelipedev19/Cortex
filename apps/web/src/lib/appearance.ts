@@ -6,19 +6,23 @@ export interface Appearance {
   hue: number;
   sat: number;
   font: 'padrao' | 'lexend' | 'sistema' | 'serifa' | 'mono';
-  heading: 'lexend' | 'texto' | 'serifa';
+  heading: 'lexend' | 'texto' | 'serifa' | 'manga';
   /** Tamanho do texto em %. */
   size: number;
-  btn: 'solido' | 'plano' | 'contorno';
+  btn: 'solido' | 'plano' | 'contorno' | 'manga';
   btnRadius: 'reto' | 'suave' | 'pilula';
   cardRadius: 'reto' | 'suave' | 'redondo';
-  cards: 'borda' | 'sombra' | 'vidro';
+  cards: 'borda' | 'sombra' | 'vidro' | 'manga';
   density: 'compacto' | 'normal' | 'amplo';
-  bg: 'liso' | 'gradiente' | 'pontos' | 'grade' | 'aurora';
+  bg: 'liso' | 'gradiente' | 'pontos' | 'grade' | 'aurora' | 'tela' | 'linhas';
   side: 'escura' | 'clara' | 'cor';
   motion: 'normal' | 'reduzida';
   hoverLift: boolean;
   confetti: boolean;
+  /** Efeitos de anime. */
+  sparkle: boolean;
+  impact: boolean;
+  petals: boolean;
 }
 
 export const DEFAULTS: Appearance = {
@@ -38,6 +42,9 @@ export const DEFAULTS: Appearance = {
   motion: 'normal',
   hoverLift: false,
   confetti: true,
+  sparkle: false,
+  impact: false,
+  petals: false,
 };
 
 export const ACCENTS: { id: string; label: string; hue: number; sat: number }[] = [
@@ -47,17 +54,19 @@ export const ACCENTS: { id: string; label: string; hue: number; sat: number }[] 
   { id: 'sol', label: 'Pôr do sol', hue: 22, sat: 88 },
   { id: 'rosa', label: 'Rosa', hue: 335, sat: 75 },
   { id: 'grafite', label: 'Grafite', hue: 220, sat: 10 },
+  { id: 'vermelho', label: 'Vermelho ringue', hue: 355, sat: 82 },
+  { id: 'ciano', label: 'Ciano neon', hue: 185, sat: 90 },
 ];
 
 export const OPTIONS = {
   font: { padrao: 'Atkinson (legível)', lexend: 'Lexend', sistema: 'Do sistema', serifa: 'Serifada', mono: 'Monoespaçada' },
-  heading: { lexend: 'Lexend', texto: 'Igual ao texto', serifa: 'Serifada' },
-  btn: { solido: 'Sólido 3D', plano: 'Plano', contorno: 'Só contorno' },
+  heading: { lexend: 'Lexend', texto: 'Igual ao texto', serifa: 'Serifada', manga: 'Impacto (mangá)' },
+  btn: { solido: 'Sólido 3D', plano: 'Plano', contorno: 'Só contorno', manga: 'Mangá (contorno e sombra dura)' },
   btnRadius: { reto: 'Reto', suave: 'Suave', pilula: 'Pílula' },
   cardRadius: { reto: 'Reto', suave: 'Suave', redondo: 'Bem redondo' },
-  cards: { borda: 'Com borda', sombra: 'Com sombra', vidro: 'Vidro' },
+  cards: { borda: 'Com borda', sombra: 'Com sombra', vidro: 'Vidro', manga: 'Quadro de mangá' },
   density: { compacto: 'Compacta', normal: 'Normal', amplo: 'Ampla' },
-  bg: { liso: 'Liso', gradiente: 'Gradiente', pontos: 'Pontilhado', grade: 'Grade', aurora: 'Aurora animada' },
+  bg: { liso: 'Liso', gradiente: 'Gradiente', pontos: 'Pontilhado', grade: 'Grade', aurora: 'Aurora animada', tela: 'Retícula de mangá', linhas: 'Linhas de velocidade' },
   side: { escura: 'Escura', clara: 'Clara', cor: 'Cor do tema' },
   motion: { normal: 'Normais', reduzida: 'Reduzidas' },
 } as const;
@@ -93,6 +102,9 @@ export function sanitize(raw: unknown): Appearance {
     motion: pick(r.motion, 'motion', DEFAULTS.motion),
     hoverLift: typeof r.hoverLift === 'boolean' ? r.hoverLift : DEFAULTS.hoverLift,
     confetti: typeof r.confetti === 'boolean' ? r.confetti : DEFAULTS.confetti,
+    sparkle: typeof r.sparkle === 'boolean' ? r.sparkle : DEFAULTS.sparkle,
+    impact: typeof r.impact === 'boolean' ? r.impact : DEFAULTS.impact,
+    petals: typeof r.petals === 'boolean' ? r.petals : DEFAULTS.petals,
   };
 }
 
@@ -166,7 +178,60 @@ export function applyAppearance(a: Appearance, root: HTMLElement = document.docu
   set('data-side', a.side !== DEFAULTS.side, a.side);
   set('data-motion', a.motion !== DEFAULTS.motion, a.motion);
   set('data-hover', a.hoverLift, 'lift');
+  set('data-sparkle', a.sparkle, 'on');
+  set('data-impact', a.impact, 'on');
+  set('data-petals', a.petals, 'on');
+  syncPetals(a.petals && a.motion !== 'reduzida');
   root.style.fontSize = a.size === 100 ? '' : `${a.size}%`;
+}
+
+const PETAL_COUNT = 14;
+
+/** Pétalas de sakura caindo: uma camada fixa, sem clique, criada só enquanto o efeito está ligado. */
+function syncPetals(on: boolean): void {
+  if (typeof document === 'undefined') return;
+  const old = document.getElementById('fx-petals');
+  if (!on) {
+    old?.remove();
+    return;
+  }
+  if (old) return;
+  const layer = document.createElement('div');
+  layer.id = 'fx-petals';
+  layer.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < PETAL_COUNT; i++) {
+    const p = document.createElement('span');
+    p.style.left = `${Math.round(Math.random() * 100)}%`;
+    p.style.setProperty('--sz', `${10 + Math.round(Math.random() * 10)}px`);
+    p.style.setProperty('--dur', `${9 + Math.round(Math.random() * 9)}s`);
+    p.style.setProperty('--delay', `-${Math.round(Math.random() * 14)}s`);
+    p.style.setProperty('--drift', `${-60 + Math.round(Math.random() * 120)}px`);
+    layer.append(p);
+  }
+  document.body.append(layer);
+}
+
+const SOUNDS = ['ドン!', 'バン!', 'やった!', 'ゴッ!', 'パァッ!', 'キラッ!'];
+
+/** Explosão de impacto (com onomatopeia) no ponto do clique em botões principais; só com o efeito ligado. */
+export function installEffects(): void {
+  if (typeof document === 'undefined') return;
+  document.addEventListener('click', (e) => {
+    const root = document.documentElement;
+    if (root.getAttribute('data-impact') !== 'on' || root.getAttribute('data-motion') === 'reduzida') return;
+    const target = e.target instanceof Element ? e.target.closest('button.primary, a.button.primary, .auth-submit') : null;
+    if (!target) return;
+    const burst = document.createElement('div');
+    burst.className = 'fx-burst';
+    burst.setAttribute('aria-hidden', 'true');
+    burst.style.left = `${e.clientX}px`;
+    burst.style.top = `${e.clientY}px`;
+    const word = document.createElement('b');
+    word.textContent = SOUNDS[Math.floor(Math.random() * SOUNDS.length)]!;
+    burst.append(word);
+    document.body.append(burst);
+    window.setTimeout(() => burst.remove(), 650);
+  });
 }
 
 export type ThemeMode = 'auto' | 'light' | 'dark';
@@ -195,6 +260,41 @@ export function applyMode(mode: ThemeMode): void {
 /** Combinações prontas: um clique troca tudo. */
 export const PRESETS: { id: string; label: string; hint: string; mode: ThemeMode; look: Partial<Appearance> }[] = [
   { id: 'padrao', label: 'Cortexo padrão', hint: 'Índigo, botões 3D e cartões com borda.', mode: 'auto', look: {} },
+  {
+    id: 'shonen',
+    label: 'Anime · Shonen',
+    hint: 'Laranja de ação, quadros de mangá, linhas de velocidade e explosão ao clicar.',
+    mode: 'light',
+    look: { accent: 'sol', bg: 'linhas', btn: 'manga', btnRadius: 'reto', cards: 'manga', cardRadius: 'reto', heading: 'manga', impact: true },
+  },
+  {
+    id: 'ringue',
+    label: 'Anime · Ringue',
+    hint: 'Escuro com vermelho, retícula de mangá e golpes de impacto.',
+    mode: 'dark',
+    look: { accent: 'vermelho', bg: 'tela', btn: 'manga', btnRadius: 'reto', cards: 'manga', cardRadius: 'reto', heading: 'manga', impact: true, side: 'escura' },
+  },
+  {
+    id: 'sakura',
+    label: 'Anime · Sakura',
+    hint: 'Rosa suave, pétalas caindo, brilhos e cantos bem redondos.',
+    mode: 'light',
+    look: { accent: 'rosa', bg: 'gradiente', cards: 'sombra', cardRadius: 'redondo', btnRadius: 'pilula', sparkle: true, petals: true, side: 'clara' },
+  },
+  {
+    id: 'toquio',
+    label: 'Anime · Tóquio neon',
+    hint: 'Ciano neon no escuro, grade, vidro e brilhos.',
+    mode: 'dark',
+    look: { accent: 'ciano', bg: 'grade', cards: 'vidro', btnRadius: 'suave', sparkle: true, hoverLift: true, side: 'escura' },
+  },
+  {
+    id: 'slice',
+    label: 'Anime · Slice of life',
+    hint: 'Azul calmo, pontilhado, cantos redondos e brilhos discretos.',
+    mode: 'light',
+    look: { accent: 'oceano', bg: 'pontos', cards: 'sombra', cardRadius: 'redondo', btnRadius: 'pilula', font: 'lexend', sparkle: true, density: 'amplo' },
+  },
   {
     id: 'noite',
     label: 'Noite neon',
