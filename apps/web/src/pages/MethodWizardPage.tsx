@@ -179,9 +179,9 @@ export function MethodWizardPage() {
             </span>
             <div className="stack">
               <h2 id="mw-s3">Quanto tempo por dia?</h2>
-              <div className="chips" role="radiogroup" aria-labelledby="mw-s3">
+              <div className="opts" role="radiogroup" aria-labelledby="mw-s3">
                 {MINUTES.map((m) => (
-                  <label key={m} className="chip">
+                  <label key={m} className="opt">
                     <input type="radio" name="mw-min" className="sr-only" checked={minutes === m} onChange={() => setMinutes(m)} />
                     <span>{formatMinutes(m)}</span>
                   </label>
@@ -196,9 +196,9 @@ export function MethodWizardPage() {
             </span>
             <div className="stack">
               <h2 id="mw-s4">Em quais dias você estuda?</h2>
-              <div className="chips" role="group" aria-labelledby="mw-s4">
+              <div className="opts" role="group" aria-labelledby="mw-s4">
                 {WEEKDAYS.map((w, i) => (
-                  <label key={w} className="chip">
+                  <label key={w} className="opt">
                     <input type="checkbox" className="sr-only" checked={days.includes(i)} onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))} />
                     <span>{w}</span>
                   </label>

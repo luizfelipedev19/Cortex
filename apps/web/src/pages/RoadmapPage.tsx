@@ -197,9 +197,9 @@ export function RoadmapPage() {
             </span>
             <div className="stack">
               <h2 id="rm-s3">Qual é o seu nível?</h2>
-              <div className="chips" role="radiogroup" aria-labelledby="rm-s3">
+              <div className="opts" role="radiogroup" aria-labelledby="rm-s3">
                 {LEVELS.map((l) => (
-                  <label key={l} className="chip">
+                  <label key={l} className="opt">
                     <input type="radio" name="rm-level" className="sr-only" checked={level === l} onChange={() => setLevel(l)} />
                     <span>{ROADMAP_LEVEL_LABEL[l]}</span>
                   </label>
@@ -228,9 +228,9 @@ export function RoadmapPage() {
                   <input id="rm-exam" type="date" min={dayKey(new Date())} value={examDate} onChange={(e) => setExamDate(e.target.value)} />
                 </div>
               </div>
-              <div className="chips" role="group" aria-label="Dias de estudo">
+              <div className="opts" role="group" aria-label="Dias de estudo">
                 {WEEKDAYS.map((w, i) => (
-                  <label key={w} className="chip">
+                  <label key={w} className="opt">
                     <input type="checkbox" className="sr-only" checked={days.includes(i)} onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))} />
                     <span>{w}</span>
                   </label>
@@ -243,7 +243,7 @@ export function RoadmapPage() {
                 <button type="button" className="sm" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])}>
                   Todos os dias
                 </button>
-                <label className="chip">
+                <label className="opt">
                   <input type="checkbox" className="sr-only" checked={skipHolidays} onChange={(e) => setSkipHolidays(e.target.checked)} />
                   <span>Pular feriados nacionais</span>
                 </label>

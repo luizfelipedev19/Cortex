@@ -104,17 +104,38 @@ export function ExamsListPage() {
   }
 
   return (
-    <div className="page stack">
+    <div className="page page-wide stack">
       <div className="page-head">
-        <h1>Simulados</h1>
+        <div>
+          <h1>Simulados</h1>
+          <p className="muted">Provas cronometradas com nota e revisão do que você errou.</p>
+        </div>
         <Link to={trackId ? `/exams/new?trackId=${trackId}` : '/exams/new'} className="button primary">
           Novo simulado
         </Link>
       </div>
 
-      <div className="filters">
-        <div>
-          <label htmlFor="exams-track">Trilha</label>
+      <div className="toolbar">
+        <div className="opts" role="group" aria-label="Situação">
+          {(Object.keys(FILTER_LABEL) as Filter[]).map((f) => (
+            <button
+              key={f}
+              type="button"
+              className="opt-btn"
+              aria-pressed={status === f}
+              onClick={() => {
+                setStatus(f);
+                setPage(1);
+              }}
+            >
+              {FILTER_LABEL[f]}
+            </button>
+          ))}
+        </div>
+        <div className="toolbar-end">
+          <label htmlFor="exams-track" className="sr-only">
+            Trilha
+          </label>
           <select
             id="exams-track"
             value={trackId}
@@ -123,27 +144,10 @@ export function ExamsListPage() {
               setPage(1);
             }}
           >
-            <option value="">Todas</option>
+            <option value="">Todas as trilhas</option>
             {(tracks.data?.items ?? []).map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="exams-status">Situação</label>
-          <select
-            id="exams-status"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value as Filter);
-              setPage(1);
-            }}
-          >
-            {(Object.keys(FILTER_LABEL) as Filter[]).map((f) => (
-              <option key={f} value={f}>
-                {FILTER_LABEL[f]}
               </option>
             ))}
           </select>

@@ -214,32 +214,33 @@ export function ProgressPage() {
   const track = list.find((t) => t.id === wanted) ?? list[0];
 
   return (
-    <div className="page stack">
-      <h1>Progresso</h1>
+    <div className="page page-wide stack">
+      <header className="plan-head">
+        <div>
+          <h1>Progresso</h1>
+          <p className="muted">Onde você está em cada tema, o que precisa de reforço e como anda a sua prova.</p>
+        </div>
+        {track && (
+          <div className="plan-track">
+            <label htmlFor="progress-track" className="sr-only">
+              Trilha
+            </label>
+            <select id="progress-track" value={track.id} onChange={(e) => setParams({ trackId: e.target.value })}>
+              {list.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </header>
       {!track ? (
         <p className="muted">
           Você ainda não tem trilhas. <Link to="/tracks">Criar uma trilha</Link>
         </p>
       ) : (
-        <>
-          <div className="filters">
-            <div>
-              <label htmlFor="progress-track">Trilha</label>
-              <select
-                id="progress-track"
-                value={track.id}
-                onChange={(e) => setParams({ trackId: e.target.value })}
-              >
-                {list.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-          <TrackProgress key={track.id} track={track} />
-        </>
+        <TrackProgress key={track.id} track={track} />
       )}
     </div>
   );
@@ -304,36 +305,33 @@ function WeakTopics({ data, trackId }: { data: ProgressResponse; trackId: string
     return t ? [t] : [];
   });
   return (
-    <section className="panel stack" aria-labelledby="weak-h">
+    <section className="stack" aria-labelledby="weak-h">
       <h2 id="weak-h">Pontos fracos</h2>
       {weak.length === 0 ? (
-        <p className="muted">
-          Nenhum ponto fraco por enquanto. Temas aparecem aqui depois de algumas questões
-          respondidas.
-        </p>
+        <p className="panel muted">Nenhum ponto fraco por enquanto. Os temas aparecem aqui depois de algumas questões respondidas.</p>
       ) : (
-        <ol className="rows">
+        <ul className="tiles">
           {weak.map((t) => {
             const acc = ratioPct(t.questions.correct, t.questions.attempts);
             return (
-              <li key={t.topicId} className="row">
-                <span className="grow">
-                  <strong>{t.name}</strong>{' '}
-                  <span className="muted">
-                    acerto {pctText(acc)} · {t.questions.attempted}/{t.questions.total} questões
-                    tentadas
-                  </span>
+              <li key={t.topicId} className="tile weak-tile">
+                <strong>{t.name}</strong>
+                <span className="weak-acc">{pctText(acc)}</span>
+                <span className="muted">
+                  de acerto · {t.questions.attempted}/{t.questions.total} questões tentadas
                 </span>
-                <Link to={`/questions?trackId=${trackId}&topicId=${t.topicId}`} className="button">
-                  Praticar
-                </Link>
-                <Link to={`/cards?trackId=${trackId}&topicId=${t.topicId}`} className="button">
-                  Ver cards
-                </Link>
+                <div className="actions">
+                  <Link to={`/questions?trackId=${trackId}&topicId=${t.topicId}`} className="button primary sm">
+                    Praticar
+                  </Link>
+                  <Link to={`/cards?trackId=${trackId}&topicId=${t.topicId}`} className="button sm">
+                    Ver cards
+                  </Link>
+                </div>
               </li>
             );
           })}
-        </ol>
+        </ul>
       )}
     </section>
   );
@@ -354,7 +352,7 @@ function TopicsTable({
 }) {
   const groups = groupTopicsByDomain(data.topics, data.domains);
   return (
-    <section className="panel stack" aria-labelledby="topics-h">
+    <section className="stack" aria-labelledby="topics-h">
       <h2 id="topics-h">Temas</h2>
       {rowError && (
         <p className="error" role="alert">
@@ -362,88 +360,82 @@ function TopicsTable({
         </p>
       )}
       {groups.length === 0 && (
-        <p className="muted">
+        <p className="panel muted">
           Esta trilha ainda não tem temas. <Link to="/tracks">Criar temas</Link>
         </p>
       )}
       {groups.map((g) => {
         const dom = data.domains.find((d) => d.domainId === g.domainId);
+        const attempted = g.rows.reduce((n, r) => n + r.topic.questions.attempted, 0);
+        const total = g.rows.reduce((n, r) => n + r.topic.questions.total, 0);
+        const domPct = total > 0 ? Math.round((attempted / total) * 100) : 0;
         return (
-          <div key={g.domainId ?? 'none'} className="stack">
-            <h3 className="domain-h">
-              {g.name}
-              {dom && <span className="muted"> · peso {dom.weightPercent}%</span>}
-            </h3>
-            <div className="table-wrap">
-              <table className="table">
-                <caption className="sr-only">Temas do domínio {g.name}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Tema</th>
-                    <th scope="col">Situação</th>
-                    <th scope="col">Questões tentadas</th>
-                    <th scope="col">Acerto</th>
-                    <th scope="col">Cards maduros</th>
-                    <th scope="col">Tempo</th>
-                    <th scope="col">Alterar situação</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {g.rows.map(({ topic: t, depth }) => {
-                    const override =
-                      t.topicId in overrides ? overrides[t.topicId]! : t.statusOverride;
-                    const status = override ?? t.autoStatus;
-                    const q = t.questions;
-                    const selId = `ov-${t.topicId}`;
-                    return (
-                      <tr key={t.topicId}>
-                        <th
-                          scope="row"
-                          className="wrap topic-cell"
-                          style={{ paddingLeft: `${0.6 + depth * 1.25}rem` }}
-                        >
-                          {t.name}
-                        </th>
-                        <td>
-                          <span className={`pill ${status}`}>
-                            <span aria-hidden="true">{statusIcon(status)}</span>{' '}
-                            {statusLabel(status)}
-                          </span>{' '}
-                          <span className="muted">({override ? 'manual' : 'automático'})</span>
-                        </td>
-                        <td>
-                          {q.attempted}/{q.total} ({pctText(ratioPct(q.attempted, q.total))})
-                        </td>
-                        <td>{pctText(ratioPct(q.correct, q.attempts))}</td>
-                        <td>
-                          {t.cards.mature}/{t.cards.total} (
-                          {pctText(ratioPct(t.cards.mature, t.cards.total))})
-                        </td>
-                        <td>{formatDuration(t.studyMs)}</td>
-                        <td>
-                          <label htmlFor={selId} className="sr-only">
-                            Situação do tema {t.name}
-                          </label>
-                          <select
-                            id={selId}
-                            value={override ?? ''}
-                            disabled={busyId === t.topicId}
-                            onChange={(e) => onOverride(t.topicId, e.target.value)}
-                          >
-                            <option value="">Automático ({statusLabel(t.autoStatus)})</option>
-                            {TOPIC_STATUSES.map((s) => (
-                              <option key={s} value={s}>
-                                {statusLabel(s)}
-                              </option>
-                            ))}
-                          </select>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+          <div key={g.domainId ?? 'none'} className="panel stack topic-group">
+            <header className="topic-group-head">
+              <h3 className="domain-h">{g.name}</h3>
+              {dom && <span className="pill">peso {dom.weightPercent}%</span>}
+              <span className="muted topic-group-pct">{domPct}% das questões tentadas</span>
+            </header>
+            <div className="bar-thin" role="img" aria-label={`${domPct}% das questões do domínio já tentadas`}>
+              <span style={{ width: `${domPct}%` }} />
             </div>
+            <ul className="topic-rows">
+              {g.rows.map(({ topic: t, depth }) => {
+                const override = t.topicId in overrides ? overrides[t.topicId]! : t.statusOverride;
+                const status = override ?? t.autoStatus;
+                const q = t.questions;
+                const selId = `ov-${t.topicId}`;
+                const tried = ratioPct(q.attempted, q.total);
+                const acc = ratioPct(q.correct, q.attempts);
+                return (
+                  <li key={t.topicId} className="topic-row">
+                    <div className="topic-name" style={{ paddingLeft: `${depth * 1.1}rem` }}>
+                      <strong>{t.name}</strong>
+                      <span className={`pill ${status}`}>
+                        <span aria-hidden="true">{statusIcon(status)}</span> {statusLabel(status)}
+                      </span>
+                      <span className="muted">{override ? 'manual' : 'automático'}</span>
+                    </div>
+                    <div className="topic-metric">
+                      <small>Questões tentadas</small>
+                      <div className="bar-thin" role="img" aria-label={`${q.attempted} de ${q.total} questões tentadas`}>
+                        <span style={{ width: `${tried ?? 0}%` }} />
+                      </div>
+                      <span>
+                        {q.attempted}/{q.total}
+                      </span>
+                    </div>
+                    <div className="topic-metric">
+                      <small>Acerto</small>
+                      <strong className={acc !== null && acc < 50 ? 'low' : undefined}>{pctText(acc)}</strong>
+                    </div>
+                    <div className="topic-metric">
+                      <small>Cards maduros</small>
+                      <span>
+                        {t.cards.mature}/{t.cards.total}
+                      </span>
+                    </div>
+                    <div className="topic-metric">
+                      <small>Tempo</small>
+                      <span>{formatDuration(t.studyMs)}</span>
+                    </div>
+                    <div className="topic-metric">
+                      <label htmlFor={selId}>
+                        <small>Situação</small>
+                      </label>
+                      <select id={selId} value={override ?? ''} disabled={busyId === t.topicId} onChange={(e) => onOverride(t.topicId, e.target.value)}>
+                        <option value="">Automático ({statusLabel(t.autoStatus)})</option>
+                        {TOPIC_STATUSES.map((s) => (
+                          <option key={s} value={s}>
+                            {statusLabel(s)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         );
       })}

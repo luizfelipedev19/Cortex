@@ -4,11 +4,11 @@ const PRESETS = [30, 60, 90, 120];
 /** Dias da semana em formato de pílulas, com atalhos. */
 export function WeekdayChips({ days, onChange, legend = 'Dias de estudo' }: { days: number[]; onChange: (d: number[]) => void; legend?: string }) {
   return (
-    <fieldset className="chip-field">
+    <fieldset className="opt-field">
       <legend>{legend}</legend>
-      <div className="chips">
+      <div className="opts">
         {WEEKDAYS.map((w, i) => (
-          <label key={w} className="chip">
+          <label key={w} className="opt">
             <input type="checkbox" className="sr-only" checked={days.includes(i)} onChange={(e) => onChange(e.target.checked ? [...days, i] : days.filter((d) => d !== i))} />
             <span>{w}</span>
           </label>
@@ -29,15 +29,15 @@ export function WeekdayChips({ days, onChange, legend = 'Dias de estudo' }: { da
 /** Minutos por dia: campo numérico com atalhos de valores comuns. */
 export function MinutesField({ id, value, onChange }: { id: string; value: number; onChange: (n: number) => void }) {
   return (
-    <div className="stack chip-field">
+    <div className="stack opt-field">
       <label htmlFor={id}>Minutos de estudo por dia</label>
-      <div className="chips">
+      <div className="opts">
         {PRESETS.map((m) => (
-          <button key={m} type="button" className="chip-btn" aria-pressed={value === m} onClick={() => onChange(m)}>
+          <button key={m} type="button" className="opt-btn" aria-pressed={value === m} onClick={() => onChange(m)}>
             {m} min
           </button>
         ))}
-        <input id={id} className="chip-number" type="number" min={15} max={720} step={15} value={value} onChange={(e) => onChange(Number(e.target.value))} />
+        <input id={id} className="opt-number" type="number" min={15} max={720} step={15} value={value} onChange={(e) => onChange(Number(e.target.value))} />
       </div>
     </div>
   );
