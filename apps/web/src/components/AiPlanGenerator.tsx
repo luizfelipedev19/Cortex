@@ -2,12 +2,12 @@ import { useMemo, useState } from 'react';
 import { Bot } from 'lucide-react';
 import type { AiPlanItem, Track } from '@cortex/shared';
 import { AiLock } from './AiLock';
+import { MinutesField, WeekdayChips } from './StudyChips';
 import { applyAiPlan, generateAiPlan, getAiSettings } from '../api/ai';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
 import { dayLabel, formatMinutes } from '../lib/calendar';
 
-const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const KIND_LABEL: Record<AiPlanItem['kind'], string> = { study: 'Estudo', review: 'Revisão', mock: 'Simulado' };
 
 /** Cronograma montado pela IA da pessoa: mostra a prévia e só grava depois de aprovado. */
@@ -84,23 +84,8 @@ export function AiPlanGenerator({ track, defaultMinutes, onDone }: { track: Trac
               void generate();
             }}
           >
-            <label htmlFor="aip-min">Minutos de estudo por dia</label>
-            <input id="aip-min" type="number" min={15} max={720} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
-            <fieldset>
-              <legend>Dias de estudo</legend>
-              <div className="plan-weekdays">
-                {WEEKDAYS.map((w, i) => (
-                  <label key={w} className="check">
-                    <input
-                      type="checkbox"
-                      checked={days.includes(i)}
-                      onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))}
-                    />
-                    {w}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <MinutesField id="aip-min" value={minutes} onChange={setMinutes} />
+            <WeekdayChips days={days} onChange={setDays} />
             <label htmlFor="aip-notes">Pedidos para a IA (opcional)</label>
             <textarea
               id="aip-notes"

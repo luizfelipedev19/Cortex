@@ -8,6 +8,7 @@ import { listTracks } from '../api/tracks';
 import { AiPlanGenerator } from '../components/AiPlanGenerator';
 import { OverdueBanner } from '../components/OverdueBanner';
 import { PlanTaskList } from '../components/PlanTaskList';
+import { MinutesField, WeekdayChips } from '../components/StudyChips';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { downloadText, planToIcs } from '../lib/ics';
 import { dayKey, dayLabel, formatMinutes, monthGrid, monthLabel, shiftMonth } from '../lib/calendar';
@@ -81,31 +82,8 @@ function GenerateForm({ track, defaultMinutes, hasPlan, onDone }: {
       }}
     >
       <h2>{hasPlan ? 'Ajustar cronograma' : 'Gerar cronograma'}</h2>
-      <label htmlFor="plan-min">Minutos de estudo por dia</label>
-      <input
-        id="plan-min"
-        type="number"
-        min={15}
-        max={720}
-        step={15}
-        value={minutes}
-        onChange={(e) => setMinutes(Number(e.target.value))}
-      />
-      <fieldset>
-        <legend>Dias de estudo</legend>
-        <div className="plan-weekdays">
-          {WEEKDAYS.map((w, i) => (
-            <label key={w} className="check">
-              <input
-                type="checkbox"
-                checked={days.includes(i)}
-                onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))}
-              />
-              {w}
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <MinutesField id="plan-min" value={minutes} onChange={setMinutes} />
+      <WeekdayChips days={days} onChange={setDays} />
       {msg && (
         <p className={msg.kind === 'error' ? 'error' : 'status'} role={msg.kind === 'error' ? 'alert' : 'status'}>
           {msg.text}
@@ -144,6 +122,7 @@ export function PlanPage() {
   const [cursor, setCursor] = useState(() => ({ year: new Date().getFullYear(), month: new Date().getMonth() }));
   const [selected, setSelected] = useState(todayKey);
   const [exportMsg, setExportMsg] = useState<string | null>(null);
+  const [openManage, setOpenManage] = useState<boolean | null>(null);
   const grid = useMemo(() => monthGrid(cursor.year, cursor.month), [cursor]);
 
   const planQ = useLoad(
@@ -188,7 +167,6 @@ export function PlanPage() {
   const daysLeft = track.examDate
     ? Math.round((Date.parse(`${track.examDate}T00:00:00Z`) - Date.parse(`${todayKey}T00:00:00Z`)) / 86_400_000)
     : null;
-  const todayItems = byDay.get(todayKey) ?? [];
 
   async function exportIcs() {
     if (!track) return;
@@ -207,16 +185,45 @@ export function PlanPage() {
     }
   }
 
+  const monthDone = items.filter((i) => i.doneAt !== null).length;
+  const dayDone = dayItems.filter((i) => i.doneAt !== null).length;
+  const dayPct = dayItems.length ? Math.round((dayDone / dayItems.length) * 100) : 0;
+  const canGenerate = Boolean(track.examDate) && daysLeft !== null && daysLeft > 0;
+  const manageOpen = openManage ?? items.length === 0;
+
   return (
-    <div className="page stack">
-      <div className="page-head">
-        <h1>Cronograma</h1>
-        {items.length > 0 && (
-          <button type="button" onClick={() => void exportIcs()}>
-            <CalendarPlus size={16} strokeWidth={1.75} aria-hidden="true" /> Exportar para o calendário
-          </button>
-        )}
-      </div>
+    <div className="page page-wide stack plan-page">
+      <header className="plan-head">
+        <div>
+          <h1>Cronograma</h1>
+          {track.examDate && daysLeft !== null && daysLeft > 0 && (
+            <p className="plan-countdown">
+              <strong>{daysLeft}</strong> {daysLeft === 1 ? 'dia' : 'dias'} para a prova · {dayLabel(track.examDate)}
+            </p>
+          )}
+        </div>
+        <div className="actions">
+          {tracks.length > 1 && (
+            <div className="plan-track">
+              <label htmlFor="plan-track" className="sr-only">
+                Trilha
+              </label>
+              <select id="plan-track" value={track.id} onChange={(e) => setTrackPick(e.target.value)}>
+                {tracks.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+          {items.length > 0 && (
+            <button type="button" onClick={() => void exportIcs()}>
+              <CalendarPlus size={16} strokeWidth={1.75} aria-hidden="true" /> Exportar para o calendário
+            </button>
+          )}
+        </div>
+      </header>
       {exportMsg && (
         <p className="muted" role="status">
           {exportMsg}
@@ -225,113 +232,123 @@ export function PlanPage() {
 
       <OverdueBanner onMoved={planQ.reload} />
 
-      {tracks.length > 1 && (
-        <div className="stack">
-          <label htmlFor="plan-track">Trilha</label>
-          <select id="plan-track" value={track.id} onChange={(e) => setTrackPick(e.target.value)}>
-            {tracks.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-
-      {!track.examDate ? (
-        <p className="muted">
-          A trilha “{track.name}” ainda não tem data de prova. <Link to="/tracks">Defina a data em Trilhas</Link> para
-          gerar o cronograma.
+      {!track.examDate && (
+        <p className="panel muted">
+          A trilha “{track.name}” ainda não tem data de prova. <Link to="/tracks">Defina a data em Trilhas</Link> para gerar o cronograma.
         </p>
-      ) : daysLeft !== null && daysLeft <= 0 ? (
-        <p className="muted">A data da prova desta trilha já passou. Atualize-a em Trilhas.</p>
-      ) : (
-        <>
-          <p className="muted">
-            Prova em {daysLeft} {daysLeft === 1 ? 'dia' : 'dias'} ({dayLabel(track.examDate)}).
+      )}
+      {track.examDate && !canGenerate && <p className="panel muted">A data da prova desta trilha já passou. Atualize-a em Trilhas.</p>}
+
+      <div className="plan-grid-layout">
+        <section className="plan-cal" aria-label="Calendário">
+          <header className="plan-cal-head">
+            <button type="button" aria-label="Mês anterior" onClick={() => setCursor((c) => shiftMonth(c.year, c.month, -1))}>
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <h2>{monthLabel(cursor.year, cursor.month)}</h2>
+            <button type="button" aria-label="Próximo mês" onClick={() => setCursor((c) => shiftMonth(c.year, c.month, 1))}>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </header>
+          <div className="plan-grid" role="grid">
+            {WEEKDAYS.map((w) => (
+              <div key={w} className="plan-dow" role="columnheader">
+                {w}
+              </div>
+            ))}
+            {grid.map((key) => {
+              const list = byDay.get(key) ?? [];
+              const done = list.filter((i) => i.doneAt !== null).length;
+              const outside = Number(key.slice(5, 7)) - 1 !== cursor.month;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="gridcell"
+                  className="plan-day"
+                  data-today={key === todayKey}
+                  data-selected={key === selected}
+                  data-outside={outside}
+                  data-exam={key === track.examDate}
+                  aria-label={`${dayLabel(key)}${list.length ? `, ${done} de ${list.length} tarefas feitas` : ''}`}
+                  aria-pressed={key === selected}
+                  onClick={() => setSelected(key)}
+                >
+                  <span className="plan-num">{Number(key.slice(8))}</span>
+                  {key === track.examDate && <span className="plan-flag">Prova</span>}
+                  {list.length > 0 && (
+                    <span className="plan-count" data-all={done === list.length}>
+                      {done}/{list.length}
+                      {list.some((i) => i.kind === 'mock') && <span className="plan-mock" title="Simulado" />}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <p className="muted plan-legend">
+            {items.length > 0 ? `${monthDone} de ${items.length} tarefas feitas neste mês.` : 'Nenhuma tarefa neste mês.'}
           </p>
-          <GenerateForm
-            key={track.id}
-            track={track}
-            defaultMinutes={settingsQ.data?.dailyStudyGoalMin || 60}
-            hasPlan={items.length > 0}
-            onDone={planQ.reload}
-          />
-          <AiPlanGenerator
-            key={`ai-${track.id}`}
-            track={track}
-            defaultMinutes={settingsQ.data?.dailyStudyGoalMin || 60}
-            onDone={planQ.reload}
-          />
-        </>
-      )}
-
-      {items.length > 0 && selected !== todayKey && todayItems.length > 0 && (
-        <section className="panel stack" aria-label="Hoje">
-          <h2>Hoje</h2>
-          <PlanTaskList items={todayItems} onChange={planQ.reload} />
         </section>
-      )}
 
-      <section className="plan-cal" aria-label="Calendário">
-        <header className="plan-cal-head">
-          <button type="button" aria-label="Mês anterior" onClick={() => setCursor((c) => shiftMonth(c.year, c.month, -1))}>
-            <ChevronLeft size={18} aria-hidden="true" />
-          </button>
-          <h2>{monthLabel(cursor.year, cursor.month)}</h2>
-          <button type="button" aria-label="Próximo mês" onClick={() => setCursor((c) => shiftMonth(c.year, c.month, 1))}>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
-        </header>
-        <div className="plan-grid" role="grid">
-          {WEEKDAYS.map((w) => (
-            <div key={w} className="plan-dow" role="columnheader">
-              {w}
-            </div>
-          ))}
-          {grid.map((key) => {
-            const list = byDay.get(key) ?? [];
-            const done = list.filter((i) => i.doneAt !== null).length;
-            const outside = Number(key.slice(5, 7)) - 1 !== cursor.month;
-            return (
+        <aside className="plan-side panel stack" aria-label={dayLabel(selected)}>
+          <div className="plan-side-head">
+            <h2>{selected === todayKey ? 'Hoje' : dayLabel(selected)}</h2>
+            {selected !== todayKey && (
               <button
-                key={key}
                 type="button"
-                role="gridcell"
-                className="plan-day"
-                data-today={key === todayKey}
-                data-selected={key === selected}
-                data-outside={outside}
-                data-exam={key === track.examDate}
-                aria-label={`${dayLabel(key)}${list.length ? `, ${done} de ${list.length} tarefas feitas` : ''}`}
-                aria-pressed={key === selected}
-                onClick={() => setSelected(key)}
+                className="sm"
+                onClick={() => {
+                  setSelected(todayKey);
+                  setCursor({ year: new Date().getFullYear(), month: new Date().getMonth() });
+                }}
               >
-                <span className="plan-num">{Number(key.slice(8))}</span>
-                {key === track.examDate && <span className="plan-flag">Prova</span>}
-                {list.length > 0 && (
-                  <span className="plan-count" data-all={done === list.length}>
-                    {done}/{list.length}
-                    {list.some((i) => i.kind === 'mock') && <span className="plan-mock" title="Simulado" />}
-                  </span>
-                )}
+                Ir para hoje
               </button>
-            );
-          })}
-        </div>
-      </section>
+            )}
+          </div>
+          {dayItems.length === 0 ? (
+            <p className="muted">Nada planejado para este dia.</p>
+          ) : (
+            <>
+              <div className="plan-prog" role="progressbar" aria-label="Tarefas do dia" aria-valuenow={dayPct} aria-valuemin={0} aria-valuemax={100}>
+                <span style={{ width: `${dayPct}%` }} />
+              </div>
+              <p className="muted">
+                {dayDone} de {dayItems.length} feitas · {formatMinutes(totalMin)} planejados
+              </p>
+              <PlanTaskList items={dayItems} onChange={planQ.reload} />
+            </>
+          )}
+        </aside>
+      </div>
 
-      <section className="panel stack" aria-label={dayLabel(selected)}>
-        <h2>{selected === todayKey ? 'Hoje' : dayLabel(selected)}</h2>
-        {dayItems.length === 0 ? (
-          <p className="muted">Nada planejado para este dia.</p>
-        ) : (
-          <>
-            <p className="muted">{formatMinutes(totalMin)} planejados</p>
-            <PlanTaskList items={dayItems} onChange={planQ.reload} />
-          </>
-        )}
-      </section>
+      {track.examDate && canGenerate && (
+        <details className="panel plan-manage" open={manageOpen}>
+          <summary
+            onClick={(e) => {
+              // Controlado pelo estado: o aberto/fechado inicial depende de já haver cronograma (que chega depois).
+              e.preventDefault();
+              setOpenManage(!manageOpen);
+            }}
+          >{items.length > 0 ? 'Ajustar ou refazer o cronograma' : 'Gerar o cronograma'}</summary>
+          <div className="plan-manage-body">
+            <GenerateForm
+              key={track.id}
+              track={track}
+              defaultMinutes={settingsQ.data?.dailyStudyGoalMin || 60}
+              hasPlan={items.length > 0}
+              onDone={planQ.reload}
+            />
+            <AiPlanGenerator
+              key={`ai-${track.id}`}
+              track={track}
+              defaultMinutes={settingsQ.data?.dailyStudyGoalMin || 60}
+              onDone={planQ.reload}
+            />
+          </div>
+        </details>
+      )}
     </div>
   );
 }
