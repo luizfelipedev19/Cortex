@@ -26,6 +26,7 @@ import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { SessionPage } from './pages/SessionPage';
 import { AnkiImportPage } from './pages/AnkiImportPage';
+import { FriendsPage } from './pages/FriendsPage';
 import { ExercisesPage } from './pages/ExercisesPage';
 import { RoadmapPage } from './pages/RoadmapPage';
 import { TrainPage } from './pages/TrainPage';
@@ -90,6 +91,7 @@ export function App() {
         <Route path="exams/:id" element={<ExamRunPage />} />
         <Route path="exams/:id/result" element={<ExamResultPage />} />
         <Route path="progress" element={<ProgressPage />} />
+        <Route path="friends" element={<FriendsPage />} />
         <Route path="achievements" element={<AchievementsPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="plan" element={<PlanPage />} />

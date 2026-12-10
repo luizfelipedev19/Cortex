@@ -17,6 +17,10 @@ model User {
   passwordHash   String   @map("password_hash") @db.NVarChar(255)
   sessionVersion Int      @default(0) @map("session_version")
   emailVerifiedAt DateTime? @map("email_verified_at")
+  /// Código para amigos te adicionarem (único quando preenchido: índice filtrado criado na migration).
+  friendCode      String?   @map("friend_code") @db.NVarChar(12)
+  /// Os amigos veem os seus números (XP, sequência, estudo da semana)?
+  friendStatsVisible Boolean @default(true) @map("friend_stats_visible")
   createdAt      DateTime @default(now()) @map("created_at")
   updatedAt      DateTime @updatedAt @map("updated_at")
 
@@ -45,6 +49,8 @@ model User {
   images           UserImage[]
   noteImages       NoteImage[]
   emailTokens      EmailToken[]
+  friendsSent      Friendship[] @relation("FriendRequester")
+  friendsReceived  Friendship[] @relation("FriendAddressee")
   aiSetting        AiSetting?
 
   @@map("users")
@@ -510,6 +516,23 @@ model Achievement {
 
   @@id([userId, code])
   @@map("achievements")
+}
+
+/// Amizade entre duas contas. Atravessa donos por natureza: só é acessada pelo cliente SEM escopo, sempre
+/// filtrando pela conta autenticada. Ao excluir uma conta, as amizades dela somem.
+model Friendship {
+  id          String    @id @default(uuid()) @db.UniqueIdentifier
+  requesterId String    @map("requester_id") @db.UniqueIdentifier
+  requester   User      @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  addresseeId String    @map("addressee_id") @db.UniqueIdentifier
+  addressee   User      @relation("FriendAddressee", fields: [addresseeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  status      String    @db.NVarChar(10)
+  createdAt   DateTime  @default(now()) @map("created_at")
+  acceptedAt  DateTime? @map("accepted_at")
+
+  @@unique([requesterId, addresseeId], map: "friendships_pair_key")
+  @@index([addresseeId], map: "friendships_addressee_id_idx")
+  @@map("friendships")
 }
 
 /// Provedor de IA da própria pessoa (chave dela). A chave fica cifrada (AES-256-GCM) e nunca volta ao navegador.

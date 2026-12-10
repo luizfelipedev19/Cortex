@@ -40,6 +40,11 @@ export function PrivacyPage() {
           conteúdo de cada conta é visível apenas para ela mesma.
         </p>
         <p>
+          <strong>Amigos (opcional):</strong> se você adicionar amigos pelo código, eles veem o seu nome e números gerais (XP,
+          sequência e estudo da semana). Notas, cards, questões e e-mail nunca são mostrados. Você pode ocultar os números
+          ou desfazer a amizade quando quiser, em Amigos e ranking.
+        </p>
+        <p>
           <strong>Inteligência artificial (opcional):</strong> se você cadastrar a sua chave de um provedor de IA, o que
           você pedir (tema, cronograma e, se escolher, o texto de uma nota) é enviado a esse provedor, sob os termos
           dele. A chave fica cifrada no servidor e você pode removê-la quando quiser em Configurações.

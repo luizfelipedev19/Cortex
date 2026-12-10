@@ -384,3 +384,34 @@
 .rm-min { width: 5.2rem; }
 .rm-goal { flex-basis: 100%; }
 .roadmap-topics button, .rm-row button { padding-inline: 0.55rem; min-height: 2.4rem; }
+
+/* ---- Amigos e ranking ---------------------------------------------------------- */
+.friend-code {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--primary);
+}
+.friend-list, .rank-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.friend-list li, .rank-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+.friend-list li { justify-content: space-between; flex-wrap: wrap; }
+.friend-actions { display: flex; gap: 0.5rem; }
+.rank-pos { min-width: 2.4rem; text-align: center; font-size: 1.4rem; font-weight: 800; }
+.rank-name { flex: 1; min-width: 0; display: grid; }
+.rank-me { border-color: var(--primary); background: var(--primary-soft); }

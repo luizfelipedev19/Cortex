@@ -25,6 +25,7 @@ import {
   Settings,
   Sun,
   Timer,
+  Users,
   Trophy,
   X,
 } from 'lucide-react';
@@ -82,6 +83,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/progress', label: 'Meu progresso', icon: <ChartNoAxesColumn {...ICON} /> },
       { to: '/achievements', label: 'Conquistas e nível', icon: <Trophy {...ICON} /> },
+      { to: '/friends', label: 'Amigos e ranking', icon: <Users {...ICON} /> },
       { to: '/study', label: 'Tempo de estudo', icon: <Hourglass {...ICON} /> },
     ],
   },
