@@ -88,6 +88,24 @@ describe('configuração da chave de IA', () => {
   });
 });
 
+describe('ajustes de geração', () => {
+  it('salva tokens e temperatura, devolve nas configurações e repassa ao provedor; null volta ao automático', async () => {
+    const put = await h.api('PUT', '/ai/settings', { ...settings, maxTokens: 12000, temperature: 0.4 });
+    expect(put.statusCode, put.body).toBe(200);
+    expect(put.json()).toMatchObject({ maxTokens: 12000, temperature: 0.4 });
+    completeMock.mockResolvedValueOnce('OK');
+    await h.api('POST', '/ai/test');
+    expect(completeMock.mock.calls[0]![0]).toMatchObject({ maxTokens: 12000, temperature: 0.4 });
+    const reset = await h.api('PUT', '/ai/settings', settings);
+    expect(reset.json()).toMatchObject({ maxTokens: null, temperature: null });
+  });
+
+  it('recusa valores fora da faixa', async () => {
+    expect((await h.api('PUT', '/ai/settings', { ...settings, temperature: 3 })).statusCode).toBe(400);
+    expect((await h.api('PUT', '/ai/settings', { ...settings, maxTokens: 10 })).statusCode).toBe(400);
+  });
+});
+
 describe('gerar questões', () => {
   const good = {
     questions: [

@@ -40,6 +40,10 @@ export const saveAiSettingsSchema = z.object({
   protocol: aiProtocolSchema,
   baseUrl: baseUrlSchema,
   model: z.string().trim().min(1).max(120),
+  /** Limite de tokens da resposta; null = padrão de cada função. */
+  maxTokens: z.number().int().min(256).max(200_000).nullable().default(null),
+  /** Criatividade (0 a 2); null = padrão de cada função. */
+  temperature: z.number().min(0).max(2).nullable().default(null),
   /** Omitida = mantém a chave já salva. */
   apiKey: z.string().trim().min(8).max(500).optional(),
 });
@@ -50,6 +54,8 @@ export const aiSettingsSchema = z.object({
   protocol: aiProtocolSchema.nullable(),
   baseUrl: z.string().nullable(),
   model: z.string().nullable(),
+  maxTokens: z.number().int().nullable(),
+  temperature: z.number().nullable(),
   /** Só o final da chave (ex.: "••••a1b2"); a chave inteira nunca volta para o navegador. */
   keyHint: z.string().nullable(),
 });

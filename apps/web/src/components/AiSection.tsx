@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Bot, ExternalLink, ShieldCheck } from 'lucide-react';
 import { AI_PRESETS } from '@cortex/shared';
@@ -15,10 +15,30 @@ function AiForm({ initial, onSaved }: { initial: AiSettings; onSaved: () => void
   const [baseUrl, setBaseUrl] = useState(initial.baseUrl ?? firstPreset.baseUrl);
   const [model, setModel] = useState(initial.model ?? firstPreset.model);
   const [apiKey, setApiKey] = useState('');
+  const [maxTokens, setMaxTokens] = useState(initial.maxTokens ? String(initial.maxTokens) : '');
+  const [temperature, setTemperature] = useState(initial.temperature !== null ? String(initial.temperature) : '');
+  const [filter, setFilter] = useState('');
+  const [typing, setTyping] = useState(false);
   const [busy, setBusy] = useState<'save' | 'test' | 'remove' | 'models' | null>(null);
   const [models, setModels] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const preset = AI_PRESETS.find((p) => p.id === provider);
+  const tokensNum = maxTokens.trim() === '' ? null : Number(maxTokens);
+  const tempNum = temperature.trim() === '' ? null : Number(temperature.replace(',', '.'));
+  const tokensBad = tokensNum !== null && !(Number.isInteger(tokensNum) && tokensNum >= 256 && tokensNum <= 200000);
+  const tempBad = tempNum !== null && !(tempNum >= 0 && tempNum <= 2);
+
+  // Com a chave já salva, carrega a lista de modelos do provedor ao abrir (falha em silêncio: dá para digitar o nome).
+  useEffect(() => {
+    if (!initial.configured) return;
+    let live = true;
+    listAiModels()
+      .then((r) => live && setModels(r.models))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [initial.configured]);
 
   function pickPreset(id: string) {
     setProvider(id);
@@ -32,10 +52,11 @@ function AiForm({ initial, onSaved }: { initial: AiSettings; onSaved: () => void
 
   async function save(e: FormEvent) {
     e.preventDefault();
+    if (tokensBad || tempBad) return;
     setBusy('save');
     setMsg(null);
     try {
-      await saveAiSettings({ provider, protocol, baseUrl: baseUrl.trim(), model: model.trim(), ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) });
+      await saveAiSettings({ provider, protocol, baseUrl: baseUrl.trim(), model: model.trim(), maxTokens: tokensNum, temperature: tempNum, ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}) });
       setApiKey('');
       setMsg({ kind: 'ok', text: 'Configuração salva.' });
       onSaved();
@@ -65,7 +86,7 @@ function AiForm({ initial, onSaved }: { initial: AiSettings; onSaved: () => void
     try {
       const r = await listAiModels();
       setModels(r.models);
-      setMsg({ kind: 'ok', text: `${r.models.length} modelos encontrados: escolha no campo Modelo.` });
+      setMsg({ kind: 'ok', text: `${r.models.length} modelos encontrados: escolha na lista de Modelo.` });
     } catch (err) {
       setMsg({ kind: 'error', text: aiErrorText(err) });
     } finally {
@@ -127,12 +148,47 @@ function AiForm({ initial, onSaved }: { initial: AiSettings; onSaved: () => void
       )}
 
       <label htmlFor="ai-model">Modelo</label>
-      <input id="ai-model" required maxLength={120} list="ai-models" value={model} onChange={(e) => setModel(e.target.value)} />
-      <datalist id="ai-models">
-        {models.map((m) => (
-          <option key={m} value={m} />
-        ))}
-      </datalist>
+      {models.length > 0 && !typing ? (
+        <>
+          {models.length > 12 && (
+            <input
+              aria-label="Filtrar modelos"
+              placeholder={`Filtrar entre ${models.length} modelos…`}
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          )}
+          <select id="ai-model" value={model} onChange={(e) => (e.target.value === '__other' ? setTyping(true) : setModel(e.target.value))}>
+            {[...new Set([model, ...models.filter((m) => m.toLowerCase().includes(filter.trim().toLowerCase()))])]
+              .filter(Boolean)
+              .map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            <option value="__other">Digitar outro nome…</option>
+          </select>
+        </>
+      ) : (
+        <input id="ai-model" required maxLength={120} value={model} onChange={(e) => setModel(e.target.value)} />
+      )}
+      {models.length === 0 && initial.configured && <p className="muted">Use “Buscar modelos” para listar todos os que o provedor oferece.</p>}
+
+      <details>
+        <summary>Ajustes de geração: tokens e temperatura</summary>
+        <div className="stack">
+          <label htmlFor="ai-tokens">Limite de tokens da resposta (vazio = automático)</label>
+          <input id="ai-tokens" inputMode="numeric" placeholder="automático" value={maxTokens} onChange={(e) => setMaxTokens(e.target.value)} aria-invalid={tokensBad} />
+          <p className={tokensBad ? 'error' : 'muted'}>
+            De 256 a 200.000. Respostas longas (provas e roadmaps) precisam de mais; modelos de raciocínio gastam parte pensando. O provedor pode ter um teto menor.
+          </p>
+          <label htmlFor="ai-temp">Temperatura (vazio = automático)</label>
+          <input id="ai-temp" inputMode="decimal" placeholder="automático" value={temperature} onChange={(e) => setTemperature(e.target.value)} aria-invalid={tempBad} />
+          <p className={tempBad ? 'error' : 'muted'}>
+            De 0 a 2: baixa deixa as respostas previsíveis e precisas; alta, mais variadas. Na Anthropic o máximo é 1. Alguns modelos novos ignoram ou recusam este valor: se der erro, deixe vazio.
+          </p>
+        </div>
+      </details>
 
       <details open={provider === 'custom'}>
         <summary>Avançado: endereço e formato</summary>
@@ -158,7 +214,7 @@ function AiForm({ initial, onSaved }: { initial: AiSettings; onSaved: () => void
         </p>
       )}
       <div className="actions">
-        <button type="submit" className="primary" disabled={busy !== null || (!initial.configured && !apiKey.trim())}>
+        <button type="submit" className="primary" disabled={busy !== null || tokensBad || tempBad || (!initial.configured && !apiKey.trim())}>
           {busy === 'save' ? 'Salvando…' : 'Salvar'}
         </button>
         {initial.configured && (

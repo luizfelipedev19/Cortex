@@ -564,6 +564,10 @@ model AiSetting {
   baseUrl   String   @map("base_url") @db.NVarChar(300)
   model     String   @db.NVarChar(120)
   keyEnc    String   @map("key_enc") @db.NVarChar(1000)
+  /// Limite de tokens de saída escolhido pela pessoa; nulo = o padrão de cada função.
+  maxTokens   Int?     @map("max_tokens")
+  /// Temperatura escolhida pela pessoa; nulo = o padrão de cada função.
+  temperature Float?
   updatedAt DateTime @default(now()) @map("updated_at")
 
   @@map("ai_settings")

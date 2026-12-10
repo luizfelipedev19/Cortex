@@ -7,6 +7,9 @@ export interface AiConfig {
   baseUrl: string;
   model: string;
   apiKey: string;
+  /** Valores escolhidos pela pessoa: se existirem, valem no lugar do padrão de cada função. */
+  maxTokens?: number | null;
+  temperature?: number | null;
 }
 
 const join = (base: string, path: string) => `${base.replace(/\/+$/, '')}${path}`;
@@ -83,7 +86,7 @@ async function callOnce(
     ? { 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' }
     : { Authorization: `Bearer ${cfg.apiKey}` };
   const body = anthropic
-    ? { model: cfg.model, max_tokens: maxTokens, temperature, system, messages: [{ role: 'user', content: user }] }
+    ? { model: cfg.model, max_tokens: maxTokens, temperature: Math.min(1, temperature), system, messages: [{ role: 'user', content: user }] }
     : {
         model: cfg.model,
         max_tokens: maxTokens,
@@ -130,7 +133,8 @@ export async function complete(
   user: string,
   opts: { maxTokens?: number; temperature?: number } = {},
 ): Promise<string> {
-  const { maxTokens = 4000, temperature = 0.7 } = opts;
+  const maxTokens = cfg.maxTokens ?? opts.maxTokens ?? 4000;
+  const temperature = cfg.temperature ?? opts.temperature ?? 0.7;
   const first = await callOnce(cfg, system, user, maxTokens, temperature, {});
   if (first.text) return first.text;
   if (!first.cut || cfg.protocol !== 'openai') throw new AppError(502, 'ai_bad_response', first.shape);
@@ -147,33 +151,40 @@ export async function complete(
   throw new AppError(502, 'ai_reasoning_cut', first.shape);
 }
 
-/** Lista os modelos que o provedor oferece (GET /models), só os nomes. */
+/** Lista os modelos que o provedor oferece (GET /models), só os nomes; segue a paginação da Anthropic. */
 export async function listModels(cfg: AiConfig): Promise<string[]> {
   const anthropic = cfg.protocol === 'anthropic';
-  const url = join(cfg.baseUrl, anthropic ? '/v1/models?limit=100' : '/models');
+  const base = join(cfg.baseUrl, anthropic ? '/v1/models?limit=1000' : '/models');
   const headers: Record<string, string> = anthropic
     ? { 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' }
     : { Authorization: `Bearer ${cfg.apiKey}` };
-  let res;
-  try {
-    res = await safePostJson(url, headers, undefined, { method: 'GET', timeoutMs: 20_000 });
-  } catch (e) {
-    if (e instanceof SafeHttpError && (e.code === 'blocked_address' || e.code === 'invalid_url')) {
-      throw new AppError(400, 'ai_invalid_endpoint');
+  const ids = new Set<string>();
+  let after: string | null = null;
+  for (let page = 0; page < 5; page++) {
+    let res;
+    try {
+      res = await safePostJson(after ? `${base}&after_id=${encodeURIComponent(after)}` : base, headers, undefined, { method: 'GET', timeoutMs: 20_000 });
+    } catch (e) {
+      if (e instanceof SafeHttpError && (e.code === 'blocked_address' || e.code === 'invalid_url')) {
+        throw new AppError(400, 'ai_invalid_endpoint');
+      }
+      throw new AppError(502, 'ai_unreachable');
     }
-    throw new AppError(502, 'ai_unreachable');
+    if (res.status < 200 || res.status >= 300) failFromStatus(res.status, res.text, cfg.apiKey);
+    let data: { data?: { id?: unknown }[]; has_more?: unknown; last_id?: unknown };
+    try {
+      data = JSON.parse(res.text);
+    } catch {
+      throw new AppError(502, 'ai_bad_response');
+    }
+    for (const m of data.data ?? []) {
+      // O Gemini devolve "models/gemini-…", mas o chat aceita (e a pessoa espera ver) o nome sem o prefixo.
+      if (typeof m.id === 'string' && m.id) ids.add(m.id.replace(/^models\//, '').slice(0, 120));
+    }
+    if (!anthropic || data.has_more !== true || typeof data.last_id !== 'string') break;
+    after = data.last_id;
   }
-  if (res.status < 200 || res.status >= 300) failFromStatus(res.status, res.text, cfg.apiKey);
-  try {
-    const data = JSON.parse(res.text) as { data?: { id?: unknown }[] };
-    return (data.data ?? [])
-      .map((m) => (typeof m.id === 'string' ? m.id.slice(0, 120) : ''))
-      .filter(Boolean)
-      .slice(0, 500)
-      .sort();
-  } catch {
-    throw new AppError(502, 'ai_bad_response');
-  }
+  return [...ids].slice(0, 2000).sort();
 }
 
 /** Tira cercas de código e texto solto em volta do JSON que o modelo devolveu. */

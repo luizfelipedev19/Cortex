@@ -113,7 +113,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
     const apiKey = box.decrypt(row.keyEnc);
     // Chave que não decifra mais (segredo do servidor trocado): pede para cadastrar de novo.
     if (!apiKey) throw new AppError(409, 'ai_key_unreadable');
-    return { protocol: row.protocol as AiConfig['protocol'], baseUrl: row.baseUrl, model: row.model, apiKey };
+    return { protocol: row.protocol as AiConfig['protocol'], baseUrl: row.baseUrl, model: row.model, apiKey, maxTokens: row.maxTokens, temperature: row.temperature };
   }
 
   /** Chamada ao modelo: pede o JSON e uma segunda chance se a primeira resposta não for JSON. */
@@ -129,7 +129,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
   return {
     async getSettings(): Promise<AiSettings> {
       const row = await prisma.aiSetting.findFirst({});
-      if (!row) return { configured: false, provider: null, protocol: null, baseUrl: null, model: null, keyHint: null };
+      if (!row) return { configured: false, provider: null, protocol: null, baseUrl: null, model: null, maxTokens: null, temperature: null, keyHint: null };
       const key = box.decrypt(row.keyEnc);
       return {
         configured: key !== null,
@@ -137,6 +137,8 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         protocol: row.protocol as AiSettings['protocol'],
         baseUrl: row.baseUrl,
         model: row.model,
+        maxTokens: row.maxTokens,
+        temperature: row.temperature,
         keyHint: key ? `••••${key.slice(-4)}` : null,
       };
     },
@@ -151,7 +153,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
       if (input.apiKey) keyEnc = box.encrypt(input.apiKey);
       if (!keyEnc) throw new AppError(400, 'api_key_required');
       const userId = currentUserId();
-      const data = { provider: input.provider, protocol: input.protocol, baseUrl, model: input.model, keyEnc };
+      const data = { provider: input.provider, protocol: input.protocol, baseUrl, model: input.model, maxTokens: input.maxTokens, temperature: input.temperature, keyEnc };
       await prisma.aiSetting.upsert({
         where: { userId },
         create: { userId, ...data },
