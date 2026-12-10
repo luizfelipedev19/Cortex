@@ -470,3 +470,29 @@ button.choice[aria-pressed='true'] { background: var(--primary); color: var(--on
 }
 
 .field-warn { color: var(--warn, #b45309); font-size: 0.85em; }
+
+/* ---- Coleção do gato: sala, itens e passaporte ------------------------------ */
+.cat-hero { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+.cat-hero-art { padding: 0.5rem 1rem; }
+.room-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.room { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); display: block; }
+.room-pickers { display: grid; gap: 0.75rem; }
+@media (max-width: 760px) { .room-layout { grid-template-columns: 1fr; } }
+
+.loot, .stamps { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.loot li, .stamps li { position: relative; display: grid; gap: 0.15rem; justify-items: center; text-align: center; padding: 0.9rem 0.6rem; border-radius: 14px; background: var(--surface); border: 2px solid var(--line); }
+.loot-art { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 12px; background: var(--surface-2); color: var(--ink-2); }
+.loot li[data-locked='true'] { opacity: 0.6; }
+.loot li[data-rarity='rare'] { border-color: #3b9dff; }
+.loot li[data-rarity='epic'] { border-color: #a855f7; box-shadow: 0 0 0 3px color-mix(in srgb, #a855f7 18%, transparent); }
+.loot li[data-rarity='legendary'] { border-color: #ffb703; box-shadow: 0 0 14px 2px color-mix(in srgb, #ffb703 45%, transparent); }
+.badge-new { position: absolute; top: 6px; right: 6px; background: var(--danger); color: #fff; border-radius: 999px; padding: 0 0.5rem; font-size: 0.75rem; font-weight: 700; }
+
+.stamps { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.stamp-medal { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; font-size: 1.4rem; background: var(--surface-2); color: var(--ink-2); }
+.stamps li[data-tier='bronze'] { border-color: #cd7f32; }
+.stamps li[data-tier='bronze'] .stamp-medal { background: #cd7f32; color: #fff; }
+.stamps li[data-tier='silver'] { border-color: #a8b2c1; }
+.stamps li[data-tier='silver'] .stamp-medal { background: #a8b2c1; color: #fff; }
+.stamps li[data-tier='gold'] { border-color: #ffb703; box-shadow: 0 0 12px 1px color-mix(in srgb, #ffb703 40%, transparent); }
+.stamps li[data-tier='gold'] .stamp-medal { background: #ffb703; color: #5a3d00; }

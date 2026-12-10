@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router';
 import { RequireAuth } from './auth/RequireAuth';
 import { Layout } from './components/Layout';
 import { AchievementsPage } from './pages/AchievementsPage';
+import { CollectionPage } from './pages/CollectionPage';
 import { CardEditPage } from './pages/CardEditPage';
 import { CardsListPage } from './pages/CardsListPage';
 import { DocsPage } from './pages/DocsPage';
@@ -95,6 +96,7 @@ export function App() {
         <Route path="progress" element={<ProgressPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="achievements" element={<AchievementsPage />} />
+        <Route path="collection" element={<CollectionPage />} />
         <Route path="profile" element={<ProfilePage />} />
         <Route path="plan" element={<PlanPage />} />
         <Route path="train" element={<TrainPage />} />

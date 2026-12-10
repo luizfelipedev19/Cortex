@@ -40,6 +40,10 @@ const TITLES: { from: number; title: string }[] = [
   { from: 15, title: 'Estrategista' },
   { from: 20, title: 'Veterano' },
   { from: 30, title: 'Lenda do Estudo' },
+  { from: 40, title: 'Sábio' },
+  { from: 50, title: 'Mestre Supremo' },
+  { from: 75, title: 'Mito' },
+  { from: 100, title: 'Imortal' },
 ];
 
 export const titleForLevel = (level: number): string =>

@@ -11,6 +11,7 @@ import {
   CalendarDays,
   Brain,
   ChartNoAxesColumn,
+  Cat,
   CircleQuestionMark,
   Compass,
   Dumbbell,
@@ -85,6 +86,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     items: [
       { to: '/progress', label: 'Meu progresso', icon: <ChartNoAxesColumn {...ICON} /> },
       { to: '/achievements', label: 'Conquistas e nível', icon: <Trophy {...ICON} /> },
+      { to: '/collection', label: 'Coleção do gato', icon: <Cat {...ICON} /> },
       { to: '/friends', label: 'Amigos e ranking', icon: <Users {...ICON} /> },
       { to: '/study', label: 'Tempo de estudo', icon: <Hourglass {...ICON} /> },
     ],

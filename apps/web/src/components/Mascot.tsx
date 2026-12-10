@@ -14,9 +14,9 @@ const PUPIL: Record<MascotMood, { dx: number; dy: number; r: number }> = {
 
 /**
  * Mascote do Cortexo: o Gato Gênio, de óculos e com um livro de estudos. Expressões: feliz, animado, sonolento,
- * pensando, ops (errou) e uau (nível novo). Decorativo (aria-hidden): quem precisa do significado lê o texto ao lado.
+ * pensando, ops (errou) e uau (nível novo). A fase (1 a 5) acrescenta acessórios conforme o nível: capelo, chapéu de mago, louros e coroa. Decorativo (aria-hidden): quem precisa do significado lê o texto ao lado.
  */
-export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size?: number }) {
+export function Mascot({ mood = 'happy', size = 120, stage = 1 }: { mood?: MascotMood; size?: number; stage?: number }) {
   const sleepy = mood === 'sleepy';
   const p = PUPIL[mood];
   return (
@@ -29,7 +29,14 @@ export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size
       fill="none"
       aria-hidden="true"
       focusable="false"
+      overflow="visible"
     >
+      {stage >= 5 && (
+        <g>
+          <circle cx="60" cy="62" r="62" fill="#FFB703" opacity="0.16" />
+          <circle cx="60" cy="62" r="50" fill="#FFB703" opacity="0.14" />
+        </g>
+      )}
       <ellipse cx="60" cy="112" rx="32" ry="5" fill="currentColor" opacity="0.14" />
 
       {/* rabo */}
@@ -77,6 +84,42 @@ export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size
         <path d="M58 55 q2 -3 4 0" fill="none" />
       </g>
       <path d="M38 49 q5 -5 11 -3" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
+
+      {/* acessórios da fase */}
+      {stage === 2 && (
+        <g>
+          <path d="M46 27 v9 q14 7 28 0 v-9" fill="#2A2350" />
+          <path d="M34 24 L60 12 L86 24 L60 36Z" fill={INK} />
+          <path d="M60 24 L84 25 v13" stroke="#FFB703" strokeWidth="2" strokeLinecap="round" />
+          <circle cx="84" cy="40" r="3" fill="#FFB703" />
+        </g>
+      )}
+      {stage === 3 && (
+        <g>
+          <path d="M34 34 L62 -2 L88 34Z" fill="#4B3FB0" />
+          <ellipse cx="61" cy="34" rx="32" ry="6" fill="#3A2F94" />
+          <path d="M44 28 Q61 22 78 28" stroke="#FFB703" strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d="M62 8 l2 4.5 4.5 2 -4.5 2 -2 4.5 -2 -4.5 -4.5 -2 4.5 -2z" fill="#FFB703" />
+        </g>
+      )}
+      {stage === 4 && (
+        <g fill="#FFB703" stroke="#C98A00" strokeWidth="1">
+          <ellipse cx="30" cy="40" rx="3.4" ry="7" transform="rotate(-28 30 40)" />
+          <ellipse cx="27" cy="52" rx="3.2" ry="6.5" transform="rotate(-8 27 52)" />
+          <ellipse cx="38" cy="30" rx="3.2" ry="6.5" transform="rotate(-50 38 30)" />
+          <ellipse cx="90" cy="40" rx="3.4" ry="7" transform="rotate(28 90 40)" />
+          <ellipse cx="93" cy="52" rx="3.2" ry="6.5" transform="rotate(8 93 52)" />
+          <ellipse cx="82" cy="30" rx="3.2" ry="6.5" transform="rotate(50 82 30)" />
+        </g>
+      )}
+      {stage >= 5 && (
+        <g>
+          <path d="M38 34 L42 12 L52 24 L60 6 L68 24 L78 12 L82 34 Z" fill="#FFB703" stroke="#C98A00" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="60" cy="28" r="2.6" fill="#FF4D6D" />
+          <circle cx="48" cy="29" r="2" fill="#3B9DFF" />
+          <circle cx="72" cy="29" r="2" fill="#3B9DFF" />
+        </g>
+      )}
 
       {/* sobrancelhas: preocupada (ops), curiosa (pensando) e erguidas (uau) */}
       {mood === 'oops' && <path d="M33 41 L50 36 M87 41 L70 36" stroke={INK} strokeWidth="3" strokeLinecap="round" />}

@@ -73,6 +73,7 @@ describe('levelFor', () => {
     expect(titleForLevel(1)).toBe('Curioso');
     expect(titleForLevel(4)).toBe('Estudante');
     expect(titleForLevel(10)).toBe('Mestre dos Cards');
-    expect(titleForLevel(99)).toBe('Lenda do Estudo');
+    expect(titleForLevel(30)).toBe('Lenda do Estudo');
+    expect(titleForLevel(99)).toBe('Mito');
   });
 });

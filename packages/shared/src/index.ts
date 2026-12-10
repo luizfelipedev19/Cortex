@@ -38,3 +38,5 @@ export * from './lib/study-plan.js';
 export * from './lib/achievements.js';
 export * from './lib/password-policy.js';
 export * from './lib/xp.js';
+export * from './lib/rewards.js';
+export * from './schemas/rewards.js';
