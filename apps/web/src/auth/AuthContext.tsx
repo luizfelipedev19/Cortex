@@ -1,3 +1,4 @@
+import { invalidateAiSettings } from '../api/ai';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { authUserResponseSchema } from '@cortex/shared';
@@ -18,6 +19,12 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // A configuração de IA fica em cache no navegador: qualquer troca de conta (entrar, sair, sessão expirada) a descarta.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    invalidateAiSettings();
+  }, [userId]);
 
   useEffect(() => {
     const ctrl = new AbortController();
