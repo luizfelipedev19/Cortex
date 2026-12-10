@@ -15,6 +15,7 @@ import {
   ROADMAP_LEVEL_LABEL,
   roadmapSchema,
   scheduleRoadmap,
+  holidaySet,
   type AiSettings,
   type CreateQuestion,
   type GenerateAiPlan,
@@ -31,7 +32,7 @@ import { getSettings } from '../settings/service.js';
 import { createStatsService } from '../stats/service.js';
 import { complete, extractJson, listModels, type AiConfig } from './client.js';
 import { composeExplanation, difficultyGuide, dropRepeats, pickStyles, shuffled } from './question-quality.js';
-import { fitBudget } from './roadmap-quality.js';
+import { countVague, fitBudget, mergeRoadmaps, realismNote, splitThemes, themeLabel } from './roadmap-quality.js';
 
 const DAY_MS = 86_400_000;
 /** O cronograma da IA cobre as próximas semanas (ou até a prova): mantém a resposta pequena e rápida. */
@@ -308,29 +309,35 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
     async generateRoadmap(input: GenerateRoadmap): Promise<Roadmap> {
       const cfg = await load();
       const budget = input.weeks * input.weekdays.length * input.dailyMinutes;
-      const user =
-        `Assuntos que a pessoa quer estudar: ${input.subjects}\n` +
-        `Nível atual: ${ROADMAP_LEVEL_LABEL[input.level]}.\n` +
-        (input.context ? `Objetivo e contexto (texto dela; priorize o que leva a esse objetivo e corte o resto): ${input.context}\n` : '') +
-        `Tempo disponível: ${input.weeks} semanas, ${input.weekdays.length} dias por semana, ${input.dailyMinutes} min por dia. ` +
-        `Orçamento total: cerca de ${budget} minutos. A soma dos "minutes" de TODOS os tópicos deve ficar entre ${Math.round(budget * 0.9)} e ${Math.round(budget * 1.1)}.\n\n` +
-        'Monte um roadmap:\n' +
-        '- de 2 a 6 etapas em sequência pedagógica; cada etapa tem um título que diz o que a pessoa será capaz de fazer ao final;\n' +
-        '- em cada etapa, os assuntos citados (pode dividir ou ordenar como fizer sentido; cada assunto citado deve aparecer);\n' +
-        '- em cada assunto, de 3 a 10 tópicos em ordem de estudo; o ÚLTIMO tópico de cada etapa é uma prática ou mini-projeto integrando o que foi visto (nome começando com "Prática:" ou "Projeto:");\n' +
-        '- "minutes" de 30 a 240; "goal" começa com "Você consegue…"; "how" diz o tipo de material/atividade, sem links.\n' +
-        '- respeite as preferências do contexto (ex.: no máximo N temas por semana, bloco diário de idioma, entregável semanal) e cubra TODOS os temas listados, sem omitir nenhum;\n' +
-        '- respeite dependências: um tópico só aparece depois dos que ele pressupõe (ex.: idempotência antes de Saga e mensageria);\n' +
-        '- inclua revisão espaçada com flashcards/questões ao longo do roadmap (e uma etapa ou tópico de revisão e simulado a cada 4 semanas, se o prazo permitir), não só no final;\n' +
-        '- não ensine do zero o que a pessoa disse que já domina: vá para casos avançados, trade-offs e prática aplicada ao trabalho dela;\n' +
-        '- o "goal" deve ser verificável (ex.: "Você consegue reduzir uma query de X para Y ms e explicar o EXPLAIN"), nunca vago como "revisar tudo";\n' +
-        'Proibido: tópicos genéricos como "Introdução", "Conceitos básicos" ou "Revisão geral" sozinhos; use o nome do que será aprendido.\n' +
-        'Devolva: {"title":"nome do roadmap","stages":[{"title":"Etapa","summary":"uma frase","subjects":[{"name":"Assunto","topics":[{"name":"Tópico específico","minutes":60,"goal":"Você consegue…","how":"tipo de material ou prática"}]}]}]}';
-      const raw = await completeJson(cfg, ROADMAP_SYSTEM, user, 8000, 0.6);
-      const parsed = normalizeRoadmap(raw, input.subjects);
-      if (!parsed) throw new AppError(502, 'ai_bad_response', 'o roadmap veio sem etapas ou tópicos válidos');
+      const themes = splitThemes(input.subjects);
+
+      // Um roadmap por tema, em paralelo: respostas menores e nenhum tema se perde pelo caminho.
+      const one = async (theme: string, share: number, others: string[]): Promise<Roadmap> => {
+        const user = roadmapPrompt(input, theme, share, themes.length > 1 ? others : []);
+        for (let attempt = 0; ; attempt++) {
+          try {
+            const parsed = normalizeRoadmap(await completeJson(cfg, ROADMAP_SYSTEM, user, 8000, 0.6), theme);
+            if (parsed) return parsed;
+            if (attempt >= 1) throw new AppError(502, 'ai_bad_response', 'o roadmap veio sem etapas ou tópicos válidos');
+          } catch (err) {
+            if (attempt >= 1 || (err instanceof AppError && err.statusCode < 500 && err.statusCode !== 429)) throw err;
+          }
+        }
+      };
+      const share = Math.round(budget / themes.length);
+      const parts = await Promise.all(themes.map(async (theme, i) => ({ label: themeLabel(theme), roadmap: await one(theme, share, themes.filter((_, j) => j !== i).map(themeLabel)) })));
+
+      const merged = themes.length > 1 ? mergeRoadmaps(parts[0]!.roadmap.title, parts) : parts[0]!.roadmap;
+      if (themes.length > 1) merged.title = `Roadmap: ${parts.map((p) => p.label).join(', ')}`.slice(0, 120);
       // O modelo costuma errar a conta do tempo: ajusta os minutos ao que a pessoa realmente tem.
-      return fitBudget(parsed, budget).roadmap;
+      const fitted = fitBudget(merged, budget);
+      const notes: string[] = [];
+      const short = realismNote(budget, themes.length, input.level);
+      if (short) notes.push(short);
+      if (fitted.scaled) notes.push('Ajustamos os tempos dos tópicos ao tempo que você tem disponível; revise antes de criar.');
+      const vague = countVague(fitted.roadmap);
+      if (vague > 0) notes.push(`${vague} ${vague === 1 ? 'tópico ficou' : 'tópicos ficaram'} genérico${vague === 1 ? '' : 's'}; renomeie para algo mais específico.`);
+      return { ...fitted.roadmap, ...(notes.length ? { notes } : {}) };
     },
 
     /** Cria trilha, temas (assunto → tópicos) e o cronograma diário a partir do roadmap aprovado. */
@@ -345,6 +352,7 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         dailyMinutes: input.dailyMinutes,
         weekdays: input.weekdays,
         endBy: input.examDate ?? null,
+        ...(input.skipHolidays ? { skipDates: holidaySet(today) } : {}),
       });
       if (schedule.items.length === 0) throw new AppError(400, 'plan_out_of_range');
 
@@ -549,6 +557,31 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
 }
 
 /** Limpa o roadmap devolvido pelo modelo (tamanhos, tipos) e valida com o schema; `null` se não sobrar nada. */
+/** Prompt de um roadmap: o tema (ou os temas) a cobrir, a fatia de tempo e o que outras chamadas já cobrem. */
+function roadmapPrompt(input: GenerateRoadmap, themes: string, budget: number, others: string[]): string {
+  const stages = others.length > 0 ? 'de 1 a 3 etapas' : 'de 2 a 6 etapas';
+  return (
+    `Assuntos que a pessoa quer estudar: ${themes}\n` +
+    (others.length ? `Outros temas dela, cobertos em roadmaps separados (NÃO inclua aqui): ${others.join('; ')}\n` : '') +
+    `Nível atual: ${ROADMAP_LEVEL_LABEL[input.level]}.\n` +
+    (input.context ? `Objetivo e contexto (texto dela; priorize o que leva a esse objetivo e corte o resto): ${input.context}\n` : '') +
+    `Tempo disponível no total: ${input.weeks} semanas, ${input.weekdays.length} dias por semana, ${input.dailyMinutes} min por dia. ` +
+    `Orçamento deste roadmap: cerca de ${budget} minutos. A soma dos "minutes" de TODOS os tópicos deve ficar entre ${Math.round(budget * 0.9)} e ${Math.round(budget * 1.1)}.\n\n` +
+    'Monte um roadmap:\n' +
+    `- ${stages} em sequência pedagógica; cada etapa tem um título que diz o que a pessoa será capaz de fazer ao final;\n` +
+    '- em cada etapa, os assuntos citados (pode dividir ou ordenar como fizer sentido; cada assunto citado deve aparecer);\n' +
+    '- em cada assunto, de 3 a 10 tópicos em ordem de estudo; o ÚLTIMO tópico de cada etapa é uma prática ou mini-projeto integrando o que foi visto (nome começando com "Prática:" ou "Projeto:");\n' +
+    '- "minutes" de 30 a 240; "goal" começa com "Você consegue…"; "how" diz o tipo de material/atividade, sem links;\n' +
+    '- respeite as preferências do contexto (ex.: bloco diário de idioma, entregável semanal) e cubra TODOS os assuntos listados, sem omitir nenhum;\n' +
+    '- respeite dependências: um tópico só aparece depois dos que ele pressupõe (ex.: idempotência antes de Saga e mensageria);\n' +
+    '- inclua revisão espaçada com flashcards/questões ao longo do roadmap, não só no final;\n' +
+    '- não ensine do zero o que a pessoa disse que já domina: vá para casos avançados, trade-offs e prática aplicada ao trabalho dela;\n' +
+    '- o "goal" deve ser verificável (ex.: "Você consegue reduzir uma query de X para Y ms e explicar o EXPLAIN"), nunca vago como "revisar tudo".\n' +
+    'Proibido: tópicos genéricos como "Introdução", "Conceitos básicos" ou "Revisão geral" sozinhos; use o nome do que será aprendido.\n' +
+    'Devolva: {"title":"nome do roadmap","stages":[{"title":"Etapa","summary":"uma frase","subjects":[{"name":"Assunto","topics":[{"name":"Tópico específico","minutes":60,"goal":"Você consegue…","how":"tipo de material ou prática"}]}]}]}'
+  );
+}
+
 function normalizeRoadmap(raw: unknown, fallbackTitle: string): Roadmap | null {
   const obj = isObj(raw) ? raw : {};
   const stagesRaw = Array.isArray(obj.stages) ? obj.stages : Array.isArray(raw) ? raw : [];

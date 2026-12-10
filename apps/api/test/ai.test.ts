@@ -291,6 +291,20 @@ describe('roadmap com IA', () => {
     expect((await h.api('POST', '/ai/roadmap/generate', req)).statusCode).toBe(502);
   });
 
+  it('vários temas: uma chamada por tema, etapas prefixadas e aviso de tempo curto', async () => {
+    const part = (stage: string, topic: string) => JSON.stringify({ title: 'x', stages: [{ title: stage, subjects: [{ name: 'S', topics: [{ name: topic, minutes: 60 }] }] }] });
+    completeMock.mockImplementation(async (...a: unknown[]) => (String(a[2]).includes('Assuntos que a pessoa quer estudar: Linux') ? part('Terminal', 'Pipes e redirecionamento') : part('Sintaxe', 'Tipos e arrays')));
+    const res = await h.api('POST', '/ai/roadmap/generate', { ...req, subjects: 'Linux\nPHP' });
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json() as { title: string; stages: { title: string }[]; notes?: string[] };
+    expect(completeMock).toHaveBeenCalledTimes(2);
+    expect(body.stages.map((s) => s.title)).toEqual(['Linux: Terminal', 'PHP: Sintaxe']);
+    expect(body.title).toContain('Linux');
+    expect(body.notes?.some((n) => n.includes('pouco'))).toBe(true);
+    const prompts = completeMock.mock.calls.map((c) => c[2] as string);
+    expect(prompts[0]).toContain('NÃO inclua aqui): PHP');
+  });
+
   it('aplicar cria trilha, temas em árvore e o cronograma diário', async () => {
     completeMock.mockResolvedValueOnce(JSON.stringify(raw));
     const roadmap = (await h.api('POST', '/ai/roadmap/generate', req)).json();

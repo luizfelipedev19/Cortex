@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { ArrowDown, ArrowUp, Compass, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { LIMITS, addTopic, moveStage, moveTopic, removeStage, removeSubject, removeTopic, renameStage, renameSubject, renameTopic, setTopicMinutes, validateRoadmap } from '../lib/roadmapEdit';
-import { ROADMAP_LEVEL_LABEL, scheduleRoadmap } from '@cortex/shared';
+import { ROADMAP_LEVEL_LABEL, holidaySet, scheduleRoadmap } from '@cortex/shared';
 import type { ApplyRoadmapResponse, GenerateRoadmap, Roadmap } from '@cortex/shared';
 import { applyRoadmap, generateRoadmap, getAiSettings } from '../api/ai';
 import { Thinking } from '../components/Thinking';
@@ -24,6 +24,7 @@ export function RoadmapPage() {
   const [minutes, setMinutes] = useState(60);
   const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
   const [examDate, setExamDate] = useState('');
+  const [skipHolidays, setSkipHolidays] = useState(true);
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [created, setCreated] = useState<ApplyRoadmapResponse | null>(null);
   const [busy, setBusy] = useState<'gen' | 'apply' | null>(null);
@@ -37,9 +38,9 @@ export function RoadmapPage() {
   const schedule = useMemo(
     () =>
       roadmap
-        ? scheduleRoadmap({ stages: roadmap.stages, startDate: dayKey(new Date()), dailyMinutes: minutes, weekdays: days, endBy: examDate || null })
+        ? scheduleRoadmap({ stages: roadmap.stages, startDate: dayKey(new Date()), dailyMinutes: minutes, weekdays: days, endBy: examDate || null, ...(skipHolidays ? { skipDates: holidaySet(dayKey(new Date())) } : {}) })
         : null,
-    [roadmap, minutes, days, examDate],
+    [roadmap, minutes, days, examDate, skipHolidays],
   );
 
   if (ai.loading && !ai.data) return <Loading />;
@@ -68,7 +69,7 @@ export function RoadmapPage() {
     setBusy('apply');
     setError(null);
     try {
-      setCreated(await applyRoadmap({ roadmap, dailyMinutes: minutes, weekdays: days, ...(examDate ? { examDate } : {}) }));
+      setCreated(await applyRoadmap({ roadmap, dailyMinutes: minutes, weekdays: days, skipHolidays, ...(examDate ? { examDate } : {}) }));
     } catch (err) {
       setError(aiErrorText(err));
     } finally {
@@ -204,6 +205,10 @@ export function RoadmapPage() {
               </label>
             ))}
           </div>
+          <label className="check">
+            <input type="checkbox" checked={skipHolidays} onChange={(e) => setSkipHolidays(e.target.checked)} />
+            Pular feriados nacionais
+          </label>
         </fieldset>
         <div className="actions">
           <button
@@ -231,6 +236,11 @@ export function RoadmapPage() {
             {schedule.endDate ? `, terminando em ${dayLabel(schedule.endDate)}` : ''}.
             {schedule.truncated && ' Nem tudo cabe antes da data limite: aumente os minutos por dia ou a data.'}
           </p>
+          {roadmap.notes?.map((n, i) => (
+            <p key={i} className="field-warn" role="note">
+              {n}
+            </p>
+          ))}
           <p className="muted">Ajuste o que quiser antes de criar: renomeie, mude o tempo, reordene, remova ou adicione tópicos.</p>
           <ol className="roadmap-stages">
             {roadmap.stages.map((st, i) => (

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Roadmap } from '@cortex/shared';
-import { countVague, fitBudget, isVagueTopic, totalMinutes } from '../src/modules/ai/roadmap-quality.js';
+import { countVague, fitBudget, isVagueTopic, mergeRoadmaps, realismNote, splitThemes, themeLabel, totalMinutes } from '../src/modules/ai/roadmap-quality.js';
 
 const road = (...mins: number[]): Roadmap => ({
   title: 'R',
@@ -45,5 +45,31 @@ describe('tópicos vagos', () => {
     const r = road(30, 30);
     r.stages[0]!.subjects[0]!.topics[0]!.name = 'Introdução';
     expect(countVague(r)).toBe(1);
+  });
+});
+
+describe('vários temas', () => {
+  it('divide por linha (2 a 6) e agrupa o excedente', () => {
+    expect(splitThemes('Linux')).toEqual(['Linux']);
+    expect(splitThemes('Linux, PHP')).toEqual(['Linux, PHP']);
+    expect(splitThemes('A\n\nB\r\nC')).toEqual(['A', 'B', 'C']);
+    const many = splitThemes('1\n2\n3\n4\n5\n6\n7\n8');
+    expect(many).toHaveLength(6);
+    expect(many[5]).toBe('6; 7; 8');
+  });
+  it('rótulo curto do tema', () => {
+    expect(themeLabel('Banco de dados nível pleno (PostgreSQL e MySQL): modelagem')).toBe('Banco de dados nível pleno');
+  });
+  it('mescla na ordem e prefixa a etapa com o tema, sem duplicar', () => {
+    const a = road(60);
+    a.stages[0]!.title = 'Índices';
+    const b = road(60);
+    b.stages[0]!.title = 'Inglês básico';
+    const m = mergeRoadmaps('R', [{ label: 'Banco', roadmap: a }, { label: 'Inglês', roadmap: b }]);
+    expect(m.stages.map((s) => s.title)).toEqual(['Banco: Índices', 'Inglês básico']);
+  });
+  it('avisa quando as horas são poucas para o escopo', () => {
+    expect(realismNote(47 * 60, 6, 'intermediate')).toContain('pouco');
+    expect(realismNote(200 * 60, 4, 'intermediate')).toBeNull();
   });
 });

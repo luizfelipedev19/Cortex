@@ -25,7 +25,9 @@ export const roadmapStageSchema = z.object({
 /** Roadmap de estudos proposto pela IA: etapas em ordem, cada uma com assuntos e tópicos. */
 export const roadmapSchema = z.object({
   title: z.string().trim().min(1).max(120),
-  stages: z.array(roadmapStageSchema).min(1).max(8),
+  stages: z.array(roadmapStageSchema).min(1).max(24),
+  /** Avisos de quem gerou (tempo curto para o escopo, tempos ajustados…). */
+  notes: z.array(z.string().trim().max(300)).max(10).optional(),
 });
 
 const weekdaysSchema = z.array(z.number().int().min(0).max(6)).min(1).max(7);
@@ -47,6 +49,8 @@ export const applyRoadmapSchema = z.object({
   weekdays: weekdaysSchema,
   /** Opcional: se informada, o cronograma não passa dessa data. */
   examDate: z.iso.date().nullable().optional(),
+  /** Pula os feriados nacionais no cronograma. */
+  skipHolidays: z.boolean().default(true),
 });
 
 export const applyRoadmapResponseSchema = z.object({

@@ -5,7 +5,7 @@ type Subject = Stage['subjects'][number];
 type Topic = Subject['topics'][number];
 
 /** Limites do esquema do servidor: a edição nunca deixa o roadmap passar deles. */
-export const LIMITS = { topicsPerSubject: 15, subjectsPerStage: 8, stages: 8, minMinutes: 15, maxMinutes: 600 } as const;
+export const LIMITS = { topicsPerSubject: 15, subjectsPerStage: 8, stages: 24, minMinutes: 15, maxMinutes: 600 } as const;
 
 const clampMinutes = (n: number) => Math.min(LIMITS.maxMinutes, Math.max(LIMITS.minMinutes, Math.round(Number.isFinite(n) ? n : 60)));
 

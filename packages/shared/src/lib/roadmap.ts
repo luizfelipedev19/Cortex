@@ -40,6 +40,8 @@ export interface ScheduleInput {
   weekdays: number[];
   /** Não agenda depois deste dia (inclusive). */
   endBy?: string | null;
+  /** Dias (AAAA-MM-DD) sem estudo, como feriados. */
+  skipDates?: ReadonlySet<string>;
 }
 
 const MIN_SLICE = 15;
@@ -99,8 +101,8 @@ export function scheduleRoadmap(input: ScheduleInput): RoadmapSchedule {
       break;
     }
     const wd = weekdayOf(cursor);
-    if (!allowed.has(wd)) continue;
     const day = iso(cursor);
+    if (!allowed.has(wd) || input.skipDates?.has(day)) continue;
     let room = dailyMinutes;
 
     // Virou a semana: revisa o que foi estudado na anterior.
