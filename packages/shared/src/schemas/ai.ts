@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { createCardSchema } from './card.js';
 import { createQuestionSchema, difficultySchema } from './question.js';
 import { planKindSchema } from './plan.js';
 
@@ -93,6 +94,38 @@ export const generateAiPlanResponseSchema = z.object({
 
 export const applyAiPlanSchema = z.object({ items: z.array(aiPlanItemSchema).min(1).max(1000) });
 
+export const generateCardsSchema = z.object({
+  noteId: z.uuid(),
+  count: z.number().int().min(3).max(15).default(8),
+  /** Inclui lacunas ({{c1::resposta}}) além de pergunta e resposta. */
+  cloze: z.boolean().default(true),
+});
+
+export const generateCardsResponseSchema = z.object({
+  drafts: z.array(createCardSchema),
+  dropped: z.number().int(),
+});
+
+export const explainMistakeSchema = z.object({
+  selectedOptionIds: z.array(z.uuid()).max(10).optional(),
+  textAnswer: z.string().max(5000).optional(),
+});
+
+export const explainMistakeResponseSchema = z.object({ explanationMd: z.string() });
+
+export const noteChatSchema = z.object({
+  messages: z
+    .array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(2000) }))
+    .min(1)
+    .max(12),
+});
+
+export const noteChatResponseSchema = z.object({ reply: z.string() });
+
+export type GenerateCards = z.infer<typeof generateCardsSchema>;
+export type GenerateCardsResponse = z.infer<typeof generateCardsResponseSchema>;
+export type ExplainMistake = z.infer<typeof explainMistakeSchema>;
+export type NoteChat = z.infer<typeof noteChatSchema>;
 export type SaveAiSettings = z.infer<typeof saveAiSettingsSchema>;
 export type AiSettings = z.infer<typeof aiSettingsSchema>;
 export type GenerateQuestions = z.infer<typeof generateQuestionsSchema>;

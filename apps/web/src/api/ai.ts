@@ -1,5 +1,9 @@
 import type {
   AiPlanItem,
+  ExplainMistake,
+  GenerateCards,
+  GenerateCardsResponse,
+  NoteChat,
   ApplyRoadmap,
   ApplyRoadmapResponse,
   GenerateRoadmap,
@@ -22,6 +26,12 @@ export const removeAiSettings = () => apiFetch<void>(`${base}/ai/settings`, { me
 export const listAiModels = () => apiFetch<{ models: string[] }>(`${base}/ai/models`);
 export const generateRoadmap = (body: GenerateRoadmap) => apiFetch<Roadmap>(`${base}/ai/roadmap/generate`, json('POST', body));
 export const applyRoadmap = (body: ApplyRoadmap) => apiFetch<ApplyRoadmapResponse>(`${base}/ai/roadmap/apply`, json('POST', body));
+export const generateCards = (body: GenerateCards) =>
+  apiFetch<GenerateCardsResponse>(`${base}/ai/cards/generate`, json('POST', body));
+export const explainMistake = (questionId: string, body: ExplainMistake) =>
+  apiFetch<{ explanationMd: string }>(`${base}/ai/questions/${questionId}/explain`, json('POST', body));
+export const chatAboutNote = (noteId: string, messages: NoteChat['messages']) =>
+  apiFetch<{ reply: string }>(`${base}/ai/notes/${noteId}/chat`, json('POST', { messages }));
 export const testAi = () => apiFetch<{ ok: boolean; message: string }>(`${base}/ai/test`, { method: 'POST' });
 
 export const generateQuestions = (body: GenerateQuestions) =>

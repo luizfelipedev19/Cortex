@@ -273,6 +273,87 @@ describe('roadmap com IA', () => {
   });
 });
 
+describe('cards, erro explicado e tutor da nota', () => {
+  const body = 'O S3 guarda objetos em buckets. Cada objeto tem uma chave e pode ter versões. As classes de armazenamento mudam o custo e a disponibilidade.';
+  let noteId = '';
+
+  it('prepara: chave salva e uma nota', async () => {
+    await h.api('PUT', '/ai/settings', { ...settings, apiKey: KEY });
+    noteId = ((await h.api('POST', '/notes', { title: 'S3', bodyMd: body })).json() as { id: string }).id;
+    expect(noteId).not.toBe('');
+  });
+
+  it('gera cards válidos, descarta os ruins e não grava nada', async () => {
+    completeMock.mockResolvedValueOnce(
+      JSON.stringify({
+        cards: [
+          { type: 'basic', front: 'O que é um bucket?', back: 'Contêiner de objetos do S3' },
+          { type: 'cloze', text: 'O S3 guarda {{c1::objetos}} em buckets' },
+          { type: 'cloze', text: 'sem lacuna nenhuma' },
+          { type: 'basic', front: 'Sem verso' },
+          'lixo',
+        ],
+      }),
+    );
+    const res = await h.api('POST', '/ai/cards/generate', { noteId, count: 8 });
+    expect(res.statusCode, res.body).toBe(200);
+    const out = res.json() as { drafts: { type: string; tags: string[] }[]; dropped: number };
+    expect(out.drafts.map((d) => d.type)).toEqual(['basic', 'cloze']);
+    expect(out.dropped).toBe(3);
+    expect(out.drafts.every((d) => d.tags.includes('gerado-por-ia'))).toBe(true);
+    const n = await h.prisma.$queryRawUnsafe<{ n: number }[]>('SELECT COUNT(*) AS n FROM cards WHERE user_id = @P1', h.userId);
+    expect(Number(n[0]!.n)).toBe(0);
+    // o rascunho é aceito na criação normal
+    expect((await h.api('POST', '/cards', { ...out.drafts[1]!, noteId })).statusCode).toBe(201);
+  });
+
+  it('cards: nota curta, nota de outra conta e validação', async () => {
+    const short = ((await h.api('POST', '/notes', { title: 'curta', bodyMd: 'oi' })).json() as { id: string }).id;
+    expect((await h.api('POST', '/ai/cards/generate', { noteId: short })).statusCode).toBe(400);
+    await b.api('PUT', '/ai/settings', { ...settings, apiKey: 'chave-do-b-12345678' });
+    expect((await b.api('POST', '/ai/cards/generate', { noteId })).statusCode).toBe(404);
+    expect((await h.api('POST', '/ai/cards/generate', { noteId, count: 99 })).statusCode).toBe(400);
+  });
+
+  it('explica o erro com o gabarito vindo do servidor', async () => {
+    const q = (
+      await h.api('POST', '/questions', {
+        type: 'single',
+        statementMd: 'Qual serviço guarda objetos?',
+        options: [{ textMd: 'S3', isCorrect: true }, { textMd: 'EC2', isCorrect: false }],
+        explanationMd: 'S3 é objeto.',
+      })
+    ).json() as { id: string; options: { id: string; textMd: string }[] };
+    const wrong = q.options.find((o) => o.textMd === 'EC2')!.id;
+    completeMock.mockClear();
+    completeMock.mockResolvedValueOnce('Você marcou EC2, que é computação. Revise: classes de armazenamento');
+    const res = await h.api('POST', `/ai/questions/${q.id}/explain`, { selectedOptionIds: [wrong] });
+    expect(res.statusCode, res.body).toBe(200);
+    expect((res.json() as { explanationMd: string }).explanationMd).toContain('Revise');
+    const prompt = completeMock.mock.calls[0]![2] as string;
+    expect(prompt).toContain('S3  [CORRETA]');
+    expect(prompt).toContain('EC2  [MARCADA PELO ALUNO]');
+    // questão de outra conta
+    expect((await b.api('POST', `/ai/questions/${q.id}/explain`, {})).statusCode).toBe(404);
+  });
+
+  it('tutor da nota: usa o material, limita o histórico e isola contas', async () => {
+    completeMock.mockClear();
+    completeMock.mockResolvedValueOnce('Buckets são contêineres.');
+    const res = await h.api('POST', `/ai/notes/${noteId}/chat`, { messages: [{ role: 'user', content: 'O que é um bucket?' }] });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json()).toEqual({ reply: 'Buckets são contêineres.' });
+    const prompt = completeMock.mock.calls[0]![2] as string;
+    expect(prompt).toContain('<material');
+    expect(prompt).toContain('classes de armazenamento');
+    expect(prompt).toContain('Aluno: O que é um bucket?');
+    expect((await b.api('POST', `/ai/notes/${noteId}/chat`, { messages: [{ role: 'user', content: 'oi' }] })).statusCode).toBe(404);
+    expect((await h.api('POST', `/ai/notes/${noteId}/chat`, { messages: [] })).statusCode).toBe(400);
+    const many = Array.from({ length: 13 }, () => ({ role: 'user', content: 'x' }));
+    expect((await h.api('POST', `/ai/notes/${noteId}/chat`, { messages: many })).statusCode).toBe(400);
+  });
+});
+
 describe('remover a configuração', () => {
   it('apaga a chave', async () => {
     expect((await h.api('DELETE', '/ai/settings')).statusCode).toBe(204);

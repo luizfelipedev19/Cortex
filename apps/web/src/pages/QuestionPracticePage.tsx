@@ -19,6 +19,7 @@ import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { shuffle } from './shuffle';
 import { Loading } from '../components/Loading';
 import { loadQueue, queuePosition } from '../lib/trainQueue';
+import { WhyWrong } from '../components/WhyWrong';
 import { XpPop } from '../components/XpPop';
 import { XP } from '@cortex/shared';
 
@@ -451,6 +452,13 @@ export function QuestionPracticePage() {
             <p className="muted" role="status">
               Criamos um card com esta questão para você revisar depois. <Link to="/review">Revisar agora</Link>
             </p>
+          )}
+          {!result.correction.isCorrect && (
+            <WhyWrong
+              key={result.attempt.id}
+              questionId={q.id}
+              answer={{ ...(selected.length ? { selectedOptionIds: selected } : {}), ...(text.trim() ? { textAnswer: text } : {}) }}
+            />
           )}
           {isEssay && result.correction.answerMd && (
             <div className="panel stack">

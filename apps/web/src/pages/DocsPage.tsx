@@ -17,6 +17,7 @@ import { DocsLibrary } from '../components/DocsLibrary';
 import { FolderDialog } from '../components/FolderDialog';
 import type { FolderFormValue } from '../components/FolderDialog';
 import { useTextSelection } from '../hooks/useTextSelection';
+import { AiNoteTools } from '../components/AiNoteTools';
 import { PinButton } from '../components/PinButton';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
@@ -221,6 +222,7 @@ function DocContent({ id }: { id: string }) {
             <p className="muted">Página sem conteúdo.</p>
           )}
         </div>
+        <AiNoteTools noteId={note.id} topicId={note.topicIds[0]} />
       </article>
       {headings.length > 1 && (
         <nav className="docs-toc" aria-label="Nesta página">

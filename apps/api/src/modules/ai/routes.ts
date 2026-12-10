@@ -2,6 +2,12 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
   aiModelsResponseSchema,
+  explainMistakeResponseSchema,
+  explainMistakeSchema,
+  generateCardsResponseSchema,
+  generateCardsSchema,
+  noteChatResponseSchema,
+  noteChatSchema,
   applyRoadmapResponseSchema,
   applyRoadmapSchema,
   generateRoadmapSchema,
@@ -67,6 +73,33 @@ export const aiRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app, {
       schema: { body: generateQuestionsSchema, response: { 200: generateQuestionsResponseSchema, 400: err, 404: err, 409: err, 502: err, 504: err } },
     },
     async (req) => service.generateQuestions(req.body),
+  );
+
+  app.post(
+    '/ai/cards/generate',
+    {
+      config: heavy,
+      schema: { body: generateCardsSchema, response: { 200: generateCardsResponseSchema, 400: err, 404: err, 409: err, 502: err, 504: err } },
+    },
+    async (req) => service.generateCards(req.body),
+  );
+
+  app.post(
+    '/ai/questions/:id/explain',
+    {
+      config: heavy,
+      schema: { params: idParamSchema, body: explainMistakeSchema, response: { 200: explainMistakeResponseSchema, 404: err, 409: err, 502: err, 504: err } },
+    },
+    async (req) => service.explainMistake(req.params.id, req.body),
+  );
+
+  app.post(
+    '/ai/notes/:id/chat',
+    {
+      config: heavy,
+      schema: { params: idParamSchema, body: noteChatSchema, response: { 200: noteChatResponseSchema, 404: err, 409: err, 502: err, 504: err } },
+    },
+    async (req) => service.chatAboutNote(req.params.id, req.body),
   );
 
   app.post(

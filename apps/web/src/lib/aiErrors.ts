@@ -13,6 +13,7 @@ const MESSAGES: Record<string, string> = {
   ai_reasoning_cut: 'O modelo gastou todo o limite raciocinando e não respondeu. Escolha outro modelo (de preferência um “instruct” sem raciocínio) em Configurações.',
   ai_bad_response: 'A IA respondeu em um formato inesperado. Tente de novo (às vezes outro modelo ajuda).',
   ai_invalid_endpoint: 'Esse endereço não é permitido. Use o endereço HTTPS público do provedor.',
+  note_too_short: 'A nota é muito curta para gerar cards. Escreva um pouco mais.',
   api_key_required: 'Informe a chave de API.',
   no_exam_date: 'Defina a data da prova da trilha antes de gerar o cronograma.',
   exam_in_past: 'A data da prova já passou.',
