@@ -141,6 +141,17 @@ describe('gerar questões', () => {
     expect(completeMock).not.toHaveBeenCalled();
   });
 
+  it('envia os enunciados já gerados para a IA não repetir (lotes)', async () => {
+    completeMock.mockClear();
+    completeMock.mockResolvedValueOnce(JSON.stringify(good));
+    const res = await h.api('POST', '/ai/questions/generate', { theme: 'S3', count: 5, avoid: ['Qual serviço guarda objetos?', 'Outra questão já feita'] });
+    expect(res.statusCode, res.body).toBe(200);
+    const prompt = completeMock.mock.calls[0]![2] as string;
+    expect(prompt).toContain('não repita nem reformule');
+    expect(prompt).toContain('- Qual serviço guarda objetos?');
+    expect((await h.api('POST', '/ai/questions/generate', { theme: 'S3', avoid: Array.from({ length: 41 }, () => 'x') })).statusCode).toBe(400);
+  });
+
   it('valida a entrada', async () => {
     expect((await h.api('POST', '/ai/questions/generate', { theme: 'a' })).statusCode).toBe(400);
     expect((await h.api('POST', '/ai/questions/generate', { theme: 'S3', count: 50 })).statusCode).toBe(400);

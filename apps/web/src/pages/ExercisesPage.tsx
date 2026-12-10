@@ -15,7 +15,8 @@ import type { ExerciseScope } from '../lib/exerciseSet';
 import { saveQueue } from '../lib/trainQueue';
 import { DIFFICULTY_LABEL } from './questionLabels';
 
-const COUNTS = [5, 10, 20, 30] as const;
+const QUICK_COUNTS = [5, 10, 20, 30, 50] as const;
+const MAX_COUNT = 200;
 /** A API pagina em até 100; o gerador olha as primeiras 3 páginas (300 questões) do filtro escolhido. */
 const PAGES = 3;
 
@@ -67,10 +68,11 @@ export function ExercisesPage() {
     [candidates.data, scope],
   );
   const total = candidates.data?.length ?? 0;
-  const willUse = Math.min(count, available);
+  const wanted = Math.min(MAX_COUNT, Math.max(1, Math.floor(count) || 1));
+  const willUse = Math.min(wanted, available);
 
   function start() {
-    const ids = pickExercises(candidates.data ?? [], scope, count);
+    const ids = pickExercises(candidates.data ?? [], scope, wanted);
     if (ids.length === 0) return;
     saveQueue(ids);
     void navigate(`/questions/${ids[0]}/practice`);
@@ -144,14 +146,28 @@ export function ExercisesPage() {
           ))}
         </fieldset>
 
-        <fieldset className="choice-row">
-          <legend>Quantas</legend>
-          {COUNTS.map((n) => (
-            <button key={n} type="button" role="radio" aria-checked={count === n} className="choice" onClick={() => setCount(n)}>
-              {n}
-            </button>
-          ))}
-        </fieldset>
+        <div className="field-block count-field">
+          <label htmlFor="x-count">Quantas questões</label>
+          <div className="count-row">
+            <input
+              id="x-count"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_COUNT}
+              value={count}
+              onChange={(e) => setCount(Number(e.target.value))}
+            />
+            {QUICK_COUNTS.map((n) => (
+              <button key={n} type="button" className="choice" aria-pressed={count === n} onClick={() => setCount(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+          <small className="muted">
+            Você escolhe de 1 a {MAX_COUNT}.{available > 0 && available < wanted ? ` Só há ${available} disponíveis com esses filtros.` : ''}
+          </small>
+        </div>
 
         {candidates.loading && !candidates.data && <Loading rows={1} />}
         {candidates.error !== null && (

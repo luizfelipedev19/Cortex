@@ -426,3 +426,7 @@
 .legal-toc ol { columns: 2; column-gap: 2rem; padding-left: 1.2rem; }
 mark.todo { background: #fff1a8; color: #3a2e00; padding: 0 0.25em; border-radius: 4px; font-weight: 700; }
 @media (max-width: 40rem) { .legal-toc ol { columns: 1; } }
+
+.count-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.count-row input { width: 6rem; }
+button.choice[aria-pressed='true'] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }

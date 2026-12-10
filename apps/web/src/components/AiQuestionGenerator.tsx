@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { Bot, Check, X } from 'lucide-react';
 import type { CreateQuestion } from '@cortex/shared';
@@ -10,6 +10,11 @@ import { Thinking } from './Thinking';
 import { saveQueue } from '../lib/trainQueue';
 
 type Draft = CreateQuestion & { _on: boolean; _show: boolean };
+
+/** Cada pedido à IA gera até 10 questões (cabe no tempo e no limite do modelo); quantidades maiores viram vários pedidos. */
+const BATCH = 10;
+const MAX_AI = 50;
+const QUICK = [5, 10, 20, 30] as const;
 
 const DIFFS = [
   ['mixed', 'Variada'],
@@ -28,6 +33,8 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
   const [tf, setTf] = useState(false);
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [busy, setBusy] = useState<'gen' | 'save' | null>(null);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const stop = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
 
@@ -51,23 +58,50 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
   }
 
   async function generate() {
+    const total = Math.min(MAX_AI, Math.max(1, Math.floor(count) || 1));
     setBusy('gen');
     setError(null);
     setInfo(null);
     setDrafts([]);
+    stop.current = false;
+    const got: Draft[] = [];
+    let dropped = 0;
+    setProgress({ done: 0, total });
     try {
-      const r = await generateQuestions({
-        theme: theme.trim(),
-        count,
-        difficulty,
-        types: tf ? ['single', 'true_false'] : ['single'],
-      });
-      setDrafts(r.drafts.map((d) => ({ ...d, _on: true, _show: false })));
-      if (r.dropped > 0) setInfo(`${r.dropped} ${r.dropped === 1 ? 'questão veio' : 'questões vieram'} fora do formato e foi descartada.`);
+      while (got.length < total && !stop.current) {
+        const need = Math.min(BATCH, total - got.length);
+        const r = await generateQuestions({
+          theme: theme.trim(),
+          count: need,
+          difficulty,
+          types: tf ? ['single', 'true_false'] : ['single'],
+          // Enunciados já criados: a IA não os repete nos lotes seguintes.
+          avoid: got.slice(-40).map((d) => d.statementMd.slice(0, 300)),
+        });
+        dropped += r.dropped;
+        const seen = new Set(got.map((d) => d.statementMd.trim().toLowerCase()));
+        for (const d of r.drafts) {
+          const key = d.statementMd.trim().toLowerCase();
+          if (!seen.has(key) && got.length < total) {
+            seen.add(key);
+            got.push({ ...d, _on: true, _show: false });
+          }
+        }
+        setDrafts([...got]);
+        setProgress({ done: got.length, total });
+        // Lote sem nada aproveitável: para, em vez de insistir.
+        if (r.drafts.length === 0) break;
+      }
+      const missing = total - got.length;
+      const notes: string[] = [];
+      if (dropped > 0) notes.push(`${dropped} ${dropped === 1 ? 'questão veio' : 'questões vieram'} fora do formato e foi descartada.`);
+      if (missing > 0 && got.length > 0 && !stop.current) notes.push(`A IA gerou ${got.length} de ${total}. Gere de novo para completar.`);
+      if (notes.length) setInfo(notes.join(' '));
     } catch (err) {
-      setError(aiErrorText(err));
+      setError(got.length > 0 ? `${aiErrorText(err)} As ${got.length} questões já geradas foram mantidas.` : aiErrorText(err));
     } finally {
       setBusy(null);
+      setProgress(null);
     }
   }
 
@@ -132,14 +166,23 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
         />
         <div className="filters">
           <div>
-            <label htmlFor="ai-count">Quantidade</label>
-            <select id="ai-count" value={count} onChange={(e) => setCount(Number(e.target.value))}>
-              {[3, 5, 8, 10].map((n) => (
-                <option key={n} value={n}>
+            <label htmlFor="ai-count">Quantidade (até {MAX_AI})</label>
+            <input
+              id="ai-count"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={MAX_AI}
+              value={count}
+              onChange={(e) => setCount(Number(e.target.value))}
+            />
+            <div className="count-row">
+              {QUICK.map((n) => (
+                <button key={n} type="button" className="choice" aria-pressed={count === n} onClick={() => setCount(n)}>
                   {n}
-                </option>
+                </button>
               ))}
-            </select>
+            </div>
           </div>
           <div>
             <label htmlFor="ai-diff">Dificuldade</label>
@@ -157,12 +200,23 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
         </label>
         <div className="actions">
           <button type="submit" className="primary" disabled={busy !== null || theme.trim().length < 2}>
-            {busy === 'gen' ? 'Gerando… (pode levar até um minuto)' : 'Gerar questões'}
+            {busy === 'gen' ? 'Gerando…' : `Gerar ${Math.min(MAX_AI, Math.max(1, Math.floor(count) || 1))} questões`}
           </button>
         </div>
       </form>
 
-      {busy === 'gen' && <Thinking text="Criando as questões…" />}
+      {busy === 'gen' && (
+        <>
+          <Thinking text={progress ? `Criando as questões… ${progress.done} de ${progress.total}` : 'Criando as questões…'} />
+          {progress && progress.total > BATCH && (
+            <div>
+              <button type="button" onClick={() => (stop.current = true)}>
+                Parar e ficar com as {progress.done} já geradas
+              </button>
+            </div>
+          )}
+        </>
+      )}
       {error && (
         <p className="error" role="alert">
           {error}

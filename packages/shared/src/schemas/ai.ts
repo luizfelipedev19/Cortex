@@ -65,6 +65,8 @@ export const generateQuestionsSchema = z.object({
   types: z.array(z.enum(['single', 'true_false'])).min(1).max(2).default(['single']),
   /** Anota a nota como base (o texto dela vai ao provedor de IA escolhido por você). */
   noteId: z.uuid().optional(),
+  /** Enunciados já gerados nesta sessão: a IA não deve repeti-los (usado ao gerar em vários lotes). */
+  avoid: z.array(z.string().max(300)).max(40).default([]),
 });
 
 export const generateQuestionsResponseSchema = z.object({

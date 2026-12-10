@@ -174,6 +174,9 @@ export function createAiService(prisma: PrismaClient, box: SecretBox) {
         `Formatos permitidos (um objeto por questão):\n${formats.join('\n')}\n` +
         (wantSingle ? 'Em "single": exatamente 4 alternativas e só uma correta, em posição variada.\n' : '') +
         'Seja preciso e objetivo; a explicação deve ensinar. Não repita questões.\n' +
+        (input.avoid.length
+          ? `Já existem estas questões (não repita nem reformule):\n${input.avoid.map((a) => `- ${a.replace(/\s+/g, ' ').slice(0, 200)}`).join('\n')}\n`
+          : '') +
         `Devolva: {"questions":[...]}${material}`;
 
       const raw = await completeJson(cfg, QUESTION_SYSTEM, user, 6000);
