@@ -259,7 +259,7 @@ describe('cronograma com IA', () => {
 });
 
 describe('roadmap com IA', () => {
-  const req = { subjects: 'Linux, PHP', context: 'quero ser back-end', level: 'beginner', weeks: 4, dailyMinutes: 60, weekdays: [1, 2, 3, 4, 5] };
+  const req = { subjects: 'Linux, PHP', context: 'quero ser back-end', level: 'beginner', weeks: 2, dailyMinutes: 30, weekdays: [1, 2, 3, 4, 5] };
   const raw = {
     title: 'Back-end do zero',
     stages: [
@@ -283,7 +283,7 @@ describe('roadmap com IA', () => {
     const prompt = completeMock.mock.calls[0]![2] as string;
     expect(prompt).toContain('Linux, PHP');
     expect(prompt).toContain('quero ser back-end');
-    expect(prompt).toContain('1200'); // 4 semanas × 5 dias × 60 min
+    expect(prompt).toContain('300'); // 2 semanas × 5 dias × 30 min
   });
 
   it('resposta sem etapas aproveitáveis dá erro', async () => {

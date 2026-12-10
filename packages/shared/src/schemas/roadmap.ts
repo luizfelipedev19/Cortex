@@ -7,6 +7,8 @@ export const roadmapTopicSchema = z.object({
   name: z.string().trim().min(1).max(160),
   minutes: z.number().int().min(15).max(600),
   goal: z.string().trim().max(240).optional(),
+  /** Como estudar: tipo de material ou prática (nunca links). */
+  how: z.string().trim().max(240).optional(),
 });
 
 export const roadmapSubjectSchema = z.object({
