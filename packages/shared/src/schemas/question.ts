@@ -78,6 +78,7 @@ export const questionSummarySchema = z.object({
   weight: z.number().int(),
   topicId: z.uuid().nullable(),
   noteId: z.uuid().nullable(),
+  collectionId: z.uuid().nullable(),
   source: z.string().nullable(),
   year: z.number().int().nullable(),
   tags: z.array(z.string()),
@@ -112,7 +113,15 @@ export const questionPracticeSchema = z.object({
   tags: z.array(z.string()),
 });
 
+export const questionStatusSchema = z.enum(['unanswered', 'missed', 'ai']);
+
 export const questionsQuerySchema = paginationQuerySchema.extend({
+  /** Uma coleção, ou "none" para as que não estão em nenhuma. */
+  collectionId: z.union([z.uuid(), z.literal('none')]).optional(),
+  /** Busca no texto da questão. */
+  q: z.string().trim().min(1).max(100).optional(),
+  /** Nunca respondidas, já erradas ou geradas por IA. */
+  status: questionStatusSchema.optional(),
   trackId: z.uuid().optional(),
   topicId: z.uuid().optional(),
   noteId: z.uuid().optional(),

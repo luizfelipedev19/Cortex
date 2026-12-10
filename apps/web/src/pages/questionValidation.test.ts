@@ -96,6 +96,7 @@ const detail: QuestionDetail = {
   weight: 3,
   topicId: null,
   noteId: null,
+  collectionId: null,
   source: null,
   year: null,
   tags: [],

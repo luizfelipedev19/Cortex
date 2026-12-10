@@ -10,6 +10,7 @@ export * from './schemas/settings.js';
 export * from './schemas/dashboard.js';
 export * from './schemas/search.js';
 export * from './schemas/question.js';
+export * from './schemas/question-collection.js';
 export * from './schemas/question-transfer.js';
 export * from './schemas/exam.js';
 export * from './schemas/stats.js';

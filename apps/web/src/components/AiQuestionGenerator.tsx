@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { Bot, Check, X } from 'lucide-react';
 import type { CreateQuestion } from '@cortex/shared';
 import { generateQuestions, getAiSettings } from '../api/ai';
+import { bulkQuestions, createCollection, listCollections } from '../api/questionCollections';
 import { createQuestion } from '../api/questions';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
@@ -37,6 +38,7 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
   const stop = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
+  const [collName, setCollName] = useState('');
 
   if (ai.loading && !ai.data) return null;
   if (!ai.data?.configured) {
@@ -119,13 +121,18 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
         const created = await createQuestion({ ...body, ...(topicId ? { topicId } : {}) } as CreateQuestion);
         ids.push(created.id);
       }
+      // Tudo o que veio desta geração vai para uma coleção (nova, ou a existente com o mesmo nome).
+      const name = (collName.trim() || defaultCollName()).slice(0, 120);
+      const existing = (await listCollections()).items.find((c) => c.name.toLowerCase() === name.toLowerCase());
+      const collection = existing ?? (await createCollection(name));
+      await bulkQuestions({ action: 'move', ids, collectionId: collection.id });
       if (train) {
         saveQueue(ids);
         void navigate(`/questions/${ids[0]}/practice`);
         return;
       }
       setDrafts([]);
-      setInfo(`${ids.length} ${ids.length === 1 ? 'questão salva' : 'questões salvas'} no banco.`);
+      setInfo(`${ids.length} ${ids.length === 1 ? 'questão salva' : 'questões salvas'} na coleção “${name}”.`);
     } catch (err) {
       setError(aiErrorText(err));
     } finally {
@@ -134,6 +141,7 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
   }
 
   const reveal = (i: number) => setDrafts((d) => d.map((x, j) => (j === i ? { ...x, _show: !x._show } : x)));
+  const defaultCollName = () => `${theme.trim() || 'IA'} · ${new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
   const toggle = (i: number) => setDrafts((d) => d.map((x, j) => (j === i ? { ...x, _on: !x._on } : x)));
   const selected = drafts.filter((d) => d._on).length;
 
@@ -261,6 +269,10 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
               </li>
             ))}
           </ul>
+          <div className="field-block">
+            <label htmlFor="ai-coll">Salvar na coleção</label>
+            <input id="ai-coll" maxLength={120} placeholder={defaultCollName()} value={collName} onChange={(e) => setCollName(e.target.value)} />
+          </div>
           <div className="actions">
             <button type="button" className="primary" disabled={busy !== null || selected === 0} onClick={() => void save(true)}>
               {busy === 'save' ? 'Salvando…' : `Salvar ${selected} e treinar`}

@@ -20,6 +20,7 @@ const summarySelect = {
   weight: true,
   topicId: true,
   noteId: true,
+  collectionId: true,
   source: true,
   year: true,
   createdAt: true,
@@ -46,6 +47,11 @@ export interface QuestionFilters {
   tag?: string;
   type?: string;
   difficulty?: string;
+  /** Id da coleção ou "none" (sem coleção). */
+  collectionId?: string;
+  /** Texto já normalizado (ver normalizeSearch). */
+  search?: string;
+  status?: 'unanswered' | 'missed';
 }
 
 const exportSelect = {
@@ -112,6 +118,10 @@ const filtersWhere = (filters: QuestionFilters): Prisma.QuestionWhereInput => ({
   noteId: filters.noteId,
   type: filters.type,
   difficulty: filters.difficulty,
+  collectionId: filters.collectionId === 'none' ? null : filters.collectionId,
+  ...(filters.search ? { searchText: { contains: filters.search } } : {}),
+  ...(filters.status === 'unanswered' ? { attempts: { none: {} } } : {}),
+  ...(filters.status === 'missed' ? { attempts: { some: { isCorrect: false } } } : {}),
   AND: [
     ...filters.topicIdSets.map((ids) => ({ topicId: { in: ids } })),
     ...(filters.tag ? [{ tags: { some: { tag: { name: filters.tag } } } }] : []),

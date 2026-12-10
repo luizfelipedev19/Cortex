@@ -12,7 +12,7 @@ export const FK_FIELDS: Readonly<Record<string, Readonly<Record<string, string>>
   NoteTag: { noteId: 'Note', tagId: 'Tag' },
   NoteTopic: { noteId: 'Note', topicId: 'Topic' },
   PlanItem: { topicId: 'Topic', trackId: 'Track' },
-  Question: { noteId: 'Note', topicId: 'Topic' },
+  Question: { collectionId: 'QuestionCollection', noteId: 'Note', topicId: 'Topic' },
   QuestionAttempt: { questionId: 'Question' },
   QuestionOption: { questionId: 'Question' },
   QuestionTag: { questionId: 'Question', tagId: 'Tag' },

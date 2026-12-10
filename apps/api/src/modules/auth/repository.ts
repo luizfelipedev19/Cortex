@@ -87,6 +87,7 @@ export function createAuthRepository(prisma: PrismaClient) {
           await tx.$executeRaw`DELETE FROM card_tags WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM cards WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM questions WHERE user_id = ${id}`;
+          await tx.$executeRaw`DELETE FROM question_collections WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM note_topics WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM note_tags WHERE user_id = ${id}`;
           await tx.$executeRaw`DELETE FROM plan_items WHERE user_id = ${id}`;

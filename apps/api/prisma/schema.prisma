@@ -55,6 +55,7 @@ model User {
   friendsSent      Friendship[] @relation("FriendRequester")
   friendsReceived  Friendship[] @relation("FriendAddressee")
   aiSetting        AiSetting?
+  questionCollections QuestionCollection[]
 
   @@map("users")
 }
@@ -328,6 +329,8 @@ model Question {
   topic         Topic?            @relation(fields: [topicId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   noteId        String?           @map("note_id") @db.UniqueIdentifier
   note          Note?             @relation(fields: [noteId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  collectionId  String?           @map("collection_id") @db.UniqueIdentifier
+  collection    QuestionCollection? @relation(fields: [collectionId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   createdAt     DateTime          @default(now()) @map("created_at")
   updatedAt     DateTime          @updatedAt @map("updated_at")
   deletedAt     DateTime?         @map("deleted_at")
@@ -339,9 +342,23 @@ model Question {
   @@index([deletedAt, createdAt], map: "questions_deleted_at_created_at_idx")
   @@index([topicId], map: "questions_topic_id_idx")
   @@index([noteId], map: "questions_note_id_idx")
+  @@index([collectionId], map: "questions_collection_id_idx")
   @@index([statementHash], map: "questions_statement_hash_idx")
   @@index([userId], map: "questions_user_id_idx")
   @@map("questions")
+}
+
+/// Coleção de questões (como um baralho): agrupa as que vêm da mesma geração, tema ou estudo.
+model QuestionCollection {
+  id        String     @id @default(uuid()) @db.UniqueIdentifier
+  userId    String     @map("user_id") @db.UniqueIdentifier
+  user      User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  name      String     @db.NVarChar(120)
+  createdAt DateTime   @default(now()) @map("created_at")
+  questions Question[]
+
+  @@index([userId], map: "question_collections_user_id_idx")
+  @@map("question_collections")
 }
 
 model QuestionOption {
