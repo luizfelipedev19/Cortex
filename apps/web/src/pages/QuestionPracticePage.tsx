@@ -19,6 +19,7 @@ import { QUESTION_TYPE_LABEL } from './questionLabels';
 import { shuffle } from './shuffle';
 import { Loading } from '../components/Loading';
 import { loadQueue, queuePosition } from '../lib/trainQueue';
+import { Mascot } from '../components/Mascot';
 import { WhyWrong } from '../components/WhyWrong';
 import { XpPop } from '../components/XpPop';
 import { XP } from '@cortex/shared';
@@ -442,12 +443,15 @@ export function QuestionPracticePage() {
 
       {result && (
         <div className="stack" ref={resultRef} tabIndex={-1}>
-          <p
-            className={`practice-result ${result.correction.isCorrect ? 'ok' : 'bad'}`}
-            role="status"
-          >
-            {result.correction.isCorrect ? '✓ Você acertou.' : '✗ Você errou.'}
-          </p>
+          <div className="result-row">
+            <Mascot mood={result.correction.isCorrect ? 'cheer' : 'oops'} size={64} />
+            <p
+              className={`practice-result ${result.correction.isCorrect ? 'ok' : 'bad'}`}
+              role="status"
+            >
+              {result.correction.isCorrect ? '✓ Você acertou! Mandou bem.' : '✗ Você errou, mas é assim que se aprende.'}
+            </p>
+          </div>
           {result.errorCardCreated && (
             <p className="muted" role="status">
               Criamos um card com esta questão para você revisar depois. <Link to="/review">Revisar agora</Link>

@@ -5,6 +5,7 @@ import { LIMITS, addTopic, moveStage, moveTopic, removeStage, removeSubject, rem
 import { ROADMAP_LEVEL_LABEL, scheduleRoadmap } from '@cortex/shared';
 import type { ApplyRoadmapResponse, GenerateRoadmap, Roadmap } from '@cortex/shared';
 import { applyRoadmap, generateRoadmap, getAiSettings } from '../api/ai';
+import { Thinking } from '../components/Thinking';
 import { Loading } from '../components/Loading';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
@@ -213,6 +214,7 @@ export function RoadmapPage() {
         </div>
       </form>
 
+      {busy === 'gen' && <Thinking text="Montando o seu roadmap…" />}
       {error && (
         <p className="error" role="alert">
           {error}

@@ -1456,3 +1456,18 @@ ul.page-grid {
   margin: -0.5rem auto 0;
   align-self: center;
 }
+
+/* Expressões do gato: ops balança uma vez, pensando oscila devagar, uau dá um pulinho */
+.mascot[data-mood='oops'] { animation: mascot-shake 600ms ease-in-out 1; }
+.mascot[data-mood='think'] { animation: mascot-sway 2.4s ease-in-out infinite; }
+.mascot[data-mood='wow'] { animation: mascot-pop 700ms ease-out 1; }
+@keyframes mascot-shake {
+  20% { transform: translateX(-4px) rotate(-3deg); }
+  40% { transform: translateX(4px) rotate(3deg); }
+  60% { transform: translateX(-3px) rotate(-2deg); }
+  80% { transform: translateX(2px) rotate(1deg); }
+}
+@keyframes mascot-sway { 50% { transform: rotate(4deg) translateY(-2px); } }
+@keyframes mascot-pop { 0% { transform: scale(0.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.result-row, .thinking { display: flex; align-items: center; gap: 0.75rem; }
+.thinking { color: var(--ink-2); }

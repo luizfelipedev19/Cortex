@@ -6,6 +6,7 @@ import { generateQuestions, getAiSettings } from '../api/ai';
 import { createQuestion } from '../api/questions';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
+import { Thinking } from './Thinking';
 import { saveQueue } from '../lib/trainQueue';
 
 type Draft = CreateQuestion & { _on: boolean; _show: boolean };
@@ -161,6 +162,7 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
         </div>
       </form>
 
+      {busy === 'gen' && <Thinking text="Criando as questões…" />}
       {error && (
         <p className="error" role="alert">
           {error}

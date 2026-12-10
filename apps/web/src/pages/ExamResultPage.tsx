@@ -164,7 +164,7 @@ export function ExamResultPage() {
       <section className="panel stack" aria-labelledby="score-h">
         <h2 id="score-h">Nota</h2>
         <div className="score-row">
-          <Mascot mood={score.passed ? 'cheer' : 'happy'} size={88} />
+          <Mascot mood={score.passed ? 'cheer' : 'oops'} size={88} />
           <p className="big-number" aria-label={`Nota ${score.scaled}`}>
             {score.scaled}
           </p>

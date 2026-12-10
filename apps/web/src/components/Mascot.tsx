@@ -1,13 +1,24 @@
-export type MascotMood = 'happy' | 'cheer' | 'sleepy';
+export type MascotMood = 'happy' | 'cheer' | 'sleepy' | 'think' | 'oops' | 'wow';
 
 const INK = '#17132F';
 
+/** Onde ficam as pupilas em cada humor (centro do olho esquerdo em 47.5,57). */
+const PUPIL: Record<MascotMood, { dx: number; dy: number; r: number }> = {
+  happy: { dx: 0, dy: 0, r: 4.8 },
+  cheer: { dx: 0, dy: 0, r: 4.8 },
+  sleepy: { dx: 0, dy: 0, r: 4.8 },
+  think: { dx: 3, dy: -3.5, r: 4.6 },
+  oops: { dx: 0, dy: 2.5, r: 3.8 },
+  wow: { dx: 0, dy: 0, r: 3 },
+};
+
 /**
- * Mascote do Cortexo: o Gato Gênio, de óculos e com um livro de estudos.
- * Decorativo (aria-hidden): quem precisa do significado lê o texto ao lado.
+ * Mascote do Cortexo: o Gato Gênio, de óculos e com um livro de estudos. Expressões: feliz, animado, sonolento,
+ * pensando, ops (errou) e uau (nível novo). Decorativo (aria-hidden): quem precisa do significado lê o texto ao lado.
  */
 export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size?: number }) {
   const sleepy = mood === 'sleepy';
+  const p = PUPIL[mood];
   return (
     <svg
       className="mascot"
@@ -50,12 +61,12 @@ export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size
         </g>
       ) : (
         <g>
-          <circle cx="46" cy="56" r="8.5" fill="#fff" />
-          <circle cx="74" cy="56" r="8.5" fill="#fff" />
-          <circle cx="47.5" cy="57" r="4.8" fill={INK} />
-          <circle cx="75.5" cy="57" r="4.8" fill={INK} />
-          <circle cx="49.5" cy="54.8" r="1.7" fill="#fff" />
-          <circle cx="77.5" cy="54.8" r="1.7" fill="#fff" />
+          <circle cx="46" cy="56" r={mood === 'wow' ? 10 : 8.5} fill="#fff" />
+          <circle cx="74" cy="56" r={mood === 'wow' ? 10 : 8.5} fill="#fff" />
+          <circle cx={47.5 + p.dx} cy={57 + p.dy} r={p.r} fill={INK} />
+          <circle cx={75.5 + p.dx} cy={57 + p.dy} r={p.r} fill={INK} />
+          <circle cx={49.5 + p.dx} cy={54.8 + p.dy} r="1.7" fill="#fff" />
+          <circle cx={77.5 + p.dx} cy={54.8 + p.dy} r="1.7" fill="#fff" />
         </g>
       )}
 
@@ -67,12 +78,23 @@ export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size
       </g>
       <path d="M38 49 q5 -5 11 -3" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
 
+      {/* sobrancelhas: preocupada (ops), curiosa (pensando) e erguidas (uau) */}
+      {mood === 'oops' && <path d="M33 41 L50 36 M87 41 L70 36" stroke={INK} strokeWidth="3" strokeLinecap="round" />}
+      {mood === 'think' && <path d="M62 38 L80 34" stroke={INK} strokeWidth="3" strokeLinecap="round" />}
+      {mood === 'wow' && <path d="M36 37 Q46 31 56 37 M64 37 Q74 31 84 37" stroke={INK} strokeWidth="3" strokeLinecap="round" fill="none" />}
+
       {/* focinho, bigodes e boca */}
       <ellipse cx="32" cy="72" rx="6" ry="3.4" fill="#FF8AA0" opacity="0.55" />
       <ellipse cx="88" cy="72" rx="6" ry="3.4" fill="#FF8AA0" opacity="0.55" />
       <path d="M56.5 69 l3.5 4 3.5 -4z" fill="#FF8AA0" />
       {mood === 'cheer' ? (
         <path d="M51 75 Q60 90 69 75 Z" fill={INK} stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+      ) : mood === 'wow' ? (
+        <ellipse cx="60" cy="79" rx="4.2" ry="5.4" fill={INK} />
+      ) : mood === 'oops' ? (
+        <path d="M51 80 q4.5 -5 9 0 t9 0" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
+      ) : mood === 'think' ? (
+        <path d="M54 78 h12" stroke={INK} strokeWidth="2.8" strokeLinecap="round" />
       ) : sleepy ? (
         <path d="M56 77 Q60 79 64 77" stroke={INK} strokeWidth="2.6" strokeLinecap="round" />
       ) : (
@@ -84,6 +106,21 @@ export function Mascot({ mood = 'happy', size = 120 }: { mood?: MascotMood; size
         <g fill="#FFB703">
           <path d="M12 26 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" />
           <path d="M104 16 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" />
+        </g>
+      )}
+      {mood === 'wow' && (
+        <g fill="#FFB703">
+          <path d="M12 30 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" />
+          <path d="M104 14 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" />
+          <path d="M100 52 l2 4.5 4.5 2 -4.5 2 -2 4.5 -2 -4.5 -4.5 -2 4.5 -2z" />
+        </g>
+      )}
+      {mood === 'oops' && <path d="M100 38 q-5 8 0 12 q5 -4 0 -12z" fill="#3B9DFF" />}
+      {mood === 'think' && (
+        <g fill="#fff" stroke="#8B7BFF" strokeWidth="2">
+          <circle cx="98" cy="34" r="2.4" />
+          <circle cx="104" cy="24" r="3.4" />
+          <circle cx="112" cy="10" r="6" />
         </g>
       )}
       {sleepy && (

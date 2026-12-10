@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Bell, Star, Trophy, X } from 'lucide-react';
+import { Bell, X } from 'lucide-react';
+import { Mascot } from './Mascot';
 import { levelFor } from '@cortex/shared';
 import { getDashboardToday } from '../api/dashboard';
 import { checkAchievements } from '../api/engagement';
@@ -164,7 +165,7 @@ export function EngagementLayer() {
       )}
       {levelUp && !current && (
         <div className="welcome achievement-toast" role="status">
-          <Star className="welcome-icon" size={28} strokeWidth={1.75} aria-hidden="true" />
+          <Mascot mood="wow" size={52} />
           <div className="welcome-body">
             <strong>Você subiu de nível!</strong>
             <span>{levelUp}</span>
@@ -177,7 +178,7 @@ export function EngagementLayer() {
       )}
       {current && (
         <div className="welcome achievement-toast" role="status">
-          <Trophy className="welcome-icon" size={28} strokeWidth={1.75} aria-hidden="true" />
+          <Mascot mood="cheer" size={52} />
           <div className="welcome-body">
             <strong>Conquista desbloqueada!</strong>
             <span>{current.title}</span>

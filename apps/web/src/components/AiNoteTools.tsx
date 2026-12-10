@@ -6,6 +6,7 @@ import { chatAboutNote, generateCards, getAiSettings } from '../api/ai';
 import { createCard } from '../api/cards';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
+import { Thinking } from './Thinking';
 import { LazyMarkdown } from './MarkdownLazy';
 
 type Draft = CreateCard & { _on: boolean; _show: boolean };
@@ -82,6 +83,7 @@ function CardsTab({ noteId, topicId }: { noteId: string; topicId?: string }) {
           {busy === 'gen' ? 'Gerando… (pode levar até um minuto)' : 'Gerar cards'}
         </button>
       </div>
+      {busy === 'gen' && <Thinking text="Lendo a nota e criando os cards…" />}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -164,7 +166,7 @@ function ChatTab({ noteId }: { noteId: string }) {
             {m.role === 'assistant' ? <LazyMarkdown source={m.content} /> : <p>{m.content}</p>}
           </div>
         ))}
-        {busy && <p className="muted">Pensando…</p>}
+        {busy && <Thinking text="O tutor está pensando…" />}
         <div ref={endRef} />
       </div>
       {error && (

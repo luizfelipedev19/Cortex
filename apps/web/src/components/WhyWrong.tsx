@@ -5,6 +5,7 @@ import type { ExplainMistake } from '@cortex/shared';
 import { explainMistake } from '../api/ai';
 import { ApiError } from '../api/client';
 import { aiErrorText } from '../lib/aiErrors';
+import { Thinking } from './Thinking';
 import { LazyMarkdown } from './MarkdownLazy';
 
 /** "Por que errei?": a IA da pessoa explica o raciocínio certo e sugere o que revisar. */
@@ -39,10 +40,11 @@ export function WhyWrong({ questionId, answer }: { questionId: string; answer: E
       {!text && (
         <div>
           <button type="button" disabled={busy} onClick={() => void ask()}>
-            <Lightbulb size={16} strokeWidth={1.75} aria-hidden="true" /> {busy ? 'Pensando…' : 'Por que errei?'}
+            <Lightbulb size={16} strokeWidth={1.75} aria-hidden="true" /> Por que errei?
           </button>
         </div>
       )}
+      {busy && <Thinking text="O tutor está analisando o seu erro…" />}
       {error && (
         <p className="error" role="alert">
           {error}
