@@ -1376,3 +1376,77 @@ ul.page-grid {
 .roadmap-topics li > .chip {
   margin-left: auto;
 }
+
+/* ---------- Configurações: abas e cartões ---------- */
+.settings {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+.settings-head h1 {
+  margin: 0 0 0.25rem;
+}
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 2px solid var(--line);
+}
+.settings-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+}
+.settings-tabs button[aria-selected='true'] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.settings-form {
+  display: grid;
+  gap: 1.1rem;
+}
+.settings-card {
+  display: grid;
+  gap: 0.85rem;
+  align-content: start;
+  max-width: none;
+}
+.settings-card > h2 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.settings-grid {
+  display: grid;
+  gap: 1rem 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: start;
+}
+.field-block {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+}
+.field-block small {
+  line-height: 1.35;
+}
+.settings-save {
+  position: sticky;
+  bottom: 0.75rem;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.6rem 0;
+}
+.settings-card.danger-zone {
+  border-color: var(--danger);
+}
+@media (max-width: 40rem) {
+  .settings-tabs button {
+    flex: 1 1 100%;
+    justify-content: center;
+  }
+}

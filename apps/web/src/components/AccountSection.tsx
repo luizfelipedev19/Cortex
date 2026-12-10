@@ -49,7 +49,7 @@ function ProfileForm() {
   }
 
   return (
-    <form className="stack narrow-form" onSubmit={(e) => void submit(e)}>
+    <form className="panel settings-card" onSubmit={(e) => void submit(e)}>
       <h2>Perfil</h2>
       <p className="muted">
         Foto, banner e frase do perfil ficam em <Link to="/profile">Meu perfil</Link>.
@@ -115,7 +115,7 @@ function PasswordForm() {
   }
 
   return (
-    <form className="stack narrow-form" onSubmit={(e) => void submit(e)}>
+    <form className="panel settings-card" onSubmit={(e) => void submit(e)}>
       <h2>Alterar senha</h2>
       <label htmlFor="pw-current">Senha atual</label>
       <input
@@ -173,7 +173,7 @@ function DeleteForm() {
   }
 
   return (
-    <form className="stack narrow-form danger-zone" onSubmit={(e) => void submit(e)}>
+    <form className="panel settings-card danger-zone" onSubmit={(e) => void submit(e)}>
       <h2>Excluir conta</h2>
       <p className="muted">
         Apaga a sua conta e todo o conteúdo dela (notas, cards, questões, simulados, cronograma e histórico). Não há como
@@ -205,8 +205,7 @@ function DeleteForm() {
 /** Perfil, senha e exclusão da conta (em Configurações). */
 export function AccountSection() {
   return (
-    <section className="page stack" aria-labelledby="account-title">
-      <h1 id="account-title">Conta</h1>
+    <section className="settings-form" aria-label="Conta">
       <ProfileForm />
       <PasswordForm />
       <DeleteForm />

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router';
+import { Bot, SlidersHorizontal, UserRound } from 'lucide-react';
 import type { FormEvent } from 'react';
 import type { Settings } from '@cortex/shared';
 import { getSettings, updateSettings } from '../api/settings';
@@ -27,12 +29,43 @@ export function SettingsPage() {
       </p>
     );
   }
+  return <SettingsTabs data={data} />;
+}
+
+const TABS = [
+  { id: 'estudo', label: 'Estudo e lembretes', icon: SlidersHorizontal },
+  { id: 'ia', label: 'Inteligência artificial', icon: Bot },
+  { id: 'conta', label: 'Conta e segurança', icon: UserRound },
+] as const;
+type TabId = (typeof TABS)[number]['id'];
+
+function SettingsTabs({ data }: { data: Settings }) {
+  // O link /settings#ia (e ?aba=) abre direto na aba certa.
+  const [params, setParams] = useSearchParams();
+  const hash = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
+  const wanted = params.get('aba') ?? hash;
+  const tab: TabId = TABS.some((x) => x.id === wanted) ? (wanted as TabId) : 'estudo';
+  const go = (id: TabId) => setParams(id === 'estudo' ? {} : { aba: id }, { replace: true });
+
   return (
-    <>
-      <SettingsForm initial={data} />
-      <AiSection />
-      <AccountSection />
-    </>
+    <div className="page settings">
+      <header className="settings-head">
+        <h1>Configurações</h1>
+        <p className="muted">Ajuste como o Cortex organiza seus estudos, a IA e a sua conta.</p>
+      </header>
+      <div className="settings-tabs" role="tablist" aria-label="Seções">
+        {TABS.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => go(id)}>
+            <Icon size={18} strokeWidth={1.75} aria-hidden="true" /> {label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" className="settings-panel">
+        {tab === 'estudo' && <SettingsForm initial={data} />}
+        {tab === 'ia' && <AiSection />}
+        {tab === 'conta' && <AccountSection />}
+      </div>
+    </div>
   );
 }
 
@@ -84,89 +117,74 @@ function SettingsForm({ initial }: { initial: Settings }) {
   }
 
   return (
-    <form className="page stack narrow-form" onSubmit={(e) => void onSubmit(e)}>
-      <h1>Configurações</h1>
-      <label htmlFor="s-new">Novos cards por dia</label>
-      <input
-        id="s-new"
-        type="number"
-        min={0}
-        max={9999}
-        value={newLimit}
-        onChange={(e) => setNewLimit(e.target.value)}
-        required
-      />
-      <label htmlFor="s-review">Revisões por dia</label>
-      <input
-        id="s-review"
-        type="number"
-        min={0}
-        max={99999}
-        value={reviewLimit}
-        onChange={(e) => setReviewLimit(e.target.value)}
-        required
-      />
-      <label htmlFor="s-goal">Meta diária de estudo (minutos)</label>
-      <input
-        id="s-goal"
-        type="number"
-        min={0}
-        max={1440}
-        value={goal}
-        onChange={(e) => setGoal(e.target.value)}
-        aria-describedby="s-goal-help"
-        required
-      />
-      <p id="s-goal-help" className="muted">
-        De 0 a 1440. Use 0 para desligar a meta.
-      </p>
-      <label htmlFor="s-tz">Fuso horário</label>
-      {hasList ? (
-        <select id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)}>
-          {zones.map((z) => (
-            <option key={z} value={z}>
-              {z}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <input id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)} required />
-      )}
-      <p className="muted">
-        O fuso define o início do dia de estudo. Trocar afeta só revisões futuras.
-      </p>
-      <label className="check">
-        <input type="checkbox" checked={autoCard} onChange={(e) => setAutoCard(e.target.checked)} />
-        Criar um card de revisão automaticamente quando eu errar uma questão
-      </label>
-      <fieldset className="stack">
-        <legend>Lembrete diário</legend>
+    <form className="settings-form" onSubmit={(e) => void onSubmit(e)}>
+      <section className="panel settings-card">
+        <h2>Ritmo de estudo</h2>
+        <p className="muted">Quanto você quer estudar por dia e como o dia é contado.</p>
+        <div className="settings-grid">
+          <div className="field-block">
+            <label htmlFor="s-new">Novos cards por dia</label>
+            <input id="s-new" type="number" min={0} max={9999} value={newLimit} onChange={(e) => setNewLimit(e.target.value)} required />
+          </div>
+          <div className="field-block">
+            <label htmlFor="s-review">Revisões por dia</label>
+            <input id="s-review" type="number" min={0} max={99999} value={reviewLimit} onChange={(e) => setReviewLimit(e.target.value)} required />
+          </div>
+          <div className="field-block">
+            <label htmlFor="s-goal">Meta diária (minutos)</label>
+            <input id="s-goal" type="number" min={0} max={1440} value={goal} onChange={(e) => setGoal(e.target.value)} aria-describedby="s-goal-help" required />
+            <small id="s-goal-help" className="muted">
+              De 0 a 1440. Use 0 para desligar a meta.
+            </small>
+          </div>
+          <div className="field-block">
+            <label htmlFor="s-tz">Fuso horário</label>
+            {hasList ? (
+              <select id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)}>
+                {zones.map((z) => (
+                  <option key={z} value={z}>
+                    {z}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input id="s-tz" value={tz} onChange={(e) => setTz(e.target.value)} required />
+            )}
+            <small className="muted">Define o início do dia de estudo; afeta só revisões futuras.</small>
+          </div>
+        </div>
         <label className="check">
-          <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} />
-          Lembrar-me de estudar
+          <input type="checkbox" checked={autoCard} onChange={(e) => setAutoCard(e.target.checked)} />
+          Criar um card de revisão automaticamente quando eu errar uma questão
         </label>
-        <label htmlFor="s-remind-time">Horário do lembrete</label>
-        <input
-          id="s-remind-time"
-          type="time"
-          value={remindAt}
-          disabled={!remind}
-          onChange={(e) => setRemindAt(e.target.value)}
-          required
-        />
+      </section>
+
+      <section className="panel settings-card">
+        <h2>Lembrete diário</h2>
         <p className="muted">
           O aviso aparece dentro do Cortex enquanto ele estiver aberto, e só se ainda houver algo a fazer hoje.
-          {perm === 'granted' && ' As notificações do navegador estão permitidas.'}
         </p>
+        <div className="settings-grid">
+          <label className="check">
+            <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} />
+            Lembrar-me de estudar
+          </label>
+          <div className="field-block">
+            <label htmlFor="s-remind-time">Horário</label>
+            <input id="s-remind-time" type="time" value={remindAt} disabled={!remind} onChange={(e) => setRemindAt(e.target.value)} required />
+          </div>
+        </div>
+        {perm === 'granted' && <p className="muted">As notificações do navegador estão permitidas.</p>}
         {perm === 'default' && (
-          <button type="button" onClick={() => void Notification.requestPermission().then(setPerm)}>
-            Permitir notificações do navegador
-          </button>
+          <div>
+            <button type="button" onClick={() => void Notification.requestPermission().then(setPerm)}>
+              Permitir notificações do navegador
+            </button>
+          </div>
         )}
-        {perm === 'denied' && (
-          <p className="muted">As notificações estão bloqueadas no navegador; o aviso só aparece dentro do app.</p>
-        )}
-      </fieldset>
+        {perm === 'denied' && <p className="muted">As notificações estão bloqueadas no navegador; o aviso só aparece dentro do app.</p>}
+      </section>
+
       {error && (
         <p className="error" role="alert">
           {error}
@@ -177,9 +195,11 @@ function SettingsForm({ initial }: { initial: Settings }) {
           Configurações salvas.
         </p>
       )}
-      <button type="submit" className="primary" disabled={saving}>
-        {saving ? 'Salvando…' : 'Salvar'}
-      </button>
+      <div className="settings-save">
+        <button type="submit" className="primary" disabled={saving}>
+          {saving ? 'Salvando…' : 'Salvar alterações'}
+        </button>
+      </div>
     </form>
   );
 }
