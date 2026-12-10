@@ -1,5 +1,4 @@
 import {
-  ChevronRight,
   CircleCheck,
   Flame,
   NotebookText,
@@ -128,7 +127,7 @@ export function HomePage() {
   }
 
   return (
-    <div className="page stack">
+    <div className="page page-wide stack">
       <WelcomePopup name={user?.displayName ?? ''} />
       <HomeHero
         streak={data?.streak}
@@ -149,7 +148,8 @@ export function HomePage() {
       )}
 
       {data && ring && (
-        <>
+        <div className="home-grid">
+          <div className="home-main">
           <section className="today" aria-labelledby="today-title">
             <Ring {...ring} />
             <div className="today-body">
@@ -208,28 +208,30 @@ export function HomePage() {
 
           <DailyMissions data={data} />
           <TodayPlan />
-          {/* Com meta definida o anel acima já mostra o progresso; aqui só o convite para definir uma. */}
-          {data.studyGoal.targetMin === 0 && <GoalBlock goal={data.studyGoal} />}
-          <WeeklyDiagnosis />
-          <WeeklySummary />
-          <CatTeaser xp={data.xp} />
-        </>
+          <section aria-labelledby="quick-title" className="stack">
+            <h2 id="quick-title">Atalhos</h2>
+            <ul className="tiles tiles-sm">
+              {QUICK.map(({ to, label, icon: Icon }) => (
+                <li key={to}>
+                  <Link to={to} className="tile tile-row">
+                    <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          </div>
+          <aside className="home-side" aria-label="Resumo e dicas">
+            <WeeklyDiagnosis />
+            <WeeklySummary />
+            <CatTeaser xp={data.xp} />
+            {/* Com meta definida o anel já mostra o progresso; aqui só o convite para definir uma. */}
+            {data.studyGoal.targetMin === 0 && <GoalBlock goal={data.studyGoal} />}
+          </aside>
+        </div>
       )}
 
-      <section aria-labelledby="quick-title" className="stack">
-        <h2 id="quick-title">Ações rápidas</h2>
-        <ul className="quick">
-          {QUICK.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <Link to={to}>
-                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
-                <span>{label}</span>
-                <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }
