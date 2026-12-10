@@ -29,14 +29,17 @@ import {
   Sun,
   Timer,
   Users,
+  Lock,
   Trophy,
   X,
 } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { useAiConfigured } from '../hooks/useAiConfigured';
 import { isFieldTarget } from '../pages/reviewKeys';
 import { useTheme } from '../theme';
 import { Loading } from './Loading';
+import { Tour } from './Tour';
 
 const ICON = { size: 20, strokeWidth: 1.75, 'aria-hidden': true } as const;
 
@@ -47,6 +50,8 @@ interface NavItem {
   end?: boolean;
   /** Outros prefixos que também deixam o item ativo (ex.: /notes dentro de Notas). */
   alsoActive?: string[];
+  /** Recurso que precisa de credencial de IA: mostra um cadeado enquanto ela não existe. */
+  ai?: boolean;
 }
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
@@ -60,7 +65,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Planejar',
     items: [
-      { to: '/roadmap', label: 'Roadmap com IA', icon: <Compass {...ICON} /> },
+      { to: '/roadmap', label: 'Roadmap com IA', icon: <Compass {...ICON} />, ai: true },
       { to: '/tracks', label: 'Trilhas de estudo', icon: <Route {...ICON} /> },
       { to: '/plan', label: 'Cronograma diário', icon: <CalendarDays {...ICON} /> },
     ],
@@ -109,6 +114,7 @@ export function Layout() {
   const { pathname } = useLocation();
   const { theme, toggle } = useTheme();
   const [menuOpen, setMenuOpen] = useState(false);
+  const aiConfigured = useAiConfigured();
   const sidebarRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const focus = FOCUS_ROUTES.find((r) => r.test.test(pathname));
@@ -252,6 +258,7 @@ export function Layout() {
                     >
                       {l.icon}
                       <span className="side-label">{l.label}</span>
+                      {l.ai && aiConfigured === false && <Lock size={13} strokeWidth={2} className="side-lock" aria-label="Bloqueado: precisa de credencial de IA" />}
                     </NavLink>
                   </li>
                 ))}
@@ -301,6 +308,7 @@ export function Layout() {
         )}
         <main id="conteudo" className="content" tabIndex={-1}>
           <TermsGate />
+          <Tour onMenu={setMenuOpen} />
           {!focus && <VerifyEmailBanner />}
           {!focus && <EngagementLayer />}
           <div key={pathname} className="route">

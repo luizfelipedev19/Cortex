@@ -1,3 +1,4 @@
+import { START_TOUR_EVENT } from './Tour';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
@@ -240,10 +241,25 @@ function ExportData() {
   );
 }
 
+function TourRestart() {
+  return (
+    <section className="panel stack" aria-labelledby="tour-restart">
+      <h2 id="tour-restart">Tour da plataforma</h2>
+      <p className="muted">Quer rever, passo a passo, o que é cada parte do Cortexo?</p>
+      <div className="actions">
+        <button type="button" onClick={() => window.dispatchEvent(new Event(START_TOUR_EVENT))}>
+          Refazer o tour
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function AccountSection() {
   return (
     <section className="settings-form" aria-label="Conta">
       <ProfileForm />
+      <TourRestart />
       <PasswordForm />
       <PrivacyRights />
       <ExportData />

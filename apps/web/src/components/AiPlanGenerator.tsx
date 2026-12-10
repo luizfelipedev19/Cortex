@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import { Bot } from 'lucide-react';
 import type { AiPlanItem, Track } from '@cortex/shared';
+import { AiLock } from './AiLock';
 import { applyAiPlan, generateAiPlan, getAiSettings } from '../api/ai';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
@@ -30,19 +30,7 @@ export function AiPlanGenerator({ track, defaultMinutes, onDone }: { track: Trac
   if (ai.loading && !ai.data) return null;
 
   if (!ai.data?.configured) {
-    return (
-      <section className="panel stack" aria-labelledby="ai-plan-title">
-        <h2 id="ai-plan-title">
-          <Bot size={20} strokeWidth={1.75} aria-hidden="true" /> Cronograma com IA
-        </h2>
-        <p className="muted">Deixe a IA montar seu cronograma com a sua própria chave (a da NVIDIA é gratuita).</p>
-        <div className="actions">
-          <Link to="/settings#ia" className="button primary">
-            Cadastrar minha chave
-          </Link>
-        </div>
-      </section>
-    );
+    return <AiLock title="Cronograma com IA" />;
   }
 
   async function generate() {

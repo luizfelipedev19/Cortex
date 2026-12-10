@@ -6,6 +6,7 @@ import type { AiProtocol, AiSettings } from '@cortex/shared';
 import { getAiSettings, listAiModels, removeAiSettings, saveAiSettings, testAi } from '../api/ai';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
+import { AI_CHANGED_EVENT } from '../hooks/useAiConfigured';
 import { Loading } from './Loading';
 
 function AiForm({ initial, onSaved }: { initial: AiSettings; onSaved: () => void }) {
@@ -240,5 +241,14 @@ export function AiSection() {
   if (loading && !data) return <Loading rows={2} />;
   if (!data) return null;
   // key: recria o formulário quando a configuração muda (salvar/remover), sem sobrar texto digitado.
-  return <AiForm key={`${data.provider}|${data.keyHint}|${data.model}`} initial={data} onSaved={reload} />;
+  return (
+    <AiForm
+      key={`${data.provider}|${data.keyHint}|${data.model}`}
+      initial={data}
+      onSaved={() => {
+        reload();
+        window.dispatchEvent(new Event(AI_CHANGED_EVENT));
+      }}
+    />
+  );
 }

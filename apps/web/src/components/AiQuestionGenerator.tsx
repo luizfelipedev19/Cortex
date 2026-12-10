@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 import { Bot, Check, X } from 'lucide-react';
 import type { CreateQuestion } from '@cortex/shared';
+import { AiLock } from './AiLock';
 import { generateQuestions, getAiSettings } from '../api/ai';
 import { bulkQuestions, createCollection, listCollections } from '../api/questionCollections';
 import { createQuestion } from '../api/questions';
@@ -42,21 +43,7 @@ export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: s
 
   if (ai.loading && !ai.data) return null;
   if (!ai.data?.configured) {
-    return (
-      <section className="panel stack" aria-labelledby="ai-gen-title">
-        <h2 id="ai-gen-title">
-          <Bot size={20} strokeWidth={1.75} aria-hidden="true" /> Gerar com IA
-        </h2>
-        <p className="muted">
-          Crie questões novas sobre qualquer tema com a sua própria chave de IA (a da NVIDIA é gratuita).
-        </p>
-        <div className="actions">
-          <Link to="/settings#ia" className="button primary">
-            Cadastrar minha chave
-          </Link>
-        </div>
-      </section>
-    );
+    return <AiLock title="Gerar questões com IA" />;
   }
 
   async function generate() {

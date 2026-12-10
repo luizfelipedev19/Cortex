@@ -212,14 +212,9 @@ export function AiNoteTools({ noteId, topicId }: { noteId: string; topicId?: str
         <Bot size={20} strokeWidth={1.75} aria-hidden="true" /> Estudar esta nota com IA
       </h2>
       {!ai.data?.configured ? (
-        <>
-          <p className="muted">Gere flashcards e tire dúvidas com um tutor usando a sua própria chave de IA (a da NVIDIA é gratuita).</p>
-          <div className="actions">
-            <Link to="/settings?aba=ia" className="button primary">
-              Cadastrar minha chave
-            </Link>
-          </div>
-        </>
+        <p className="muted">
+          Bloqueado: configure uma credencial de IA em <Link to="/settings?aba=ia">Configurações → Inteligência artificial</Link> para gerar flashcards e usar o tutor.
+        </p>
       ) : (
         <>
           <div className="settings-tabs" role="tablist" aria-label="Ferramentas de IA">

@@ -20,6 +20,7 @@ import { shuffle } from './shuffle';
 import { Loading } from '../components/Loading';
 import { loadQueue, queuePosition } from '../lib/trainQueue';
 import { Mascot } from '../components/Mascot';
+import { ErrorNotebook } from '../components/ErrorNotebook';
 import { WhyWrong } from '../components/WhyWrong';
 import { XpPop } from '../components/XpPop';
 import { XP } from '@cortex/shared';
@@ -462,6 +463,19 @@ export function QuestionPracticePage() {
               key={result.attempt.id}
               questionId={q.id}
               answer={{ ...(selected.length ? { selectedOptionIds: selected } : {}), ...(text.trim() ? { textAnswer: text } : {}) }}
+            />
+          )}
+          {!result.correction.isCorrect && (
+            <ErrorNotebook
+              key={`nb-${result.attempt.id}`}
+              statementMd={q.statementMd}
+              topicId={q.topicId}
+              correctText={
+                q.options
+                  .filter((o) => result.correction.correctOptionIds.includes(o.id))
+                  .map((o) => o.textMd)
+                  .join('; ') || (result.correction.answerMd ?? '')
+              }
             />
           )}
           {isEssay && result.correction.answerMd && (

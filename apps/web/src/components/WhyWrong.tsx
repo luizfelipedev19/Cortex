@@ -54,7 +54,7 @@ export function WhyWrong({ questionId, answer }: { questionId: string; answer: E
   if (needsKey) {
     return (
       <p className="muted" role="status">
-        Para ver a explicação da IA, <Link to="/settings?aba=ia">cadastre sua chave de IA</Link>.
+        Bloqueado: para ver a explicação da IA, configure uma credencial em <Link to="/settings?aba=ia">Configurações → Inteligência artificial</Link>.
       </p>
     );
   }

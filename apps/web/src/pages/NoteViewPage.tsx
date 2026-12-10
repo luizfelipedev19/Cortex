@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { deleteNote, getNote } from '../api/notes';
 import { AiNoteTools } from '../components/AiNoteTools';
+import { NoteCardsAuto } from '../components/NoteCardsAuto';
 import { PinButton } from '../components/PinButton';
 import { LazyMarkdown } from '../components/MarkdownLazy';
 import { errorText, useLoad } from '../hooks/useLoad';
@@ -110,6 +111,7 @@ export function NoteViewPage() {
           <p className="muted">Nota sem conteúdo.</p>
         )}
       </div>
+      <NoteCardsAuto noteId={note.id} topicId={note.topicIds[0]} bodyMd={note.bodyMd} />
       <AiNoteTools noteId={note.id} topicId={note.topicIds[0]} />
     </article>
   );

@@ -5,6 +5,7 @@ import { LIMITS, addTopic, moveStage, moveTopic, removeStage, removeSubject, rem
 import { ROADMAP_LEVEL_LABEL, holidaySet, scheduleRoadmap } from '@cortex/shared';
 import type { ApplyRoadmapResponse, GenerateRoadmap, Roadmap } from '@cortex/shared';
 import { applyRoadmap, generateRoadmap, getAiSettings } from '../api/ai';
+import { AiLock } from '../components/AiLock';
 import { Thinking } from '../components/Thinking';
 import { Loading } from '../components/Loading';
 import { useLoad } from '../hooks/useLoad';
@@ -125,18 +126,16 @@ export function RoadmapPage() {
       </div>
 
       {!ai.data?.configured && (
-        <section className="panel stack">
-          <p>Para montar o roadmap, cadastre a sua chave de IA (a da NVIDIA ou a do Gemini é gratuita).</p>
-          <div className="actions">
-            <Link to="/settings#ia" className="button primary">
-              Cadastrar minha chave
-            </Link>
-          </div>
-        </section>
+        <AiLock title="Roadmap com IA">
+          <p className="muted">
+            Prefere sem IA? Monte sua trilha e o cronograma à mão em <Link to="/tracks">Trilhas de estudo</Link> e <Link to="/plan">Cronograma diário</Link>.
+          </p>
+        </AiLock>
       )}
 
       <form
         className="panel stack"
+        hidden={!ai.data?.configured}
         onSubmit={(e) => {
           e.preventDefault();
           void generate();
