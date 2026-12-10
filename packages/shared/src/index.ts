@@ -22,6 +22,8 @@ export * from './schemas/friends.js';
 export * from './schemas/roadmap.js';
 export * from './lib/roadmap.js';
 export * from './lib/reschedule.js';
+export * from './lib/diagnosis.js';
+export * from './schemas/diagnosis.js';
 export * from './lib/holidays.js';
 export * from './lib/topic-status.js';
 export * from './lib/exam-score.js';

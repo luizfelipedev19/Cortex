@@ -1,4 +1,4 @@
-import type { AchievementsCheckResponse, AchievementsResponse, ActivityResponse, Rewards, RoomLayout, WeeklySummary } from '@cortex/shared';
+import type { Diagnosis, AchievementsCheckResponse, AchievementsResponse, ActivityResponse, Rewards, RoomLayout, WeeklySummary } from '@cortex/shared';
 import { json } from './query';
 import { apiFetch } from './client';
 
@@ -15,3 +15,5 @@ export const getWeeklySummary = (signal?: AbortSignal) =>
 
 export const getRewards = (signal?: AbortSignal) => apiFetch<Rewards>(`${base}/rewards`, { signal });
 export const saveRoom = (room: RoomLayout) => apiFetch<Rewards>(`${base}/rewards/room`, json('PUT', { room }));
+
+export const getDiagnosis = (signal?: AbortSignal) => apiFetch<Diagnosis>(`${base}/stats/diagnosis`, { signal });
