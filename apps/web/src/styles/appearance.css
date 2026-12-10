@@ -1,0 +1,209 @@
+/* ==========================================================================
+   Personalização (Configurações → Aparência). Tudo é opt-in por atributo no <html>,
+   escrito por lib/appearance.ts; sem atributo vale o visual original.
+   Carregado por último para vencer os temas base.
+   ========================================================================== */
+
+/* ---- Cor do tema (matiz --ah e saturação --as) ---------------------------- */
+:root[data-accent] {
+  --primary: hsl(var(--ah) var(--as) 40%);
+  --primary-strong: hsl(var(--ah) var(--as) 29%);
+  --primary-soft: hsl(var(--ah) calc(var(--as) * 0.8) 93%);
+  --on-primary: #fff;
+  --link: hsl(var(--ah) var(--as) 32%);
+  --bg: hsl(var(--ah) calc(var(--as) * 0.6) 97%);
+  --surface-2: hsl(var(--ah) calc(var(--as) * 0.5) 94%);
+  --line: hsl(var(--ah) calc(var(--as) * 0.35) 88%);
+  --ink: hsl(var(--ah) calc(var(--as) * 0.5) 14%);
+  --ink-2: hsl(var(--ah) calc(var(--as) * 0.2) 38%);
+  --side-bg: hsl(var(--ah) calc(var(--as) * 0.5) 12%);
+  --side-accent: hsl(var(--ah) 100% 82%);
+  --code-bg: hsl(var(--ah) calc(var(--as) * 0.5) 95%);
+  --hero-1: hsl(var(--ah) var(--as) 26%);
+  --hero-2: hsl(var(--ah) var(--as) 38%);
+  --hero-3: hsl(var(--ah) var(--as) 48%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-accent]:not([data-theme='light']) {
+    --primary: hsl(var(--ah) var(--as) 72%);
+    --primary-strong: hsl(var(--ah) var(--as) 82%);
+    --primary-soft: hsl(var(--ah) calc(var(--as) * 0.5) 20%);
+    --on-primary: hsl(var(--ah) 60% 9%);
+    --link: hsl(var(--ah) var(--as) 82%);
+    --bg: hsl(var(--ah) calc(var(--as) * 0.45) 8%);
+    --surface: hsl(var(--ah) calc(var(--as) * 0.4) 12%);
+    --surface-2: hsl(var(--ah) calc(var(--as) * 0.4) 16%);
+    --line: hsl(var(--ah) calc(var(--as) * 0.35) 23%);
+    --ink: hsl(var(--ah) 60% 95%);
+    --ink-2: hsl(var(--ah) calc(var(--as) * 0.3) 72%);
+    --side-bg: hsl(var(--ah) calc(var(--as) * 0.5) 6%);
+    --code-bg: hsl(var(--ah) calc(var(--as) * 0.4) 10%);
+  }
+}
+
+:root[data-accent][data-theme='dark'] {
+  --primary: hsl(var(--ah) var(--as) 72%);
+  --primary-strong: hsl(var(--ah) var(--as) 82%);
+  --primary-soft: hsl(var(--ah) calc(var(--as) * 0.5) 20%);
+  --on-primary: hsl(var(--ah) 60% 9%);
+  --link: hsl(var(--ah) var(--as) 82%);
+  --bg: hsl(var(--ah) calc(var(--as) * 0.45) 8%);
+  --surface: hsl(var(--ah) calc(var(--as) * 0.4) 12%);
+  --surface-2: hsl(var(--ah) calc(var(--as) * 0.4) 16%);
+  --line: hsl(var(--ah) calc(var(--as) * 0.35) 23%);
+  --ink: hsl(var(--ah) 60% 95%);
+  --ink-2: hsl(var(--ah) calc(var(--as) * 0.3) 72%);
+  --side-bg: hsl(var(--ah) calc(var(--as) * 0.5) 6%);
+  --code-bg: hsl(var(--ah) calc(var(--as) * 0.4) 10%);
+}
+
+/* ---- Fontes ---------------------------------------------------------------- */
+:root[data-font='lexend'] { --font-ui: 'Lexend Variable', system-ui, sans-serif; }
+:root[data-font='sistema'] { --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+:root[data-font='serifa'] { --font-ui: Georgia, Cambria, 'Times New Roman', serif; }
+:root[data-font='mono'] { --font-ui: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+:root[data-heading='texto'] { --font-display: var(--font-ui); }
+:root[data-heading='serifa'] { --font-display: Georgia, Cambria, 'Times New Roman', serif; }
+
+/* ---- Botões ---------------------------------------------------------------- */
+:root[data-btn-radius='reto'] :is(button, .button, .auth-submit) { border-radius: 4px; }
+:root[data-btn-radius='pilula'] :is(button, .button, .auth-submit) { border-radius: 999px; }
+
+:root[data-btn='plano'] :is(button, .button, .actions > button, .auth-submit) {
+  border-width: 2px;
+  transition: background-color var(--t), border-color var(--t);
+}
+:root[data-btn='plano'] :is(button, .button, .auth-submit):active:not(:disabled) { transform: none; }
+
+:root[data-btn='contorno'] :is(button.primary, .button.primary, .auth-submit) {
+  color: var(--primary);
+  background: transparent;
+  border-width: 2px;
+  border-color: var(--primary);
+}
+:root[data-btn='contorno'] :is(button.primary, .button.primary, .auth-submit):hover:not(:disabled) {
+  background: var(--primary-soft);
+}
+:root[data-btn='contorno'] :is(button, .button, .auth-submit):active:not(:disabled) { transform: none; }
+
+/* ---- Cartões --------------------------------------------------------------- */
+:root[data-card-radius='reto'] { --radius: 4px; --radius-lg: 4px; }
+:root[data-card-radius='redondo'] { --radius: 18px; --radius-lg: 30px; }
+
+:root[data-cards='sombra'] :is(.panel, .today, .weekly > div, .achievements > li, .q-card, .folder-card, .page-card, .level-card, .mission, .auth-card) {
+  border-color: transparent;
+  box-shadow: 0 6px 22px rgba(20, 15, 60, 0.12);
+}
+:root[data-cards='vidro'] :is(.panel, .today, .weekly > div, .achievements > li, .q-card, .folder-card, .page-card, .level-card, .mission) {
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-hover='lift'] :is(.panel, .folder-card, .page-card, .q-card, .mission, .weekly > div) {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+:root[data-hover='lift'] :is(.panel, .folder-card, .page-card, .q-card, .mission, .weekly > div):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 26px rgba(20, 15, 60, 0.18);
+}
+
+/* ---- Densidade ------------------------------------------------------------- */
+:root[data-density='compacto'] .stack { gap: 0.5rem; }
+:root[data-density='compacto'] .panel { padding: 0.8rem 1rem; }
+:root[data-density='compacto'] .content { padding-block: 1.5rem 3rem; }
+:root[data-density='amplo'] .stack { gap: 1.25rem; }
+:root[data-density='amplo'] .panel { padding: 1.5rem 1.75rem; }
+
+/* ---- Plano de fundo -------------------------------------------------------- */
+:root[data-bg] body { background-attachment: fixed; }
+:root[data-bg='gradiente'] body {
+  background-image:
+    radial-gradient(70rem 40rem at 90% -10%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 60%),
+    radial-gradient(60rem 36rem at -10% 110%, color-mix(in srgb, var(--sun) 16%, transparent), transparent 60%);
+}
+:root[data-bg='pontos'] body {
+  background-image: radial-gradient(color-mix(in srgb, var(--primary) 24%, transparent) 1.3px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+:root[data-bg='grade'] body {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--primary) 12%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--primary) 12%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+:root[data-bg='aurora'] body {
+  background-image:
+    radial-gradient(50rem 30rem at 15% 10%, color-mix(in srgb, var(--primary) 30%, transparent), transparent 60%),
+    radial-gradient(45rem 28rem at 85% 30%, color-mix(in srgb, var(--grape) 28%, transparent), transparent 60%),
+    radial-gradient(50rem 30rem at 50% 100%, color-mix(in srgb, var(--coral) 24%, transparent), transparent 60%);
+  background-size: 140% 140%;
+  animation: aurora-move 24s ease-in-out infinite alternate;
+}
+@keyframes aurora-move {
+  from { background-position: 0% 0%; }
+  to { background-position: 100% 100%; }
+}
+
+/* ---- Barra lateral --------------------------------------------------------- */
+:root[data-side='clara'] {
+  --side-bg: var(--surface);
+  --side-ink: var(--ink);
+  --side-ink-2: var(--ink-2);
+  --side-hover: color-mix(in srgb, var(--primary) 8%, transparent);
+  --side-active: var(--primary-soft);
+  --side-accent: var(--primary);
+  --side-line: var(--line);
+}
+:root[data-side='clara'] .sidebar .brand,
+:root[data-side='clara'] .mobile-bar .brand { color: var(--ink); }
+:root[data-side='clara'] .sidebar { border-right: 2px solid var(--line); }
+:root[data-side='cor'] {
+  --side-bg: var(--primary-strong);
+  --side-ink: #fff;
+  --side-ink-2: rgba(255, 255, 255, 0.78);
+  --side-active: rgba(255, 255, 255, 0.18);
+  --side-accent: #fff;
+}
+:root[data-side='cor'][data-theme='dark'] {
+  --side-ink: var(--on-primary);
+  --side-ink-2: color-mix(in srgb, var(--on-primary) 75%, transparent);
+  --side-accent: var(--on-primary);
+}
+:root[data-side='cor'][data-theme='dark'] .sidebar .brand { color: var(--on-primary); }
+
+/* ---- Movimento ------------------------------------------------------------- */
+:root[data-motion='reduzida'] *,
+:root[data-motion='reduzida'] *::before,
+:root[data-motion='reduzida'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ---- Tela de aparência ------------------------------------------------------ */
+.preset-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+}
+.preset {
+  display: grid;
+  gap: 0.25rem;
+  text-align: left;
+  padding: 0.9rem 1rem;
+  height: auto;
+}
+.swatch-lg {
+  width: 2.4rem;
+  height: 2.4rem;
+}
+
+/* Barra lateral clara: o texto de hover/ativo era branco fixo */
+:root[data-side='clara'] .side-nav a:hover,
+:root[data-side='clara'] .side-item:hover,
+:root[data-side='clara'] .side-nav a[aria-current='page'] {
+  color: var(--primary-strong);
+}

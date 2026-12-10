@@ -473,7 +473,7 @@ button.danger,
   background:
     radial-gradient(circle at 15% 120%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 45%),
     radial-gradient(circle at 85% -20%, color-mix(in srgb, var(--grape) 45%, transparent), transparent 50%),
-    linear-gradient(120deg, #3b2da8, #5b4bdb 60%, #7a5cf0);
+    linear-gradient(120deg, var(--hero-1, #3b2da8), var(--hero-2, #5b4bdb) 60%, var(--hero-3, #7a5cf0));
   background-position: center;
   background-size: cover;
   border: 2px solid var(--line);
@@ -695,7 +695,7 @@ input[type='range'] {
   background:
     radial-gradient(circle at 12% 130%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 45%),
     radial-gradient(circle at 88% -30%, color-mix(in srgb, var(--grape) 45%, transparent), transparent 50%),
-    linear-gradient(120deg, #3b2da8, #5b4bdb 60%, #7a5cf0);
+    linear-gradient(120deg, var(--hero-1, #3b2da8), var(--hero-2, #5b4bdb) 60%, var(--hero-3, #7a5cf0));
   background-position: center;
   background-size: cover;
   border: 2px solid var(--line);

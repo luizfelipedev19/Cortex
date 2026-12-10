@@ -1,3 +1,5 @@
+import { loadAppearance } from './appearance';
+
 const COLORS = ['#3FC1CC', '#FFB703', '#FF6B6B', '#7C5CFC', '#58CC8A', '#ffffff'];
 
 interface Piece {
@@ -17,7 +19,7 @@ interface Piece {
  * temporário por cima da página; respeita "reduzir movimento" e some sozinho.
  */
 export function fireConfetti(count = 90): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !loadAppearance().confetti) return;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
   const canvas = document.createElement('canvas');

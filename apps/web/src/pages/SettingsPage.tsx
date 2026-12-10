@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Bot, SlidersHorizontal, UserRound } from 'lucide-react';
+import { Bot, Palette, SlidersHorizontal, UserRound } from 'lucide-react';
 import type { FormEvent } from 'react';
 import type { Settings } from '@cortex/shared';
 import { getSettings, updateSettings } from '../api/settings';
 import { AccountSection } from '../components/AccountSection';
+import { AppearanceSection } from '../components/AppearanceSection';
 import { AiSection } from '../components/AiSection';
 import { errorText, useLoad } from '../hooks/useLoad';
 import { Loading } from '../components/Loading';
@@ -34,6 +35,7 @@ export function SettingsPage() {
 
 const TABS = [
   { id: 'estudo', label: 'Estudo e lembretes', icon: SlidersHorizontal },
+  { id: 'aparencia', label: 'Aparência', icon: Palette },
   { id: 'ia', label: 'Inteligência artificial', icon: Bot },
   { id: 'conta', label: 'Conta e segurança', icon: UserRound },
 ] as const;
@@ -62,6 +64,7 @@ function SettingsTabs({ data }: { data: Settings }) {
       </div>
       <div role="tabpanel" className="settings-panel">
         {tab === 'estudo' && <SettingsForm initial={data} />}
+        {tab === 'aparencia' && <AppearanceSection />}
         {tab === 'ia' && <AiSection />}
         {tab === 'conta' && <AccountSection />}
       </div>
