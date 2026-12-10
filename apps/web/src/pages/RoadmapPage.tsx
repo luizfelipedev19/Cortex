@@ -6,7 +6,9 @@ import { ROADMAP_LEVEL_LABEL, holidaySet, scheduleRoadmap } from '@cortex/shared
 import type { ApplyRoadmapResponse, GenerateRoadmap, Roadmap } from '@cortex/shared';
 import { applyRoadmap, generateRoadmap, getAiSettings } from '../api/ai';
 import { AiLock } from '../components/AiLock';
+import { Mascot } from '../components/Mascot';
 import { Thinking } from '../components/Thinking';
+import { summarizeBudget } from '../lib/roadmapBudget';
 import { Loading } from '../components/Loading';
 import { useLoad } from '../hooks/useLoad';
 import { aiErrorText } from '../lib/aiErrors';
@@ -35,6 +37,8 @@ export function RoadmapPage() {
     setRoadmap(next);
     setError(null);
   };
+
+  const budget = summarizeBudget({ subjects, level, weeks, weekdays: days.length, minutes });
 
   const schedule = useMemo(
     () =>
@@ -118,12 +122,16 @@ export function RoadmapPage() {
   }
 
   return (
-    <div className="page stack">
-      <div className="page-head">
-        <h1>
-          <Compass size={26} strokeWidth={1.75} aria-hidden="true" /> Roadmap com IA
-        </h1>
-      </div>
+    <div className="page page-wide stack mw">
+      <header className="mw-head">
+        <Mascot size={84} mood="think" />
+        <div>
+          <h1>
+            <Compass size={26} strokeWidth={1.75} aria-hidden="true" /> Roadmap com IA
+          </h1>
+          <p className="muted">Diga o que quer estudar e para quê. A IA monta as etapas em ordem, o Cortexo distribui nos dias e cria a trilha e o cronograma.</p>
+        </div>
+      </header>
 
       {!ai.data?.configured && (
         <AiLock title="Roadmap com IA">
@@ -134,82 +142,144 @@ export function RoadmapPage() {
       )}
 
       <form
-        className="panel stack"
+        className="mw-grid"
         hidden={!ai.data?.configured}
         onSubmit={(e) => {
           e.preventDefault();
           void generate();
         }}
       >
-        <p className="muted">
-          Diga o que quer estudar e para quê. A IA monta as etapas em ordem, o Cortexo distribui nos dias e cria a trilha e o
-          cronograma.
-        </p>
-        <label htmlFor="rm-subjects">O que você quer estudar?</label>
-        <textarea
-          id="rm-subjects"
-          required
-          rows={3}
-          maxLength={3000}
-          placeholder={'Arquitetura de sistemas\nLinux\nBack-end com PHP\nInglês'}
-          value={subjects}
-          onChange={(e) => setSubjects(e.target.value)}
-        />
-        <small className={subjects.length > 2700 ? 'field-warn' : 'muted'}>{subjects.length}/3000 caracteres</small>
-        <label htmlFor="rm-context">Contexto e objetivo (opcional)</label>
-        <textarea
-          id="rm-context"
-          rows={3}
-          maxLength={6000}
-          placeholder="Ex.: quero conseguir uma vaga de back-end júnior em 6 meses; já sei lógica de programação; inglês só leitura."
-          value={context}
-          onChange={(e) => setContext(e.target.value)}
-        />
-        <small className={context.length > 5400 ? 'field-warn' : 'muted'}>{context.length}/6000 caracteres</small>
-        <div className="filters">
-          <div>
-            <label htmlFor="rm-level">Seu nível</label>
-            <select id="rm-level" value={level} onChange={(e) => setLevel(e.target.value as typeof level)}>
-              {LEVELS.map((l) => (
-                <option key={l} value={l}>
-                  {ROADMAP_LEVEL_LABEL[l]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label htmlFor="rm-weeks">Duração (semanas)</label>
-            <input id="rm-weeks" type="number" min={2} max={26} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} />
-          </div>
-          <div>
-            <label htmlFor="rm-min">Minutos por dia</label>
-            <input id="rm-min" type="number" min={15} max={720} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
-          </div>
-          <div>
-            <label htmlFor="rm-exam">Data limite (opcional)</label>
-            <input id="rm-exam" type="date" min={dayKey(new Date())} value={examDate} onChange={(e) => setExamDate(e.target.value)} />
-          </div>
+        <div className="mw-steps">
+          <section className="mw-step" aria-labelledby="rm-s1">
+            <span className="mw-num" aria-hidden="true">
+              1
+            </span>
+            <div className="stack">
+              <h2 id="rm-s1">O que você quer estudar?</h2>
+              <textarea
+                id="rm-subjects"
+                aria-labelledby="rm-s1"
+                required
+                rows={5}
+                maxLength={3000}
+                placeholder={'Um tema por linha, por exemplo:\nArquitetura de sistemas\nLinux\nBack-end com PHP\nInglês'}
+                value={subjects}
+                onChange={(e) => setSubjects(e.target.value)}
+              />
+              <small className={subjects.length > 2700 ? 'field-warn' : 'muted'}>
+                {subjects.length}/3000 caracteres. Com 2 a 6 linhas, cada tema é montado em separado, o que deixa o roadmap mais completo.
+              </small>
+            </div>
+          </section>
+
+          <section className="mw-step" aria-labelledby="rm-s2">
+            <span className="mw-num" aria-hidden="true">
+              2
+            </span>
+            <div className="stack">
+              <h2 id="rm-s2">Qual é o seu objetivo? (opcional)</h2>
+              <textarea
+                id="rm-context"
+                aria-labelledby="rm-s2"
+                rows={4}
+                maxLength={6000}
+                placeholder="Ex.: quero uma vaga de back-end júnior em 6 meses; já sei lógica de programação; inglês só leitura. Pode dizer o que prefere (ex.: no máximo 2 temas por semana)."
+                value={context}
+                onChange={(e) => setContext(e.target.value)}
+              />
+              <small className={context.length > 5400 ? 'field-warn' : 'muted'}>{context.length}/6000 caracteres</small>
+            </div>
+          </section>
+
+          <section className="mw-step" aria-labelledby="rm-s3">
+            <span className="mw-num" aria-hidden="true">
+              3
+            </span>
+            <div className="stack">
+              <h2 id="rm-s3">Qual é o seu nível?</h2>
+              <div className="chips" role="radiogroup" aria-labelledby="rm-s3">
+                {LEVELS.map((l) => (
+                  <label key={l} className="chip">
+                    <input type="radio" name="rm-level" className="sr-only" checked={level === l} onChange={() => setLevel(l)} />
+                    <span>{ROADMAP_LEVEL_LABEL[l]}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className="mw-step" aria-labelledby="rm-s4">
+            <span className="mw-num" aria-hidden="true">
+              4
+            </span>
+            <div className="stack">
+              <h2 id="rm-s4">Quanto tempo você tem?</h2>
+              <div className="mw-fields">
+                <div>
+                  <label htmlFor="rm-weeks">Duração (semanas)</label>
+                  <input id="rm-weeks" type="number" min={2} max={26} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} />
+                </div>
+                <div>
+                  <label htmlFor="rm-min">Minutos por dia</label>
+                  <input id="rm-min" type="number" min={15} max={720} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+                </div>
+                <div>
+                  <label htmlFor="rm-exam">Data limite (opcional)</label>
+                  <input id="rm-exam" type="date" min={dayKey(new Date())} value={examDate} onChange={(e) => setExamDate(e.target.value)} />
+                </div>
+              </div>
+              <div className="chips" role="group" aria-label="Dias de estudo">
+                {WEEKDAYS.map((w, i) => (
+                  <label key={w} className="chip">
+                    <input type="checkbox" className="sr-only" checked={days.includes(i)} onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))} />
+                    <span>{w}</span>
+                  </label>
+                ))}
+              </div>
+              <div className="actions">
+                <button type="button" className="sm" onClick={() => setDays([1, 2, 3, 4, 5])}>
+                  Segunda a sexta
+                </button>
+                <button type="button" className="sm" onClick={() => setDays([0, 1, 2, 3, 4, 5, 6])}>
+                  Todos os dias
+                </button>
+                <label className="chip">
+                  <input type="checkbox" className="sr-only" checked={skipHolidays} onChange={(e) => setSkipHolidays(e.target.checked)} />
+                  <span>Pular feriados nacionais</span>
+                </label>
+              </div>
+            </div>
+          </section>
         </div>
-        <fieldset>
-          <legend>Dias de estudo</legend>
-          <div className="plan-weekdays">
-            {WEEKDAYS.map((w, i) => (
-              <label key={w} className="check">
-                <input
-                  type="checkbox"
-                  checked={days.includes(i)}
-                  onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))}
-                />
-                {w}
-              </label>
-            ))}
-          </div>
-          <label className="check">
-            <input type="checkbox" checked={skipHolidays} onChange={(e) => setSkipHolidays(e.target.checked)} />
-            Pular feriados nacionais
-          </label>
-        </fieldset>
-        <div className="actions">
+
+        <aside className="mw-side panel stack" aria-labelledby="rm-sum">
+          <h2 id="rm-sum">Resumo</h2>
+          <ul className="routine">
+            <li>
+              <span>{budget.hours} h</span>
+              de estudo no total
+            </li>
+            <li>
+              <span>{weeks} sem.</span>
+              {days.length} {days.length === 1 ? 'dia' : 'dias'} por semana, {formatMinutes(minutes)} por dia
+            </li>
+            <li>
+              <span>{budget.themes}</span>
+              {budget.themes === 1 ? 'chamada de IA' : 'chamadas de IA (uma por tema)'}
+            </li>
+          </ul>
+          {budget.warning && (
+            <p className="field-warn" role="note">
+              {budget.warning}
+            </p>
+          )}
+          <hr />
+          <p className="muted">Você poderá renomear, reordenar, remover e acrescentar tópicos antes de criar a trilha e o cronograma.</p>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
           <button
             type="submit"
             className="primary lg"
@@ -217,16 +287,10 @@ export function RoadmapPage() {
           >
             <Sparkles size={18} strokeWidth={1.75} aria-hidden="true" /> {busy === 'gen' ? 'Montando… (pode levar até um minuto)' : 'Gerar roadmap'}
           </button>
-        </div>
+        </aside>
       </form>
 
       {busy === 'gen' && <Thinking text="Montando o seu roadmap…" />}
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
-      )}
-
       {roadmap && schedule && (
         <section className="stack" aria-labelledby="rm-result">
           <h2 id="rm-result">{roadmap.title}</h2>
