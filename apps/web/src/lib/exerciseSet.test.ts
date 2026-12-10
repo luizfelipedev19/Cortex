@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { QuestionSummary } from '@cortex/shared';
-import { inScope, pickExercises, tagLabel } from './exerciseSet';
+import { inScope, pickExercises, pickForTraining, tagLabel } from './exerciseSet';
 
 const q = (id: string, attempts: number, correct: number) =>
   ({ id, stats: { attempts, correct, lastAttemptAt: null } }) as QuestionSummary;
@@ -32,5 +32,34 @@ describe('tagLabel', () => {
   it('mostra o último trecho de tags hierárquicas', () => {
     expect(tagLabel('aws|iam|scp|organizations')).toBe('organizations');
     expect(tagLabel('simples')).toBe('simples');
+  });
+});
+
+describe('pickForTraining', () => {
+  const mk = (id: string, attempts: number, correct: number, topicId: string | null) =>
+    ({ id, topicId, stats: { attempts, correct, lastAttemptAt: null } }) as QuestionSummary;
+  const items = [mk('muitos-erros', 5, 1, 'T1'), mk('um-erro', 2, 1, 'T2'), mk('acertou', 4, 4, 'T1'), mk('nova', 0, 0, 'T3')];
+
+  it('põe primeiro o que mais errou e deixa de fora o que só acertou', () => {
+    const ids = pickForTraining(items, new Set(), 10, () => 0);
+    expect(ids[0]).toBe('muitos-erros');
+    expect(ids).toContain('um-erro');
+    expect(ids).not.toContain('acertou');
+  });
+
+  it('tema fraco sobe na fila', () => {
+    const ids = pickForTraining([mk('a', 2, 1, 'T1'), mk('b', 2, 1, 'T2')], new Set(['T2']), 10, () => 0);
+    expect(ids[0]).toBe('b');
+  });
+
+  it('alterna entre temas e respeita o tamanho', () => {
+    const many = [mk('a1', 3, 0, 'A'), mk('a2', 3, 0, 'A'), mk('b1', 3, 0, 'B'), mk('b2', 3, 0, 'B')];
+    const ids = pickForTraining(many, new Set(), 3, () => 0);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids.slice(0, 2).map((i) => i[0])).size).toBe(2);
+  });
+
+  it('sem nada a treinar devolve lista vazia', () => {
+    expect(pickForTraining([mk('ok', 3, 3, 'A')], new Set(), 5, () => 0)).toEqual([]);
   });
 });

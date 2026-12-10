@@ -1,12 +1,13 @@
 import { Link, useNavigate } from 'react-router';
+import type { QuestionSummary } from '@cortex/shared';
 import { listQuestions } from '../api/questions';
 import { getTrackProgress } from '../api/stats';
 import { listTracks } from '../api/tracks';
 import { EmptyState } from '../components/EmptyState';
 import { Loading } from '../components/Loading';
 import { errorText, useLoad } from '../hooks/useLoad';
-import { interleave, saveQueue } from '../lib/trainQueue';
-import { shuffle } from './shuffle';
+import { pickForTraining } from '../lib/exerciseSet';
+import { saveQueue } from '../lib/trainQueue';
 
 const SIZE = 10;
 const TOPICS = 3;
@@ -14,6 +15,8 @@ const TOPICS = 3;
 interface Plan {
   topics: string[];
   ids: string[];
+  /** O treino traz questões que a pessoa já errou. */
+  hasErrors: boolean;
 }
 
 async function buildPlan(signal: AbortSignal): Promise<Plan | null> {
@@ -21,16 +24,21 @@ async function buildPlan(signal: AbortSignal): Promise<Plan | null> {
   const track = tracks.items.find((t) => t.examDate) ?? tracks.items[0];
   if (!track) return null;
   const progress = await getTrackProgress(track.id, signal);
-  const weak = progress.weakTopics.slice(0, TOPICS);
+  const weak = new Set(progress.weakTopics.slice(0, TOPICS));
   const names = new Map(progress.topics.map((t) => [t.topicId, t.name]));
-  if (weak.length > 0) {
-    const pages = await Promise.all(weak.map((topicId) => listQuestions({ topicId, pageSize: 50 }, signal)));
-    const ids = interleave(pages.map((p) => shuffle(p.items.map((q) => q.id))), SIZE);
-    return { topics: weak.map((id) => names.get(id) ?? 'Tema'), ids };
+
+  // Até 300 questões da trilha: o histórico de acertos e erros de cada uma decide o treino.
+  const pool: QuestionSummary[] = [];
+  for (let page = 1; page <= 3; page++) {
+    const res = await listQuestions({ trackId: track.id, page, pageSize: 100 }, signal);
+    pool.push(...res.items);
+    if (pool.length >= res.total) break;
   }
-  // Ainda sem histórico suficiente para apontar pontos fracos: treina com questões da trilha.
-  const page = await listQuestions({ trackId: track.id, pageSize: 50 }, signal);
-  return { topics: [], ids: shuffle(page.items.map((q) => q.id)).slice(0, SIZE) };
+  const ids = pickForTraining(pool, weak, SIZE);
+  const used = new Set(pool.filter((q) => ids.includes(q.id) && q.topicId).map((q) => q.topicId as string));
+  const topics = [...used].filter((id) => weak.has(id)).map((id) => names.get(id) ?? 'Tema');
+  const hasErrors = pool.some((q) => ids.includes(q.id) && q.stats.attempts > q.stats.correct);
+  return { topics, ids, hasErrors };
 }
 
 export function TrainPage() {
@@ -74,9 +82,9 @@ export function TrainPage() {
       <h1>Treino de pontos fracos</h1>
       <div className="panel stack">
         <p>
-          {data.topics.length > 0
-            ? `Vamos treinar ${data.ids.length} questões dos temas em que você mais erra:`
-            : `Ainda não há histórico para apontar pontos fracos. Vamos treinar ${data.ids.length} questões variadas:`}
+          {data.hasErrors
+            ? `Treino de hoje: ${data.ids.length} questões, começando pelas que você mais errou${data.topics.length > 0 ? ' e pelos temas fracos:' : '.'}`
+            : `Ainda não há erros para focar. Vamos treinar ${data.ids.length} questões para criar seu histórico.`}
         </p>
         {data.topics.length > 0 && (
           <ul className="chips">
