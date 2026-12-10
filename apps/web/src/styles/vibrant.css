@@ -7,11 +7,11 @@
 :root {
   --sun: #ffb703;
   --sun-soft: #fff1cc;
-  --coral: #ff6b6b;
-  --coral-soft: #ffe1de;
-  --grape: #7c5cfc;
-  --grape-soft: #ebe6ff;
-  --mint: #2ec4a0;
+  --coral: #ff6b81;
+  --coral-soft: #ffe1e6;
+  --grape: #3b9dff;
+  --grape-soft: #dcecff;
+  --mint: #1fcf9e;
 
   --radius: 12px;
   --radius-lg: 20px;
@@ -22,22 +22,22 @@
   :root:not([data-theme='light']) {
     --sun: #ffc233;
     --sun-soft: #3a2e12;
-    --coral: #ff8a80;
-    --coral-soft: #3e1b1f;
-    --grape: #a48bff;
-    --grape-soft: #251f45;
-    --mint: #4fd9b6;
+    --coral: #ff8aa0;
+    --coral-soft: #401a28;
+    --grape: #6fb4ff;
+    --grape-soft: #172a47;
+    --mint: #4fe0b4;
   }
 }
 
 :root[data-theme='dark'] {
   --sun: #ffc233;
   --sun-soft: #3a2e12;
-  --coral: #ff8a80;
-  --coral-soft: #3e1b1f;
-  --grape: #a48bff;
-  --grape-soft: #251f45;
-  --mint: #4fd9b6;
+  --coral: #ff8aa0;
+  --coral-soft: #401a28;
+  --grape: #6fb4ff;
+  --grape-soft: #172a47;
+  --mint: #4fe0b4;
 }
 
 /* ---- Botões "gordinhos": afundam ao clicar --------------------------------- */
@@ -473,7 +473,7 @@ button.danger,
   background:
     radial-gradient(circle at 15% 120%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 45%),
     radial-gradient(circle at 85% -20%, color-mix(in srgb, var(--grape) 45%, transparent), transparent 50%),
-    linear-gradient(120deg, var(--primary), color-mix(in srgb, var(--primary) 55%, var(--mint)));
+    linear-gradient(120deg, #3b2da8, #5b4bdb 60%, #7a5cf0);
   background-position: center;
   background-size: cover;
   border: 2px solid var(--line);
@@ -695,7 +695,7 @@ input[type='range'] {
   background:
     radial-gradient(circle at 12% 130%, color-mix(in srgb, var(--sun) 45%, transparent), transparent 45%),
     radial-gradient(circle at 88% -30%, color-mix(in srgb, var(--grape) 45%, transparent), transparent 50%),
-    linear-gradient(120deg, var(--primary-strong), var(--primary));
+    linear-gradient(120deg, #3b2da8, #5b4bdb 60%, #7a5cf0);
   background-position: center;
   background-size: cover;
   border: 2px solid var(--line);
@@ -907,7 +907,7 @@ input[type='range'] {
 .folder-preview-tile,
 .folder-card-tile,
 .docs-lib-tile {
-  --fc: var(--accent, #0e7c86);
+  --fc: var(--accent);
   display: inline-grid;
   place-items: center;
   flex: none;
@@ -948,7 +948,7 @@ input[type='range'] {
   border-radius: 12px;
 }
 .emoji-btn[aria-checked='true'] {
-  outline: 3px solid var(--accent, #0e7c86);
+  outline: 3px solid var(--accent);
   outline-offset: 1px;
 }
 .docs-library {
@@ -977,7 +977,7 @@ input[type='range'] {
   font-weight: 700;
 }
 .docs-lib-head {
-  --fc: var(--accent, #0e7c86);
+  --fc: var(--accent);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1008,7 +1008,7 @@ input[type='range'] {
   grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
 }
 .folder-card {
-  --fc: var(--accent, #0e7c86);
+  --fc: var(--accent);
   position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
@@ -1058,7 +1058,7 @@ input[type='range'] {
   min-height: 3rem;
 }
 .page-card:hover {
-  border-color: var(--accent, #0e7c86);
+  border-color: var(--accent);
 }
 
 /* ---------- Gamificação: nível, XP e missões ---------- */
@@ -1072,7 +1072,7 @@ input[type='range'] {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--sun, #ffb703), var(--coral, #ff6b6b));
+  background: linear-gradient(90deg, var(--sun, #ffb703), var(--coral));
   transition: width 0.6s ease;
 }
 .hero-xp {
@@ -1155,7 +1155,7 @@ input[type='range'] {
 .folder-chip {
   align-self: flex-start;
   justify-self: start;
-  --fc: var(--accent, #0e7c86);
+  --fc: var(--accent);
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -1186,7 +1186,7 @@ input[type='range'] {
   font-size: 1.5rem;
   font-weight: 900;
   color: #fff;
-  background: linear-gradient(135deg, var(--sun, #ffb703), var(--coral, #ff6b6b));
+  background: linear-gradient(135deg, var(--sun, #ffb703), var(--coral));
 }
 .level-body {
   flex: 1;
@@ -1258,7 +1258,7 @@ ul.page-grid {
   --dc: var(--sun, #ffb703);
 }
 .q-card[data-difficulty='hard'] {
-  --dc: var(--coral, #ff6b6b);
+  --dc: var(--coral);
 }
 .q-title {
   font-weight: 700;
@@ -1295,9 +1295,9 @@ ul.page-grid {
   margin-bottom: 0.4rem;
 }
 .choice[aria-checked='true'] {
-  background: var(--accent, #0e7c86);
+  background: var(--accent);
   color: #fff;
-  border-color: var(--accent, #0e7c86);
+  border-color: var(--accent);
 }
 
 /* ---------- IA: rascunhos de questões e prévia do cronograma ---------- */
@@ -1355,7 +1355,7 @@ ul.page-grid {
   border-radius: 50%;
   color: #fff;
   font-weight: 900;
-  background: linear-gradient(135deg, var(--sun, #ffb703), var(--coral, #ff6b6b));
+  background: linear-gradient(135deg, var(--sun, #ffb703), var(--coral));
 }
 .roadmap-topics {
   list-style: none;

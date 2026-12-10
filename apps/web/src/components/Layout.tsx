@@ -45,36 +45,43 @@ interface NavItem {
 }
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
-  { title: 'Hoje', items: [
+  {
+    title: 'Hoje',
+    items: [
       { to: '/', label: 'Início', icon: <House {...ICON} />, end: true },
-      { to: '/session', label: 'Estudar agora', icon: <Play {...ICON} /> },
+      { to: '/session', label: 'Sessão de hoje', icon: <Play {...ICON} /> },
     ],
   },
   {
-    title: 'Estudar',
+    title: 'Planejar',
     items: [
-      { to: '/plan', label: 'Cronograma', icon: <CalendarDays {...ICON} /> },
-      { to: '/review', label: 'Revisar', icon: <Brain {...ICON} /> },
-      { to: '/cards', label: 'Cards', icon: <Layers {...ICON} /> },
+      { to: '/roadmap', label: 'Roadmap com IA', icon: <Compass {...ICON} /> },
+      { to: '/tracks', label: 'Trilhas de estudo', icon: <Route {...ICON} /> },
+      { to: '/plan', label: 'Cronograma diário', icon: <CalendarDays {...ICON} /> },
+    ],
+  },
+  {
+    title: 'Praticar',
+    items: [
+      { to: '/review', label: 'Revisão de cards', icon: <Brain {...ICON} /> },
       { to: '/exercises', label: 'Exercícios', icon: <Dumbbell {...ICON} /> },
-      { to: '/questions', label: 'Banco de questões', icon: <CircleQuestionMark {...ICON} /> },
       { to: '/exams', label: 'Simulados', icon: <Timer {...ICON} /> },
     ],
   },
   {
-    title: 'Conteúdo',
+    title: 'Biblioteca',
     items: [
-      { to: '/docs', label: 'Notas', icon: <NotebookText {...ICON} />, alsoActive: ['/notes'] },
-      { to: '/roadmap', label: 'Roadmap IA', icon: <Compass {...ICON} /> },
-      { to: '/tracks', label: 'Trilhas', icon: <Route {...ICON} /> },
+      { to: '/docs', label: 'Notas e documentos', icon: <NotebookText {...ICON} />, alsoActive: ['/notes'] },
+      { to: '/cards', label: 'Meus flashcards', icon: <Layers {...ICON} /> },
+      { to: '/questions', label: 'Banco de questões', icon: <CircleQuestionMark {...ICON} /> },
     ],
   },
   {
     title: 'Acompanhar',
     items: [
-      { to: '/progress', label: 'Progresso', icon: <ChartNoAxesColumn {...ICON} /> },
-      { to: '/achievements', label: 'Conquistas', icon: <Trophy {...ICON} /> },
-      { to: '/study', label: 'Estudo', icon: <Hourglass {...ICON} /> },
+      { to: '/progress', label: 'Meu progresso', icon: <ChartNoAxesColumn {...ICON} /> },
+      { to: '/achievements', label: 'Conquistas e nível', icon: <Trophy {...ICON} /> },
+      { to: '/study', label: 'Tempo de estudo', icon: <Hourglass {...ICON} /> },
     ],
   },
 ];

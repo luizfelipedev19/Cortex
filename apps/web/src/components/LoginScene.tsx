@@ -9,7 +9,7 @@ function seeded(seed: number): () => number {
   };
 }
 
-const SPINES = ['#12394a', '#0f2f3d', '#1b4a5c', '#0d2833', '#244f5e', '#163b4a', '#1f3f4d'];
+const SPINES = ['#2a2358', '#201a47', '#362d73', '#1a1538', '#3f3680', '#2b2459', '#1f3f4d'];
 
 interface Book {
   x: number;
@@ -30,7 +30,7 @@ function shelfRow(baseY: number, rand: () => number): Book[] {
       y: baseY - h,
       w,
       h,
-      fill: SPINES[Math.floor(rand() * SPINES.length)] ?? '#12394a',
+      fill: SPINES[Math.floor(rand() * SPINES.length)] ?? '#2a2358',
     });
     x += w + (rand() < 0.15 ? 14 + rand() * 18 : 1.5);
   }
@@ -75,8 +75,8 @@ export function LoginScene() {
     >
       <defs>
         <linearGradient id="ls-bg" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#06202b" />
-          <stop offset="1" stopColor="#0a2f3b" />
+          <stop offset="0" stopColor="#0d0a26" />
+          <stop offset="1" stopColor="#1a1445" />
         </linearGradient>
         <radialGradient id="ls-glow" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#ffd79a" stopOpacity="0.95" />
@@ -96,16 +96,16 @@ export function LoginScene() {
           <stop offset="1" stopColor="#1f6a3a" />
         </linearGradient>
         <linearGradient id="ls-tint" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#04202b" stopOpacity="0.9" />
-          <stop offset="0.55" stopColor="#06303d" stopOpacity="0.5" />
-          <stop offset="1" stopColor="#06303d" stopOpacity="0" />
+          <stop offset="0" stopColor="#0b0825" stopOpacity="0.9" />
+          <stop offset="0.55" stopColor="#171244" stopOpacity="0.5" />
+          <stop offset="1" stopColor="#171244" stopOpacity="0" />
         </linearGradient>
         <radialGradient id="ls-vignette" cx="0.55" cy="0.45" r="0.8">
-          <stop offset="0.55" stopColor="#020d12" stopOpacity="0" />
-          <stop offset="1" stopColor="#020d12" stopOpacity="0.7" />
+          <stop offset="0.55" stopColor="#05031a" stopOpacity="0" />
+          <stop offset="1" stopColor="#05031a" stopOpacity="0.7" />
         </radialGradient>
         <pattern id="ls-mesh" width="8" height="8" patternUnits="userSpaceOnUse">
-          <path d="M0 0 8 8M8 0 0 8" stroke="#3d5660" strokeWidth="0.8" />
+          <path d="M0 0 8 8M8 0 0 8" stroke="#6a5fb0" strokeWidth="0.8" />
         </pattern>
         <filter id="ls-blur-bg" x="-5%" y="-5%" width="110%" height="110%">
           <feGaussianBlur stdDeviation="3.5" />
@@ -146,8 +146,8 @@ export function LoginScene() {
       ))}
 
       {/* Luminária */}
-      <path d="M829 -10 V70" stroke="#10242c" strokeWidth="3" />
-      <path d="M730 138 Q830 38 930 138 Z" fill="#0b1c24" />
+      <path d="M829 -10 V70" stroke="#17123a" strokeWidth="3" />
+      <path d="M730 138 Q830 38 930 138 Z" fill="#120e30" />
       <path d="M730 138 Q830 38 930 138" stroke="#2a4350" strokeWidth="2" />
       <ellipse cx="830" cy="140" rx="100" ry="11" fill="#ffe2b0" />
       <ellipse cx="830" cy="143" rx="70" ry="6" fill="#fff3d6" opacity="0.9" />

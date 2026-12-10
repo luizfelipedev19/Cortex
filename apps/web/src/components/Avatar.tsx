@@ -7,7 +7,7 @@ interface Props {
   className?: string;
 }
 
-const COLORS = ['#0e7c86', '#7c5cfc', '#d6457c', '#b7791f', '#2e8b63', '#3b6fd6', '#c23b3b'];
+const COLORS = ['#5b4bdb', '#3b9dff', '#d6457c', '#b7791f', '#1f9d73', '#7c5cfc', '#d6455d'];
 
 /** Cor estável por nome: a mesma pessoa tem sempre o mesmo fundo quando não há foto. */
 export function colorFor(name: string): string {
