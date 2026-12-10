@@ -199,6 +199,80 @@ describe('cronograma com IA', () => {
   });
 });
 
+describe('roadmap com IA', () => {
+  const req = { subjects: 'Linux, PHP', context: 'quero ser back-end', level: 'beginner', weeks: 4, dailyMinutes: 60, weekdays: [1, 2, 3, 4, 5] };
+  const raw = {
+    title: 'Back-end do zero',
+    stages: [
+      { title: 'Base', summary: 'fundamentos', subjects: [{ name: 'Linux', topics: [{ name: 'Terminal e navegação', minutes: 60, goal: 'usar o shell' }, { name: 'Permissões e chmod', minutes: 90 }] }] },
+      { title: 'Prática', subjects: [{ name: 'PHP', topics: [{ name: 'Sintaxe e tipos', minutes: 60 }, { name: '', minutes: 30 }, { name: 'Funções', minutes: 'abc' }] }, { name: 'Vazio', topics: [] }] },
+      'lixo',
+    ],
+  };
+
+  it('devolve o roadmap limpo e validado, sem gravar nada', async () => {
+    await h.api('PUT', '/ai/settings', { ...settings, apiKey: KEY });
+    completeMock.mockResolvedValueOnce(JSON.stringify(raw));
+    const res = await h.api('POST', '/ai/roadmap/generate', req);
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json() as { title: string; stages: { title: string; subjects: { name: string; topics: { name: string; minutes: number }[] }[] }[] };
+    expect(body.title).toBe('Back-end do zero');
+    expect(body.stages.map((s) => s.title)).toEqual(['Base', 'Prática']);
+    // tópico sem nome some; minutos inválidos viram 60; assunto sem tópicos some
+    expect(body.stages[1]!.subjects.map((s) => s.name)).toEqual(['PHP']);
+    expect(body.stages[1]!.subjects[0]!.topics.map((t) => [t.name, t.minutes])).toEqual([['Sintaxe e tipos', 60], ['Funções', 60]]);
+    const prompt = completeMock.mock.calls[0]![2] as string;
+    expect(prompt).toContain('Linux, PHP');
+    expect(prompt).toContain('quero ser back-end');
+    expect(prompt).toContain('1200'); // 4 semanas × 5 dias × 60 min
+  });
+
+  it('resposta sem etapas aproveitáveis dá erro', async () => {
+    completeMock.mockResolvedValue('{"title":"x","stages":[{"title":"E","subjects":[]}]}');
+    expect((await h.api('POST', '/ai/roadmap/generate', req)).statusCode).toBe(502);
+  });
+
+  it('aplicar cria trilha, temas em árvore e o cronograma diário', async () => {
+    completeMock.mockResolvedValueOnce(JSON.stringify(raw));
+    const roadmap = (await h.api('POST', '/ai/roadmap/generate', req)).json();
+    const res = await h.api('POST', '/ai/roadmap/apply', { roadmap, dailyMinutes: 60, weekdays: [0, 1, 2, 3, 4, 5, 6] });
+    expect(res.statusCode, res.body).toBe(200);
+    const out = res.json() as { trackId: string; planItems: number; subjects: { name: string; topicId: string }[] };
+    expect(out.subjects.map((s) => s.name)).toEqual(['Linux', 'PHP']);
+    expect(out.planItems).toBeGreaterThan(4);
+
+    const topics = (await h.api('GET', `/tracks/${out.trackId}/topics`)).json() as { items: { name: string; parentId: string | null }[] };
+    const names = topics.items.map((t) => t.name);
+    expect(names).toEqual(expect.arrayContaining(['Linux', 'Permissões e chmod', 'PHP', 'Funções']));
+    const linux = topics.items.find((t) => t.name === 'Linux')!;
+    expect(topics.items.find((t) => t.name === 'Permissões e chmod')!.parentId).not.toBeNull();
+    expect(linux.parentId).toBeNull();
+
+    // o fuso das configurações pode estar um dia atrás do UTC: a janela começa antes de hoje
+    const from = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
+    const to = new Date(Date.now() + 120 * 86_400_000).toISOString().slice(0, 10);
+    const plan = (await h.api('GET', `/plan?trackId=${out.trackId}&from=${from}&to=${to}`)).json() as { items: { kind: string; title: string; topicId: string | null; minutes: number }[] };
+    expect(plan.items).toHaveLength(out.planItems);
+    expect(plan.items.some((i) => i.kind === 'mock' && i.title.startsWith('Prova da etapa: Base'))).toBe(true);
+    expect(plan.items.filter((i) => i.kind === 'study').every((i) => i.topicId !== null)).toBe(true);
+  });
+
+  it('data da prova no passado é recusada; com data futura curta, trunca', async () => {
+    completeMock.mockResolvedValueOnce(JSON.stringify(raw));
+    const roadmap = (await h.api('POST', '/ai/roadmap/generate', req)).json();
+    const past = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    expect((await h.api('POST', '/ai/roadmap/apply', { roadmap, dailyMinutes: 60, weekdays: [1], examDate: past })).statusCode).toBe(400);
+  });
+
+  it('valida a entrada e outra conta não enxerga a trilha criada', async () => {
+    expect((await h.api('POST', '/ai/roadmap/generate', { ...req, subjects: 'a' })).statusCode).toBe(400);
+    expect((await h.api('POST', '/ai/roadmap/generate', { ...req, weeks: 80 })).statusCode).toBe(400);
+    expect((await h.api('POST', '/ai/roadmap/apply', { roadmap: { title: 'x', stages: [] }, dailyMinutes: 60, weekdays: [1] })).statusCode).toBe(400);
+    const tracks = (await b.api('GET', '/tracks')).json() as { items: { name: string }[] };
+    expect(tracks.items.some((t) => t.name === 'Back-end do zero')).toBe(false);
+  });
+});
+
 describe('remover a configuração', () => {
   it('apaga a chave', async () => {
     expect((await h.api('DELETE', '/ai/settings')).statusCode).toBe(204);

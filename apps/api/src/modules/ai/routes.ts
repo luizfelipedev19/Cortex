@@ -2,6 +2,10 @@ import { z } from 'zod';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
 import {
   aiModelsResponseSchema,
+  applyRoadmapResponseSchema,
+  applyRoadmapSchema,
+  generateRoadmapSchema,
+  roadmapSchema,
   aiSettingsSchema,
   aiTestResponseSchema,
   applyAiPlanSchema,
@@ -63,6 +67,24 @@ export const aiRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app, {
       schema: { body: generateQuestionsSchema, response: { 200: generateQuestionsResponseSchema, 400: err, 404: err, 409: err, 502: err, 504: err } },
     },
     async (req) => service.generateQuestions(req.body),
+  );
+
+  app.post(
+    '/ai/roadmap/generate',
+    {
+      config: heavy,
+      schema: { body: generateRoadmapSchema, response: { 200: roadmapSchema, 400: err, 409: err, 502: err, 504: err } },
+    },
+    async (req) => service.generateRoadmap(req.body),
+  );
+
+  app.post(
+    '/ai/roadmap/apply',
+    {
+      config: { rateLimit: { max: 10, timeWindow: '1 minute' } },
+      schema: { body: applyRoadmapSchema, response: { 200: applyRoadmapResponseSchema, 400: err } },
+    },
+    async (req) => service.applyRoadmap(req.body),
   );
 
   app.post(

@@ -26,6 +26,7 @@ import { ReviewPage } from './pages/ReviewPage';
 import { SearchPage } from './pages/SearchPage';
 import { SessionPage } from './pages/SessionPage';
 import { ExercisesPage } from './pages/ExercisesPage';
+import { RoadmapPage } from './pages/RoadmapPage';
 import { TrainPage } from './pages/TrainPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TracksPage } from './pages/TracksPage';
@@ -92,6 +93,7 @@ export function App() {
         <Route path="plan" element={<PlanPage />} />
         <Route path="train" element={<TrainPage />} />
         <Route path="exercises" element={<ExercisesPage />} />
+        <Route path="roadmap" element={<RoadmapPage />} />
         <Route path="session" element={<SessionPage />} />
         <Route path="study" element={<StudySessionsPage />} />
         <Route path="review" element={<ReviewPage />} />

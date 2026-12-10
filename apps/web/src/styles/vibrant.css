@@ -1337,3 +1337,42 @@ ul.page-grid {
 .ai-reveal {
   justify-self: start;
 }
+
+/* ---------- Roadmap com IA ---------- */
+.roadmap-stages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+.roadmap-num {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--sun, #ffb703), var(--coral, #ff6b6b));
+}
+.roadmap-topics {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.roadmap-topics li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 12px;
+  border: 2px solid var(--border, #e5e5e5);
+}
+.roadmap-topics li > .chip {
+  margin-left: auto;
+}

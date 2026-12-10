@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { Dumbbell, Library, Sparkles, Target } from 'lucide-react';
 import type { Difficulty, QuestionSummary } from '@cortex/shared';
 import { listQuestions } from '../api/questions';
@@ -35,9 +35,10 @@ async function loadCandidates(
 /** Área de exercícios: monta uma série de questões por tema, dificuldade e situação (novas, com erro). */
 export function ExercisesPage() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const tracks = useLoad(listTracks, []);
-  const [trackId, setTrackId] = useState('');
-  const [topicId, setTopicId] = useState('');
+  const [trackId, setTrackId] = useState(params.get('trackId') ?? '');
+  const [topicId, setTopicId] = useState(params.get('topicId') ?? '');
   const [difficulty, setDifficulty] = useState('');
   const [scope, setScope] = useState<ExerciseScope>('all');
   const [count, setCount] = useState<number>(10);
@@ -189,7 +190,7 @@ export function ExercisesPage() {
         )}
       </section>
 
-      <AiQuestionGenerator topicId={topicId} />
+      <AiQuestionGenerator topicId={topicId} initialTheme={params.get('tema') ?? ''} />
 
       <section className="stack" aria-labelledby="quick-ex-title">
         <h2 id="quick-ex-title">Treinos prontos</h2>

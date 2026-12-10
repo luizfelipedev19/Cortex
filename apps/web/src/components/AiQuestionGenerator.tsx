@@ -18,10 +18,10 @@ const DIFFS = [
 ] as const;
 
 /** Gera questões com a IA da pessoa, deixa revisar e só então grava no banco. */
-export function AiQuestionGenerator({ topicId }: { topicId: string }) {
+export function AiQuestionGenerator({ topicId, initialTheme = '' }: { topicId: string; initialTheme?: string }) {
   const navigate = useNavigate();
   const ai = useLoad((s) => getAiSettings(s), []);
-  const [theme, setTheme] = useState('');
+  const [theme, setTheme] = useState(initialTheme);
   const [count, setCount] = useState(5);
   const [difficulty, setDifficulty] = useState<(typeof DIFFS)[number][0]>('mixed');
   const [tf, setTf] = useState(false);

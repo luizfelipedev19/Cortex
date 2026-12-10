@@ -1,5 +1,9 @@
 import type {
   AiPlanItem,
+  ApplyRoadmap,
+  ApplyRoadmapResponse,
+  GenerateRoadmap,
+  Roadmap,
   AiSettings,
   GenerateAiPlan,
   GenerateAiPlanResponse,
@@ -16,6 +20,8 @@ export const getAiSettings = (signal?: AbortSignal) => apiFetch<AiSettings>(`${b
 export const saveAiSettings = (body: SaveAiSettings) => apiFetch<AiSettings>(`${base}/ai/settings`, json('PUT', body));
 export const removeAiSettings = () => apiFetch<void>(`${base}/ai/settings`, { method: 'DELETE' });
 export const listAiModels = () => apiFetch<{ models: string[] }>(`${base}/ai/models`);
+export const generateRoadmap = (body: GenerateRoadmap) => apiFetch<Roadmap>(`${base}/ai/roadmap/generate`, json('POST', body));
+export const applyRoadmap = (body: ApplyRoadmap) => apiFetch<ApplyRoadmapResponse>(`${base}/ai/roadmap/apply`, json('POST', body));
 export const testAi = () => apiFetch<{ ok: boolean; message: string }>(`${base}/ai/test`, { method: 'POST' });
 
 export const generateQuestions = (body: GenerateQuestions) =>

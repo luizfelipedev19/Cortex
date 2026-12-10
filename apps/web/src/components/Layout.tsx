@@ -9,6 +9,7 @@ import {
   Brain,
   ChartNoAxesColumn,
   CircleQuestionMark,
+  Compass,
   Dumbbell,
   Hourglass,
   House,
@@ -64,6 +65,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: 'Conteúdo',
     items: [
       { to: '/docs', label: 'Notas', icon: <NotebookText {...ICON} />, alsoActive: ['/notes'] },
+      { to: '/roadmap', label: 'Roadmap IA', icon: <Compass {...ICON} /> },
       { to: '/tracks', label: 'Trilhas', icon: <Route {...ICON} /> },
     ],
   },

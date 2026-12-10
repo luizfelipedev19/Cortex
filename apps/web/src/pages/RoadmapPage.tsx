@@ -1,0 +1,255 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
+import { Compass, Sparkles } from 'lucide-react';
+import { ROADMAP_LEVEL_LABEL, scheduleRoadmap } from '@cortex/shared';
+import type { ApplyRoadmapResponse, GenerateRoadmap, Roadmap } from '@cortex/shared';
+import { applyRoadmap, generateRoadmap, getAiSettings } from '../api/ai';
+import { Loading } from '../components/Loading';
+import { useLoad } from '../hooks/useLoad';
+import { aiErrorText } from '../lib/aiErrors';
+import { dayKey, dayLabel, formatMinutes } from '../lib/calendar';
+
+const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const LEVELS = Object.keys(ROADMAP_LEVEL_LABEL) as (keyof typeof ROADMAP_LEVEL_LABEL)[];
+
+/** Roadmap com IA: a pessoa diz o que quer estudar e o contexto; a IA monta as etapas e o Cortex distribui nos dias. */
+export function RoadmapPage() {
+  const ai = useLoad((s) => getAiSettings(s), []);
+  const [subjects, setSubjects] = useState('');
+  const [context, setContext] = useState('');
+  const [level, setLevel] = useState<GenerateRoadmap['level']>('beginner');
+  const [weeks, setWeeks] = useState(8);
+  const [minutes, setMinutes] = useState(60);
+  const [days, setDays] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [examDate, setExamDate] = useState('');
+  const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
+  const [created, setCreated] = useState<ApplyRoadmapResponse | null>(null);
+  const [busy, setBusy] = useState<'gen' | 'apply' | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const schedule = useMemo(
+    () =>
+      roadmap
+        ? scheduleRoadmap({ stages: roadmap.stages, startDate: dayKey(new Date()), dailyMinutes: minutes, weekdays: days, endBy: examDate || null })
+        : null,
+    [roadmap, minutes, days, examDate],
+  );
+
+  if (ai.loading && !ai.data) return <Loading />;
+
+  async function generate() {
+    setBusy('gen');
+    setError(null);
+    setRoadmap(null);
+    setCreated(null);
+    try {
+      setRoadmap(await generateRoadmap({ subjects, level, weeks, dailyMinutes: minutes, weekdays: days, ...(context.trim() ? { context: context.trim() } : {}) }));
+    } catch (err) {
+      setError(aiErrorText(err));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function apply() {
+    if (!roadmap) return;
+    setBusy('apply');
+    setError(null);
+    try {
+      setCreated(await applyRoadmap({ roadmap, dailyMinutes: minutes, weekdays: days, ...(examDate ? { examDate } : {}) }));
+    } catch (err) {
+      setError(aiErrorText(err));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (created && roadmap) {
+    return (
+      <div className="page stack">
+        <h1>
+          <Compass size={26} strokeWidth={1.75} aria-hidden="true" /> Roadmap criado
+        </h1>
+        <p className="success" role="status">
+          Criamos a trilha “{roadmap.title}”, os temas e {created.planItems} tarefas no cronograma
+          {created.endDate ? `, até ${dayLabel(created.endDate)}` : ''}.
+          {created.truncated && ' Parte do conteúdo não coube antes da data da prova.'}
+        </p>
+        <div className="actions">
+          <Link to="/plan" className="button primary">
+            Ver cronograma
+          </Link>
+          <Link to="/tracks" className="button">
+            Ver trilha
+          </Link>
+        </div>
+        <section className="panel stack" aria-labelledby="prova-title">
+          <h2 id="prova-title">Gerar prova por assunto</h2>
+          <p className="muted">A IA cria questões do assunto, você revisa e treina. Faça isso ao terminar cada etapa.</p>
+          <ul className="quick">
+            {created.subjects.map((s) => (
+              <li key={s.topicId}>
+                <Link to={`/exercises?trackId=${created.trackId}&topicId=${s.topicId}&tema=${encodeURIComponent(s.name)}`}>
+                  <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" />
+                  <span>
+                    {s.name} <small className="muted">· {s.stage}</small>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="page stack">
+      <div className="page-head">
+        <h1>
+          <Compass size={26} strokeWidth={1.75} aria-hidden="true" /> Roadmap com IA
+        </h1>
+      </div>
+
+      {!ai.data?.configured && (
+        <section className="panel stack">
+          <p>Para montar o roadmap, cadastre a sua chave de IA (a da NVIDIA ou a do Gemini é gratuita).</p>
+          <div className="actions">
+            <Link to="/settings#ia" className="button primary">
+              Cadastrar minha chave
+            </Link>
+          </div>
+        </section>
+      )}
+
+      <form
+        className="panel stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void generate();
+        }}
+      >
+        <p className="muted">
+          Diga o que quer estudar e para quê. A IA monta as etapas em ordem, o Cortex distribui nos dias e cria a trilha e o
+          cronograma.
+        </p>
+        <label htmlFor="rm-subjects">O que você quer estudar?</label>
+        <textarea
+          id="rm-subjects"
+          required
+          rows={3}
+          maxLength={600}
+          placeholder={'Arquitetura de sistemas\nLinux\nBack-end com PHP\nInglês'}
+          value={subjects}
+          onChange={(e) => setSubjects(e.target.value)}
+        />
+        <label htmlFor="rm-context">Contexto e objetivo (opcional)</label>
+        <textarea
+          id="rm-context"
+          rows={3}
+          maxLength={1500}
+          placeholder="Ex.: quero conseguir uma vaga de back-end júnior em 6 meses; já sei lógica de programação; inglês só leitura."
+          value={context}
+          onChange={(e) => setContext(e.target.value)}
+        />
+        <div className="filters">
+          <div>
+            <label htmlFor="rm-level">Seu nível</label>
+            <select id="rm-level" value={level} onChange={(e) => setLevel(e.target.value as typeof level)}>
+              {LEVELS.map((l) => (
+                <option key={l} value={l}>
+                  {ROADMAP_LEVEL_LABEL[l]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="rm-weeks">Duração (semanas)</label>
+            <input id="rm-weeks" type="number" min={2} max={26} value={weeks} onChange={(e) => setWeeks(Number(e.target.value))} />
+          </div>
+          <div>
+            <label htmlFor="rm-min">Minutos por dia</label>
+            <input id="rm-min" type="number" min={15} max={720} step={15} value={minutes} onChange={(e) => setMinutes(Number(e.target.value))} />
+          </div>
+          <div>
+            <label htmlFor="rm-exam">Data limite (opcional)</label>
+            <input id="rm-exam" type="date" min={dayKey(new Date())} value={examDate} onChange={(e) => setExamDate(e.target.value)} />
+          </div>
+        </div>
+        <fieldset>
+          <legend>Dias de estudo</legend>
+          <div className="plan-weekdays">
+            {WEEKDAYS.map((w, i) => (
+              <label key={w} className="check">
+                <input
+                  type="checkbox"
+                  checked={days.includes(i)}
+                  onChange={(e) => setDays((p) => (e.target.checked ? [...p, i] : p.filter((d) => d !== i)))}
+                />
+                {w}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="actions">
+          <button
+            type="submit"
+            className="primary lg"
+            disabled={busy !== null || !ai.data?.configured || subjects.trim().length < 2 || days.length === 0 || minutes < 15}
+          >
+            <Sparkles size={18} strokeWidth={1.75} aria-hidden="true" /> {busy === 'gen' ? 'Montando… (pode levar até um minuto)' : 'Gerar roadmap'}
+          </button>
+        </div>
+      </form>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {roadmap && schedule && (
+        <section className="stack" aria-labelledby="rm-result">
+          <h2 id="rm-result">{roadmap.title}</h2>
+          <p className="muted" role="status">
+            {schedule.items.length} tarefas em {schedule.studyDays} dias de estudo ({formatMinutes(schedule.totalMinutes)})
+            {schedule.endDate ? `, terminando em ${dayLabel(schedule.endDate)}` : ''}.
+            {schedule.truncated && ' Nem tudo cabe antes da data limite: aumente os minutos por dia ou a data.'}
+          </p>
+          <ol className="roadmap-stages">
+            {roadmap.stages.map((st, i) => (
+              <li key={i} className="panel stack">
+                <h3>
+                  <span className="roadmap-num">{i + 1}</span> {st.title}
+                </h3>
+                {st.summary && <p className="muted">{st.summary}</p>}
+                {st.subjects.map((su, j) => (
+                  <div key={j} className="stack">
+                    <strong>{su.name}</strong>
+                    <ul className="roadmap-topics">
+                      {su.topics.map((t, k) => (
+                        <li key={k}>
+                          <span>{t.name}</span>
+                          {t.goal && <small className="muted">{t.goal}</small>}
+                          <span className="chip">{formatMinutes(t.minutes)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ol>
+          <div className="actions">
+            <button type="button" className="primary lg" disabled={busy !== null || schedule.items.length === 0} onClick={() => void apply()}>
+              {busy === 'apply' ? 'Criando…' : 'Criar trilha e cronograma'}
+            </button>
+            <button type="button" disabled={busy !== null} onClick={() => void generate()}>
+              Gerar outro
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
