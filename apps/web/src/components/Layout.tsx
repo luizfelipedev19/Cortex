@@ -104,7 +104,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
 const FOCUS_ROUTES: { test: RegExp; title: string; exit: string }[] = [
   { test: /^\/review\/?$/, title: 'Revisão de cards', exit: '/' },
   { test: /^\/questions\/[^/]+\/practice\/?$/, title: 'Prática de questão', exit: '/questions' },
-  { test: /^\/exams\/(?!new\/?$)[^/]+\/?$/, title: 'Simulado', exit: '/exams' },
+  { test: /^\/exams\/(?!(new|ai)\/?$)[^/]+\/?$/, title: 'Simulado', exit: '/exams' },
 ];
 
 const FOCUSABLE =

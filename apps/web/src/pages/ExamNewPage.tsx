@@ -184,6 +184,9 @@ export function ExamNewPage() {
 
   return (
     <div className="page stack">
+      <p className="panel">
+        Quer descrever a prova com as suas palavras? <Link to="/exams/ai">Monte um simulado com IA</Link> (você aprova o plano e as questões antes de salvar).
+      </p>
       <div className="page-head">
         <h1>Novo simulado</h1>
         <Link to="/exams" className="button">

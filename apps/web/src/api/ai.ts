@@ -12,6 +12,8 @@ import type {
   GenerateAiPlan,
   GenerateAiPlanResponse,
   GenerateQuestions,
+  GenerateExamPlan,
+  ExamBlueprint,
   GenerateQuestionsResponse,
   SaveAiSettings,
 } from '@cortex/shared';
@@ -59,6 +61,7 @@ export const chatAboutNote = (noteId: string, messages: NoteChat['messages']) =>
   apiFetch<{ reply: string }>(`${base}/ai/notes/${noteId}/chat`, json('POST', { messages }));
 export const testAi = () => apiFetch<{ ok: boolean; message: string }>(`${base}/ai/test`, { method: 'POST' });
 
+export const generateExamPlan = (body: GenerateExamPlan) => apiFetch<ExamBlueprint>(`${base}/ai/exam/plan`, json('POST', body));
 export const generateQuestions = (body: GenerateQuestions) =>
   apiFetch<GenerateQuestionsResponse>(`${base}/ai/questions/generate`, json('POST', body));
 

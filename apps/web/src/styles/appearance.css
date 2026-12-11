@@ -672,3 +672,27 @@ button.choice[aria-pressed='true'] { background: var(--primary); color: var(--on
 }
 
 .home-main .figure dd { font-size: 1.15rem; white-space: nowrap; }
+
+/* ---- Simulado com IA -------------------------------------------------------- */
+.exam-warn { border-color: var(--warning); background: var(--warning-soft); color: var(--warning-ink); }
+.exam-warn h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+.exam-warn ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.model-advice h2 { margin: 0; }
+.model-advice p { margin: 0; }
+.model-light { border-left: 5px solid var(--warning); }
+.model-strong { border-left: 5px solid var(--success); }
+.model-unknown { border-left: 5px solid var(--line); }
+.sec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.sec-row { display: grid; gap: 0.5rem 0.75rem; align-items: end; padding: 0.8rem 0.9rem; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); grid-template-columns: minmax(0, 1.6fr) 90px minmax(0, 1fr); }
+.sec-row > div:nth-child(4) { grid-column: span 2; }
+.sec-row > button { justify-self: end; }
+.sec-row input, .sec-row select { min-width: 0; width: 100%; }
+.sec-focus { grid-column: 1 / -1; }
+.exam-opts { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.2rem; }
+.exam-opts li[data-correct='true'] { color: var(--success-ink); font-weight: 600; }
+@media (max-width: 760px) {
+  .sec-row { grid-template-columns: 1fr 1fr; }
+}
+
+.mw-steps { min-width: 0; }
+.mw-steps .panel { min-width: 0; }

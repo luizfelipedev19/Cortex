@@ -462,3 +462,50 @@ describe('remover a configuração', () => {
     expect(Number(rows[0]!.n)).toBe(0);
   });
 });
+
+describe('plano de prova com IA', () => {
+  const plan = {
+    title: 'Simulado AWS CLF',
+    durationMin: 90,
+    passPercent: 70,
+    sections: [
+      { name: 'Segurança', count: 20, difficulty: 'medium', kind: 'single', focus: 'IAM e KMS' },
+      { name: 'Cobrança', count: 10, difficulty: 'bogus', kind: 'xyz' },
+      { name: '', count: 5 },
+      'lixo',
+    ],
+    notes: ['Assumi 30 questões'],
+  };
+
+  it('exige login, chave configurada e pedido com tamanho mínimo', async () => {
+    expect((await h.anon('POST', '/ai/exam/plan', { prompt: 'simulado de linux para iniciantes' })).statusCode).toBe(401);
+    await h.api('PUT', '/ai/settings', { ...settings, apiKey: KEY });
+    expect((await h.api('POST', '/ai/exam/plan', { prompt: 'curto' })).statusCode).toBe(400);
+  });
+
+  it('devolve o plano limpo: seções inválidas somem, valores fora do padrão viram padrão', async () => {
+    completeMock.mockResolvedValueOnce(JSON.stringify(plan));
+    const res = await h.api('POST', '/ai/exam/plan', { prompt: 'Simulado de AWS com 30 questões, 90 minutos e nota 70%' });
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json() as { title: string; durationMin: number; passPercent: number; sections: { name: string; count: number; difficulty: string; kind: string; focus?: string }[]; notes?: string[] };
+    expect(body).toMatchObject({ title: 'Simulado AWS CLF', durationMin: 90, passPercent: 70, notes: ['Assumi 30 questões'] });
+    expect(body.sections.map((s) => [s.name, s.count, s.difficulty, s.kind])).toEqual([
+      ['Segurança', 20, 'medium', 'single'],
+      ['Cobrança', 10, 'mixed', 'single'],
+    ]);
+    expect(body.sections[0]!.focus).toBe('IAM e KMS');
+    const prompt = completeMock.mock.calls.at(-1)![2] as string;
+    expect(prompt).toContain('30 questões, 90 minutos');
+  });
+
+  it('total acima de 100 é reduzido de forma proporcional; sem seções válidas dá 502', async () => {
+    completeMock.mockResolvedValueOnce(JSON.stringify({ title: 'Grande', sections: [{ name: 'A', count: 100 }, { name: 'B', count: 100 }] }));
+    const big = (await h.api('POST', '/ai/exam/plan', { prompt: 'prova enorme com muitas questões' })).json() as { sections: { count: number }[]; durationMin: number; passPercent: number };
+    expect(big.sections.reduce((n, s) => n + s.count, 0)).toBeLessThanOrEqual(100);
+    expect(big.passPercent).toBe(70);
+    expect(big.durationMin).toBeGreaterThanOrEqual(5);
+
+    completeMock.mockResolvedValue('{"title":"x","sections":[]}');
+    expect((await h.api('POST', '/ai/exam/plan', { prompt: 'prova sem nenhuma seção válida' })).statusCode).toBe(502);
+  });
+});

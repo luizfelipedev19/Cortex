@@ -11,6 +11,8 @@ import {
   applyRoadmapResponseSchema,
   applyRoadmapSchema,
   generateRoadmapSchema,
+  generateExamPlanSchema,
+  examBlueprintSchema,
   roadmapSchema,
   aiSettingsSchema,
   aiTestResponseSchema,
@@ -64,6 +66,15 @@ export const aiRoutes: FastifyPluginAsyncZod<{ config: Config }> = async (app, {
     '/ai/test',
     { config: heavy, schema: { response: { 200: aiTestResponseSchema, 400: err, 409: err, 502: err, 504: err } } },
     async () => service.test(),
+  );
+
+  app.post(
+    '/ai/exam/plan',
+    {
+      config: heavy,
+      schema: { body: generateExamPlanSchema, response: { 200: examBlueprintSchema, 400: err, 409: err, 502: err, 504: err } },
+    },
+    async (req) => service.generateExamPlan(req.body),
   );
 
   app.post(

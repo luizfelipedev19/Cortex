@@ -18,6 +18,7 @@ export * from './schemas/study-session.js';
 export * from './schemas/plan.js';
 export * from './schemas/engagement.js';
 export * from './schemas/ai.js';
+export * from './schemas/ai-exam.js';
 export * from './schemas/friends.js';
 export * from './schemas/roadmap.js';
 export * from './lib/roadmap.js';

@@ -110,9 +110,14 @@ export function ExamsListPage() {
           <h1>Simulados</h1>
           <p className="muted">Provas cronometradas com nota e revisão do que você errou.</p>
         </div>
-        <Link to={trackId ? `/exams/new?trackId=${trackId}` : '/exams/new'} className="button primary">
-          Novo simulado
-        </Link>
+        <div className="actions">
+          <Link to="/exams/ai" className="button">
+            Simulado com IA
+          </Link>
+          <Link to={trackId ? `/exams/new?trackId=${trackId}` : '/exams/new'} className="button primary">
+            Novo simulado
+          </Link>
+        </div>
       </div>
 
       <div className="toolbar">
