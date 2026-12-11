@@ -12,6 +12,19 @@ export interface AiConfig {
   temperature?: number | null;
 }
 
+interface Quirk {
+  tokensKey: 'max_tokens' | 'max_completion_tokens';
+  noTemperature: boolean;
+}
+const QUIRKS = new Map<string, Quirk>();
+const hostOf = (base: string): string => {
+  try {
+    return new URL(base).hostname;
+  } catch {
+    return '';
+  }
+};
+
 const join = (base: string, path: string) => `${base.replace(/\/+$/, '')}${path}`;
 
 /** Erros do provedor viram códigos nossos: o corpo da resposta nunca vai para o log nem para o cliente. */
@@ -85,29 +98,46 @@ async function callOnce(
   const headers: Record<string, string> = anthropic
     ? { 'x-api-key': cfg.apiKey, 'anthropic-version': '2023-06-01' }
     : { Authorization: `Bearer ${cfg.apiKey}` };
-  const body = anthropic
-    ? { model: cfg.model, max_tokens: maxTokens, temperature: Math.min(1, temperature), system, messages: [{ role: 'user', content: user }] }
-    : {
-        model: cfg.model,
-        max_tokens: maxTokens,
-        temperature,
-        ...extra,
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
-        ],
-      };
+  // Modelos novos da OpenAI (gpt-5.x, o-series) recusam `max_tokens` (querem `max_completion_tokens`) e só aceitam a
+  // temperatura padrão. Cada provedor/modelo é aprendido uma vez pelo erro 400 e lembrado, sem a pessoa configurar nada.
+  const quirkKey = `${cfg.baseUrl}|${cfg.model}`;
+  const quirk = QUIRKS.get(quirkKey) ?? { tokensKey: hostOf(cfg.baseUrl) === 'api.openai.com' ? 'max_completion_tokens' : 'max_tokens', noTemperature: false };
+  const buildBody = () =>
+    anthropic
+      ? { model: cfg.model, max_tokens: maxTokens, temperature: Math.min(1, temperature), system, messages: [{ role: 'user', content: user }] }
+      : {
+          model: cfg.model,
+          [quirk.tokensKey]: maxTokens,
+          ...(quirk.noTemperature ? {} : { temperature }),
+          ...extra,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        };
 
   let res;
-  try {
-    res = await safePostJson(url, headers, body);
-  } catch (e) {
-    if (e instanceof SafeHttpError) {
-      if (e.code === 'blocked_address' || e.code === 'invalid_url') throw new AppError(400, 'ai_invalid_endpoint');
-      if (e.code === 'timeout') throw new AppError(504, 'ai_timeout');
-      if (e.code === 'too_large') throw new AppError(502, 'ai_provider_error');
+  for (let attempt = 0; ; attempt++) {
+    try {
+      res = await safePostJson(url, headers, buildBody());
+    } catch (e) {
+      if (e instanceof SafeHttpError) {
+        if (e.code === 'blocked_address' || e.code === 'invalid_url') throw new AppError(400, 'ai_invalid_endpoint');
+        if (e.code === 'timeout') throw new AppError(504, 'ai_timeout');
+        if (e.code === 'too_large') throw new AppError(502, 'ai_provider_error');
+      }
+      throw new AppError(502, 'ai_unreachable');
     }
-    throw new AppError(502, 'ai_unreachable');
+    if (anthropic || res.status !== 400 || attempt >= 2) break;
+    const reason = res.text.toLowerCase();
+    if (quirk.tokensKey === 'max_tokens' && reason.includes('max_completion_tokens')) {
+      quirk.tokensKey = 'max_completion_tokens';
+    } else if (!quirk.noTemperature && reason.includes('temperature')) {
+      quirk.noTemperature = true;
+    } else {
+      break;
+    }
+    QUIRKS.set(quirkKey, quirk);
   }
   if (res.status < 200 || res.status >= 300) failFromStatus(res.status, res.text, cfg.apiKey);
 
@@ -141,7 +171,9 @@ export async function complete(
 
   let second: Awaited<ReturnType<typeof callOnce>> | null = null;
   try {
-    second = await callOnce(cfg, system, user, maxTokens * 2, temperature, { chat_template_kwargs: { enable_thinking: false } });
+    // OpenAI usa `reasoning_effort`; os demais provedores compatíveis aceitam o `enable_thinking` do template.
+    const lessThinking = hostOf(cfg.baseUrl) === 'api.openai.com' ? { reasoning_effort: 'low' } : { chat_template_kwargs: { enable_thinking: false } };
+    second = await callOnce(cfg, system, user, maxTokens * 2, temperature, lessThinking);
   } catch (e) {
     // O provedor recusou o parâmetro extra: o erro útil continua sendo o da primeira resposta.
     if (!(e instanceof AppError) || e.statusCode === 400 || e.statusCode === 504) throw e;
