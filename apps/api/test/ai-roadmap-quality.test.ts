@@ -49,13 +49,13 @@ describe('tópicos vagos', () => {
 });
 
 describe('vários temas', () => {
-  it('divide por linha (2 a 6) e agrupa o excedente', () => {
+  it('divide por linha (2 a 8) e agrupa o excedente', () => {
     expect(splitThemes('Linux')).toEqual(['Linux']);
     expect(splitThemes('Linux, PHP')).toEqual(['Linux, PHP']);
     expect(splitThemes('A\n\nB\r\nC')).toEqual(['A', 'B', 'C']);
-    const many = splitThemes('1\n2\n3\n4\n5\n6\n7\n8');
-    expect(many).toHaveLength(6);
-    expect(many[5]).toBe('6; 7; 8');
+    const many = splitThemes(Array.from({ length: 10 }, (_, i) => String(i + 1)).join('\n'));
+    expect(many).toHaveLength(8);
+    expect(many[7]).toBe('8; 9; 10');
   });
   it('rótulo curto do tema', () => {
     expect(themeLabel('Banco de dados nível pleno (PostgreSQL e MySQL): modelagem')).toBe('Banco de dados nível pleno');

@@ -7,7 +7,7 @@ describe('summarizeBudget', () => {
   it('calcula as horas e conta um tema por linha (até 6)', () => {
     expect(summarizeBudget({ ...base, subjects: 'Linux' })).toMatchObject({ hours: 40, themes: 1, warning: null });
     expect(summarizeBudget({ ...base, subjects: 'A\nB\nC' }).themes).toBe(3);
-    expect(summarizeBudget({ ...base, subjects: '1\n2\n3\n4\n5\n6\n7\n8' }).themes).toBe(6);
+    expect(summarizeBudget({ ...base, subjects: '1\n2\n3\n4\n5\n6\n7\n8\n9\n10' }).themes).toBe(8);
   });
 
   it('linhas vazias e uma linha só valem um tema', () => {

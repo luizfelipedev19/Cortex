@@ -1,4 +1,5 @@
-import type { Roadmap } from '@cortex/shared';
+import { isLaneTheme } from '@cortex/shared';
+import type { Roadmap, RoadmapPrefs } from '@cortex/shared';
 
 const round5 = (n: number) => Math.round(n / 5) * 5;
 const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -39,9 +40,9 @@ export function countVague(r: Roadmap): number {
   return r.stages.reduce((n, s) => n + s.subjects.reduce((m, u) => m + u.topics.filter((t) => isVagueTopic(t.name)).length, 0), 0);
 }
 
-const MAX_THEME_CALLS = 6;
+export const MAX_THEME_CALLS = 8;
 
-/** Um tema por linha. Com 2 a 6 linhas gera-se um roadmap por tema; fora disso, uma chamada só. */
+/** Um tema por linha. Com 2 a 8 linhas gera-se um roadmap por tema; fora disso, uma chamada só. */
 export function splitThemes(text: string): string[] {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (lines.length < 2) return [text.trim()];
@@ -59,7 +60,7 @@ export function mergeRoadmaps(title: string, parts: { label: string; roadmap: Ro
   return {
     title: title.slice(0, 120),
     stages: parts.flatMap(({ label, roadmap }) =>
-      roadmap.stages.map((s) => ({ ...s, title: (s.title.toLowerCase().includes(label.toLowerCase()) ? s.title : `${label}: ${s.title}`).slice(0, 120) })),
+      roadmap.stages.map((s) => ({ ...s, theme: label.slice(0, 60), title: (s.title.toLowerCase().includes(label.toLowerCase()) ? s.title : `${label}: ${s.title}`).slice(0, 120) })),
     ),
   };
 }
@@ -73,4 +74,40 @@ export function realismNote(budgetMinutes: number, themes: number, level: keyof 
   if (hours / Math.max(1, themes) >= min) return null;
   const shown = Math.round(hours * 10) / 10;
   return `${shown} h no total para ${themes} ${themes === 1 ? 'tema' : 'temas'} é pouco para o escopo (o ideal seria pelo menos ${min * themes} h). Considere mais semanas, mais minutos por dia ou menos temas.`;
+}
+
+const clampInt = (v: unknown, min: number, max: number): number | null => {
+  const n = Math.round(Number(v));
+  return Number.isFinite(n) && v !== null && v !== '' ? Math.min(max, Math.max(min, n)) : null;
+};
+
+/**
+ * Limpa as preferências de agenda (entendidas do texto ou vindas da tela): o tema do bloco diário precisa ser um dos
+ * temas listados (usa o nome canônico dele); números ficam nos limites; o resto que não for claro vira "não pedido".
+ */
+export function normalizePrefs(raw: unknown, labels: string[]): RoadmapPrefs {
+  const o = typeof raw === 'object' && raw !== null && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const out: RoadmapPrefs = {};
+  const lane = typeof o.lane === 'object' && o.lane !== null ? (o.lane as Record<string, unknown>) : null;
+  if (lane && typeof lane.theme === 'string') {
+    const label = labels.find((l) => isLaneTheme(l, lane.theme as string));
+    if (label) out.lane = { theme: label.slice(0, 60), minutesPerDay: clampInt(lane.minutesPerDay, 10, 180) ?? 20 };
+  }
+  const max = clampInt(o.maxThemesPerWeek, 1, 8);
+  if (max !== null) out.maxThemesPerWeek = max;
+  const review = clampInt(o.reviewEveryWeeks, 2, 12);
+  if (review !== null) out.reviewEveryWeeks = review;
+  if (o.weeklyDeliverable === true) out.weeklyDeliverable = true;
+  return out;
+}
+
+/** Frase curta com o que foi entendido, para a pessoa conferir. */
+export function prefsNote(p: RoadmapPrefs): string | null {
+  const parts = [
+    p.lane && `bloco diário de ${p.lane.theme} (${p.lane.minutesPerDay} min por dia)`,
+    p.maxThemesPerWeek && `no máximo ${p.maxThemesPerWeek} ${p.maxThemesPerWeek === 1 ? 'tema' : 'temas'} por semana`,
+    p.reviewEveryWeeks && `semana de revisão e simulado a cada ${p.reviewEveryWeeks} semanas`,
+    p.weeklyDeliverable && 'entregável prático toda semana',
+  ].filter(Boolean);
+  return parts.length ? `Entendi do seu texto: ${parts.join('; ')}. Confira em "Como o cronograma será montado".` : null;
 }

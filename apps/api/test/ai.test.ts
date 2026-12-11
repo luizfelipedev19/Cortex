@@ -277,7 +277,7 @@ describe('cronograma com IA', () => {
 });
 
 describe('roadmap com IA', () => {
-  const req = { subjects: 'Linux, PHP', context: 'quero ser back-end', level: 'beginner', weeks: 2, dailyMinutes: 30, weekdays: [1, 2, 3, 4, 5] };
+  const req = { subjects: 'Linux, PHP', context: 'quero ser back-end', level: 'beginner', weeks: 2, dailyMinutes: 45, weekdays: [1, 2, 3, 4, 5] };
   const raw = {
     title: 'Back-end do zero',
     stages: [
@@ -301,7 +301,7 @@ describe('roadmap com IA', () => {
     const prompt = completeMock.mock.calls[0]![2] as string;
     expect(prompt).toContain('Linux, PHP');
     expect(prompt).toContain('quero ser back-end');
-    expect(prompt).toContain('300'); // 2 semanas × 5 dias × 30 min
+    expect(prompt).toContain('300'); // 2 semanas × 5 dias × 45 min, menos revisões semanais, provas de etapa
   });
 
   it('resposta sem etapas aproveitáveis dá erro', async () => {
@@ -321,6 +321,53 @@ describe('roadmap com IA', () => {
     expect(body.notes?.some((n) => n.includes('pouco'))).toBe(true);
     const prompts = completeMock.mock.calls.map((c) => c[2] as string);
     expect(prompts[0]).toContain('NÃO inclua aqui): PHP');
+  });
+
+  it('entende as preferências do texto: bloco diário, orçamento por tema e etapas com o tema', async () => {
+    const part = (stage: string, topic: string, minutes: number) => JSON.stringify({ title: 'x', stages: [{ title: stage, subjects: [{ name: 'S', topics: [{ name: topic, minutes }] }] }] });
+    const prefsJson = JSON.stringify({ lane: { theme: 'Inglês', minutesPerDay: 20 }, maxThemesPerWeek: 2, reviewEveryWeeks: 4, weeklyDeliverable: true });
+    completeMock.mockImplementation(async (...a: unknown[]) => {
+      const sys = String(a[1]);
+      const user = String(a[2]);
+      if (sys.includes('preferências de agenda')) return prefsJson;
+      if (user.includes('Assuntos que a pessoa quer estudar: Inglês')) return part('Leitura', 'Docs em inglês', 100);
+      return part('Base', user.includes('PHP') ? 'PHP moderno' : 'Hexagonal', 100);
+    });
+    const res = await h.api('POST', '/ai/roadmap/generate', {
+      subjects: 'Arquitetura de software\nBack-end PHP\nInglês técnico',
+      context: 'Quero inglês todo dia, 20 minutos. No máximo 2 temas por semana, entregável toda semana e revisão a cada 4 semanas.',
+      level: 'intermediate',
+      weeks: 16,
+      dailyMinutes: 90,
+      weekdays: [1, 2, 3, 4, 5],
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const body = res.json() as { prefs: Record<string, unknown>; stages: { title: string; theme?: string }[]; notes?: string[] };
+    expect(body.prefs).toEqual({ lane: { theme: 'Inglês técnico', minutesPerDay: 20 }, maxThemesPerWeek: 2, reviewEveryWeeks: 4, weeklyDeliverable: true });
+    expect(body.stages.map((s) => s.theme)).toEqual(['Arquitetura de software', 'Back-end PHP', 'Inglês técnico']);
+    expect(body.notes?.some((n) => n.startsWith('Entendi do seu texto'))).toBe(true);
+    expect(body.notes?.some((n) => n.includes('4 são de revisão'))).toBe(true);
+
+    // Orçamento: inglês = 20 min × 5 dias × 16 semanas = 1600; os outros dois dividem o resto, já sem revisões e entregáveis.
+    const prompts = completeMock.mock.calls.map((c) => String(c[2]));
+    const eng = prompts.find((p) => p.includes('Assuntos que a pessoa quer estudar: Inglês'))!;
+    expect(eng).toContain('BLOCO DIÁRIO de 20 min');
+    expect(eng).toContain('cerca de 1600 minutos');
+    const php = prompts.find((p) => p.includes('Assuntos que a pessoa quer estudar: Back-end PHP'))!;
+    expect(php).not.toContain('BLOCO DIÁRIO');
+    const m = /cerca de (\d+) minutos/.exec(php)!;
+    // 70 min × 5 dias × 12 semanas − (30 + 45) × 12 − 45 × 2 × 2 = 3120 → 1560 por tema (cada tema é ajustado a ±20%)
+    expect(Number(m[1])).toBe(1560);
+  });
+
+  it('prefs enviadas pela tela valem como estão, sem chamar a IA para entender o texto', async () => {
+    const part = JSON.stringify({ title: 'x', stages: [{ title: 'E', subjects: [{ name: 'S', topics: [{ name: 'T', minutes: 60 }] }] }] });
+    completeMock.mockReset();
+    completeMock.mockResolvedValue(part);
+    const res = await h.api('POST', '/ai/roadmap/generate', { ...req, subjects: 'Linux', context: 'Quero estudar com muita calma e sempre com revisão a cada 4 semanas, por favor.', prefs: { weeklyDeliverable: true } });
+    expect(res.statusCode, res.body).toBe(200);
+    expect((res.json() as { prefs: unknown }).prefs).toEqual({ weeklyDeliverable: true });
+    expect(completeMock).toHaveBeenCalledTimes(1); // só o roadmap
   });
 
   it('aplicar cria trilha, temas em árvore e o cronograma diário', async () => {

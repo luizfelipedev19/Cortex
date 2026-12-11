@@ -1,12 +1,12 @@
 export type Level = 'beginner' | 'intermediate' | 'advanced';
 
 const MIN_HOURS_PER_THEME: Record<Level, number> = { beginner: 8, intermediate: 10, advanced: 12 };
-const MAX_THEME_CALLS = 6;
+const MAX_THEME_CALLS = 8;
 
 export interface BudgetSummary {
   /** Horas de estudo no total (semanas × dias × minutos). */
   hours: number;
-  /** Temas (uma linha cada, no máximo 6): cada um vira uma chamada de IA. */
+  /** Temas (uma linha cada, no máximo 8): cada um vira uma chamada de IA. */
   themes: number;
   /** Aviso quando o tempo é curto para o escopo; null se estiver bom. */
   warning: string | null;

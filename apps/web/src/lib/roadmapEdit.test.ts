@@ -46,8 +46,8 @@ describe('edição do roadmap', () => {
 
   it('adiciona tópico até o limite', () => {
     let r = base();
-    for (let i = 0; i < 20; i++) r = addTopic(r, 1, 0);
-    expect(r.stages[1]!.subjects[0]!.topics).toHaveLength(15);
+    for (let i = 0; i < 60; i++) r = addTopic(r, 1, 0);
+    expect(r.stages[1]!.subjects[0]!.topics).toHaveLength(40);
   });
 
   it('valida nomes vazios', () => {

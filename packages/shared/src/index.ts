@@ -22,6 +22,7 @@ export * from './schemas/ai-exam.js';
 export * from './schemas/friends.js';
 export * from './schemas/roadmap.js';
 export * from './lib/roadmap.js';
+export * from './lib/roadmap-budget.js';
 export * from './lib/reschedule.js';
 export * from './lib/diagnosis.js';
 export * from './schemas/diagnosis.js';

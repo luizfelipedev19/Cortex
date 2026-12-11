@@ -18,6 +18,63 @@ const WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const LEVELS = Object.keys(ROADMAP_LEVEL_LABEL) as (keyof typeof ROADMAP_LEVEL_LABEL)[];
 
 /** Roadmap com IA: a pessoa diz o que quer estudar e o contexto; a IA monta as etapas e o Cortexo distribui nos dias. */
+/** Como o cronograma será montado: o que a IA entendeu do seu texto, editável. A prévia abaixo se atualiza na hora. */
+function PrefsPanel({ roadmap, onChange }: { roadmap: Roadmap; onChange: (r: Roadmap) => void }) {
+  const prefs = roadmap.prefs ?? {};
+  const themes = [...new Set(roadmap.stages.map((s) => s.theme).filter((x): x is string => Boolean(x)))];
+  const set = (p: Partial<NonNullable<Roadmap['prefs']>>) => onChange({ ...roadmap, prefs: { ...prefs, ...p } });
+  const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.floor(Number(v)) || 0) || null);
+  return (
+    <section className="panel stack" aria-labelledby="prefs-h">
+      <h2 id="prefs-h">Como o cronograma será montado</h2>
+      <p className="muted">É o que o Cortexo entendeu do seu texto. Ajuste se preferir; a prévia abaixo muda na hora.</p>
+      <div className="mw-fields">
+        <div>
+          <label htmlFor="pf-lane">Bloco diário em paralelo</label>
+          <select
+            id="pf-lane"
+            value={prefs.lane?.theme ?? ''}
+            disabled={themes.length < 2}
+            onChange={(e) => set({ lane: e.target.value ? { theme: e.target.value, minutesPerDay: prefs.lane?.minutesPerDay ?? 20 } : null })}
+          >
+            <option value="">Nenhum (um tema depois do outro)</option>
+            {themes.map((th) => (
+              <option key={th} value={th}>
+                {th}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="pf-lane-min">Minutos por dia desse bloco</label>
+          <input
+            id="pf-lane-min"
+            type="number"
+            min={10}
+            max={180}
+            step={5}
+            disabled={!prefs.lane}
+            value={prefs.lane?.minutesPerDay ?? 20}
+            onChange={(e) => prefs.lane && set({ lane: { ...prefs.lane, minutesPerDay: Math.min(180, Math.max(10, Number(e.target.value) || 20)) } })}
+          />
+        </div>
+        <div>
+          <label htmlFor="pf-max">Máximo de temas por semana</label>
+          <input id="pf-max" type="number" min={1} max={8} placeholder="sem limite" value={prefs.maxThemesPerWeek ?? ''} onChange={(e) => set({ maxThemesPerWeek: num(e.target.value) })} />
+        </div>
+        <div>
+          <label htmlFor="pf-rev">Semana de revisão a cada (semanas)</label>
+          <input id="pf-rev" type="number" min={2} max={12} placeholder="nenhuma" value={prefs.reviewEveryWeeks ?? ''} onChange={(e) => set({ reviewEveryWeeks: num(e.target.value) })} />
+        </div>
+      </div>
+      <label className="check">
+        <input type="checkbox" checked={Boolean(prefs.weeklyDeliverable)} onChange={(e) => set({ weeklyDeliverable: e.target.checked })} />
+        Entregável prático no último dia de estudo de cada semana
+      </label>
+    </section>
+  );
+}
+
 export function RoadmapPage() {
   const ai = useLoad((s) => getAiSettings(s), []);
   const [subjects, setSubjects] = useState('');
@@ -43,7 +100,7 @@ export function RoadmapPage() {
   const schedule = useMemo(
     () =>
       roadmap
-        ? scheduleRoadmap({ stages: roadmap.stages, startDate: dayKey(new Date()), dailyMinutes: minutes, weekdays: days, endBy: examDate || null, ...(skipHolidays ? { skipDates: holidaySet(dayKey(new Date())) } : {}) })
+        ? scheduleRoadmap({ stages: roadmap.stages, startDate: dayKey(new Date()), dailyMinutes: minutes, weekdays: days, endBy: examDate || null, prefs: roadmap.prefs, ...(skipHolidays ? { skipDates: holidaySet(dayKey(new Date())) } : {}) })
         : null,
     [roadmap, minutes, days, examDate, skipHolidays],
   );
@@ -167,7 +224,7 @@ export function RoadmapPage() {
                 onChange={(e) => setSubjects(e.target.value)}
               />
               <small className={subjects.length > 2700 ? 'field-warn' : 'muted'}>
-                {subjects.length}/3000 caracteres. Com 2 a 6 linhas, cada tema é montado em separado, o que deixa o roadmap mais completo.
+                {subjects.length}/3000 caracteres. Com 2 a 8 linhas, cada tema é montado em separado, o que deixa o roadmap mais completo.
               </small>
             </div>
           </section>
@@ -274,7 +331,7 @@ export function RoadmapPage() {
             </p>
           )}
           <hr />
-          <p className="muted">Você poderá renomear, reordenar, remover e acrescentar tópicos antes de criar a trilha e o cronograma.</p>
+          <p className="muted">Se o seu texto pedir bloco diário de um tema, limite de temas por semana, revisão periódica ou entregável semanal, o Cortexo entende e mostra aqui antes de criar. Você pode renomear, reordenar, remover e acrescentar tópicos.</p>
           {error && (
             <p className="error" role="alert">
               {error}
@@ -304,6 +361,7 @@ export function RoadmapPage() {
               {n}
             </p>
           ))}
+          <PrefsPanel roadmap={roadmap} onChange={edit} />
           <p className="muted">Ajuste o que quiser antes de criar: renomeie, mude o tempo, reordene, remova ou adicione tópicos.</p>
           <ol className="roadmap-stages">
             {roadmap.stages.map((st, i) => (
