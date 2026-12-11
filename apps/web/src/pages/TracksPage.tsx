@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import type { FormEvent } from 'react';
 import { validateScale } from '@cortex/shared';
 import type { Domain, Topic, Track } from '@cortex/shared';
@@ -54,18 +54,21 @@ export function TracksPage() {
   }
 
   return (
-    <div className="page">
-      <h1>Trilhas</h1>
-      <form className="inline-form" onSubmit={(e) => void onCreate(e)}>
+    <div className="page page-wide stack">
+      <header className="plan-head">
+        <div>
+          <h1>Trilhas de estudo</h1>
+          <p className="muted">Uma trilha é o que você está estudando: uma certificação, um concurso, uma matéria. Ela organiza temas, prova e cronograma.</p>
+        </div>
+        <Link to="/metodo" className="button">
+          Montar com o assistente
+        </Link>
+      </header>
+
+      <form className="panel inline-form" hidden={Boolean(selected)} onSubmit={(e) => void onCreate(e)}>
         <div className="grow">
           <label htmlFor="new-track">Nova trilha</label>
-          <input
-            id="new-track"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            maxLength={200}
-            required
-          />
+          <input id="new-track" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} placeholder="Ex.: AWS Cloud Practitioner" required />
         </div>
         <button type="submit" className="primary" disabled={busy}>
           Criar
@@ -76,9 +79,7 @@ export function TracksPage() {
           {formError}
         </p>
       )}
-      {loading && !data && (
-        <Loading />
-      )}
+      {loading && !data && <Loading />}
       {error !== null && (
         <p className="error" role="alert">
           {errorText(error)}
@@ -86,44 +87,97 @@ export function TracksPage() {
       )}
       {created && (
         <p className="success" role="status">
-          Trilha “{created}” criada. Clique nela na lista para configurar a prova, os domínios e os temas.
+          Trilha “{created}” criada. Abra-a na lista para configurar a prova, os domínios e os temas.
         </p>
       )}
       {data && tracks.length === 0 && (
         <EmptyState title="Nenhuma trilha ainda" mood="sleepy">
-          Uma trilha é o que você está estudando (uma certificação, um concurso, uma matéria). Crie a primeira acima.
+          Crie a primeira acima, ou use o assistente para montar trilha, meta e rotina de uma vez.
         </EmptyState>
       )}
-      {tracks.length > 0 && (
-        <div className="split">
-          <nav aria-label="Trilhas">
-            <ul className="list">
-              {tracks.map((t) => (
-                <li key={t.id}>
+
+      {tracks.length > 0 && !selected && (
+        <ul className="track-grid">
+          {tracks.map((t) => {
+            const left = daysUntil(t.examDate);
+            return (
+              <li key={t.id} className="track-card">
+                <h2>{t.name}</h2>
+                {t.description && <p className="muted track-desc">{t.description}</p>}
+                <div className="track-meta">
+                  {t.examDate ? (
+                    <span className={`pill${left !== null && left < 0 ? ' warn' : ''}`}>
+                      {left === null ? t.examDate : left < 0 ? 'Prova já passou' : left === 0 ? 'Prova hoje' : `Prova em ${left} ${left === 1 ? 'dia' : 'dias'}`}
+                    </span>
+                  ) : (
+                    <span className="pill">Sem data de prova</span>
+                  )}
+                  {t.domains.length > 0 && <span className="pill">{t.domains.length} {t.domains.length === 1 ? 'domínio' : 'domínios'}</span>}
+                </div>
+                <div className="track-actions">
                   <button
                     type="button"
-                    className={t.id === selected?.id ? 'list-item active' : 'list-item'}
-                    aria-current={t.id === selected?.id}
+                    className="primary sm"
                     onClick={() => {
                       setCreated(null);
                       setSelectedId(t.id);
                     }}
                   >
+                    Abrir
+                  </button>
+                  <Link to={`/progress?trackId=${t.id}`} className="button sm">
+                    Progresso
+                  </Link>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {selected && (
+        <>
+          <div className="toolbar">
+            <button type="button" onClick={() => setSelectedId(null)}>
+              ← Todas as trilhas
+            </button>
+            {tracks.length > 1 && tracks.length <= 4 && (
+              <div className="opts" role="group" aria-label="Trocar de trilha">
+                {tracks.map((t) => (
+                  <button key={t.id} type="button" className="opt-btn" aria-pressed={t.id === selected.id} onClick={() => setSelectedId(t.id)}>
                     {t.name}
                   </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          {selected ? (
-            <TrackDetail key={selected.id} track={selected} onChanged={reload} />
-          ) : (
-            <p className="muted track-placeholder">Escolha uma trilha na lista para ver e editar os detalhes.</p>
-          )}
-        </div>
+                ))}
+              </div>
+            )}
+            {tracks.length > 4 && (
+              <div className="toolbar-end">
+                <label htmlFor="track-switch" className="sr-only">
+                  Trocar de trilha
+                </label>
+                <select id="track-switch" value={selected.id} onChange={(e) => setSelectedId(e.target.value)}>
+                  {tracks.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+          <TrackDetail key={selected.id} track={selected} onChanged={reload} />
+        </>
       )}
     </div>
   );
+}
+
+/** Dias até a data (AAAA-MM-DD); negativo se já passou; null sem data. */
+function daysUntil(date: string | null | undefined): number | null {
+  if (!date) return null;
+  const today = new Date();
+  const base = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return Math.round((Date.parse(`${date}T00:00:00Z`) - base) / 86_400_000);
 }
 
 function TrackDetail({ track, onChanged }: { track: Track; onChanged: () => void }) {
@@ -271,8 +325,10 @@ function ExamConfigSection({ track, onChanged }: { track: Track; onChanged: () =
   }
 
   return (
-    <section className="subsection" aria-labelledby="exam-cfg-h">
-      <h2 id="exam-cfg-h">Prova e simulados</h2>
+    <details className="subsection track-sec" open>
+      <summary>
+        <h2 id="exam-cfg-h">Prova e simulados</h2>
+      </summary>
       <form className="exam-config" onSubmit={(e) => void onSave(e)} noValidate>
         <div>
           <label htmlFor="cfg-date">Data da prova</label>
@@ -324,7 +380,7 @@ function ExamConfigSection({ track, onChanged }: { track: Track; onChanged: () =
           Configuração da prova salva.
         </p>
       )}
-    </section>
+    </details>
   );
 }
 
@@ -355,8 +411,10 @@ function DomainsSection({ track, onChanged }: { track: Track; onChanged: () => v
   }
 
   return (
-    <section className="subsection" aria-labelledby="domains-h">
-      <h2 id="domains-h">Domínios</h2>
+    <details className="subsection track-sec" open>
+      <summary>
+        <h2 id="domains-h">Domínios</h2>
+      </summary>
       {track.domains.length > 0 && track.weightTotal !== 100 && (
         <p className="warning" role="status">
           A soma dos pesos é {track.weightTotal}%, e não 100%.
@@ -398,7 +456,7 @@ function DomainsSection({ track, onChanged }: { track: Track; onChanged: () => v
           {error}
         </p>
       )}
-    </section>
+    </details>
   );
 }
 
@@ -480,8 +538,10 @@ function TopicsSection({ track }: { track: Track }) {
   }
 
   return (
-    <section className="subsection" aria-labelledby="topics-h">
-      <h2 id="topics-h">Temas</h2>
+    <details className="subsection track-sec" open>
+      <summary>
+        <h2 id="topics-h">Temas</h2>
+      </summary>
       {loading && !data && (
         <p className="status" role="status">
           Carregando temas…
@@ -534,7 +594,7 @@ function TopicsSection({ track }: { track: Track }) {
           {actionError}
         </p>
       )}
-    </section>
+    </details>
   );
 }
 

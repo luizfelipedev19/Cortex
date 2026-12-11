@@ -734,3 +734,17 @@ button.choice[aria-pressed='true'] { background: var(--primary); color: var(--on
 .rm-subjects a:hover { border-color: var(--primary); }
 .rm-subjects a > svg { flex: none; color: var(--primary); }
 .rm-subjects a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Trilhas --------------------------------------------------------------------- */
+.track-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.track-card { display: flex; flex-direction: column; gap: 0.6rem; padding: 1.1rem 1.2rem; border-radius: var(--radius-lg); border: 1px solid var(--line); background: var(--surface); }
+.track-card h2 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.track-desc { margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.track-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.track-actions { display: flex; gap: 0.5rem; margin-top: auto; padding-top: 0.4rem; }
+.pill.warn { background: var(--warning-soft); color: var(--warning-ink); }
+.track-sec > summary { cursor: pointer; list-style: none; }
+.track-sec > summary::-webkit-details-marker { display: none; }
+.track-sec > summary h2 { display: inline; margin: 0; }
+.track-sec > summary::before { content: '▸'; display: inline-block; width: 1.1rem; color: var(--ink-2); }
+.track-sec[open] > summary::before { content: '▾'; }
