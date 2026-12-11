@@ -154,39 +154,84 @@ export function RoadmapPage() {
   }
 
   if (created && roadmap) {
+    // Assuntos agrupados pelo tema da etapa a que pertencem (o servidor devolve só o título da etapa).
+    const themeOfStage = new Map(roadmap.stages.map((st) => [st.title, st.theme ?? 'Geral']));
+    const groups = new Map<string, typeof created.subjects>();
+    for (const s of created.subjects) {
+      const th = themeOfStage.get(s.stage) ?? 'Geral';
+      groups.set(th, [...(groups.get(th) ?? []), s]);
+    }
+    const mins = roadmap.stages.reduce((n, st) => n + st.subjects.reduce((m, su) => m + su.topics.reduce((k, tp) => k + tp.minutes, 0), 0), 0);
     return (
-      <div className="page stack">
-        <h1>
-          <Compass size={26} strokeWidth={1.75} aria-hidden="true" /> Roadmap criado
-        </h1>
-        <p className="success" role="status">
-          Criamos a trilha “{roadmap.title}”, os temas e {created.planItems} tarefas no cronograma
-          {created.endDate ? `, até ${dayLabel(created.endDate)}` : ''}.
-          {created.truncated && ' Parte do conteúdo não coube antes da data da prova.'}
-        </p>
-        <div className="actions">
-          <Link to="/plan" className="button primary">
-            Ver cronograma
-          </Link>
-          <Link to="/tracks" className="button">
-            Ver trilha
-          </Link>
-        </div>
-        <section className="panel stack" aria-labelledby="prova-title">
-          <h2 id="prova-title">Gerar prova por assunto</h2>
-          <p className="muted">A IA cria questões do assunto, você revisa e treina. Faça isso ao terminar cada etapa.</p>
-          <ul className="quick">
-            {created.subjects.map((s) => (
-              <li key={s.topicId}>
-                <Link to={`/exercises?trackId=${created.trackId}&topicId=${s.topicId}&tema=${encodeURIComponent(s.name)}`}>
-                  <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" />
-                  <span>
-                    {s.name} <small className="muted">· {s.stage}</small>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+      <div className="page page-wide stack">
+        <header className="mw-head">
+          <Mascot size={84} mood="cheer" />
+          <div>
+            <h1>
+              <Compass size={26} strokeWidth={1.75} aria-hidden="true" /> Roadmap criado
+            </h1>
+            <p className="muted">A trilha, os temas e o cronograma já estão no ar.</p>
+          </div>
+        </header>
+
+        <section className="panel stack" aria-label="Resumo">
+          <h2 className="rm-created-title">{roadmap.title}</h2>
+          <dl className="rm-stats" role="status">
+            <div>
+              <dt>Tarefas no cronograma</dt>
+              <dd>{created.planItems}</dd>
+            </div>
+            <div>
+              <dt>Carga de conteúdo</dt>
+              <dd>{formatMinutes(mins)}</dd>
+            </div>
+            <div>
+              <dt>Termina em</dt>
+              <dd>{created.endDate ? dayLabel(created.endDate) : '—'}</dd>
+            </div>
+            <div>
+              <dt>Temas</dt>
+              <dd>{groups.size}</dd>
+            </div>
+          </dl>
+          {created.truncated && (
+            <p className="field-warn" role="alert">
+              Parte do conteúdo não coube antes da data da prova.
+            </p>
+          )}
+          <div className="actions">
+            <Link to="/plan" className="button primary">
+              Ver cronograma
+            </Link>
+            <Link to="/tracks" className="button">
+              Ver trilha
+            </Link>
+            <Link to="/exams/ai" className="button">
+              Simulado com IA
+            </Link>
+          </div>
+        </section>
+
+        <section className="stack" aria-labelledby="prova-title">
+          <h2 id="prova-title">Gerar questões por assunto</h2>
+          <p className="muted">A IA cria questões do assunto; você revisa e treina. Boa hora para fazer isso ao terminar cada etapa.</p>
+          {[...groups].map(([theme, subs], gi) => (
+            <details key={theme} className="panel rm-theme" open={gi === 0}>
+              <summary>
+                <strong>{theme}</strong> <span className="muted">· {subs.length} {subs.length === 1 ? 'assunto' : 'assuntos'}</span>
+              </summary>
+              <ul className="rm-subjects">
+                {subs.map((s) => (
+                  <li key={s.topicId}>
+                    <Link to={`/exercises?trackId=${created.trackId}&topicId=${s.topicId}&tema=${encodeURIComponent(s.name)}`} title={s.stage}>
+                      <Sparkles size={16} strokeWidth={1.75} aria-hidden="true" />
+                      <span>{s.name}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ))}
         </section>
       </div>
     );
