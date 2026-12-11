@@ -119,7 +119,8 @@ async function callOnce(
   let res;
   for (let attempt = 0; ; attempt++) {
     try {
-      res = await safePostJson(url, headers, buildBody());
+      // Modelos grandes e de raciocínio levam minutos para escrever várias questões: prazo de 3 min por chamada.
+      res = await safePostJson(url, headers, buildBody(), { timeoutMs: 180_000 });
     } catch (e) {
       if (e instanceof SafeHttpError) {
         if (e.code === 'blocked_address' || e.code === 'invalid_url') throw new AppError(400, 'ai_invalid_endpoint');

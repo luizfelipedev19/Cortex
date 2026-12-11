@@ -4,18 +4,18 @@ import { modelAdvice } from './aiModels';
 import { EXAM_PROMPT_EXAMPLES } from './examPrompts';
 
 describe('estimateExamCost', () => {
-  it('conta chamadas em lotes de 10 por seção', () => {
+  it('conta chamadas em lotes de 5 por seção', () => {
     const e = estimateExamCost([20, 10, 5]);
     expect(e.questions).toBe(35);
-    expect(e.calls).toBe(2 + 1 + 1);
+    expect(e.calls).toBe(4 + 2 + 1);
     expect(e.outputTokens).toBe(35 * 420);
     expect(e.usd).toBeNull();
   });
 
   it('calcula o valor quando os preços foram informados', () => {
     const e = estimateExamCost([10], { inPerM: 2, outPerM: 10 });
-    // 1 chamada: 1500 tokens de entrada e 4200 de saída
-    expect(e.usd).toBeCloseTo((1500 / 1e6) * 2 + (4200 / 1e6) * 10, 6);
+    // 2 chamadas: 3000 tokens de entrada e 4200 de saída
+    expect(e.usd).toBeCloseTo((3000 / 1e6) * 2 + (4200 / 1e6) * 10, 6);
   });
 
   it('ignora quantidades inválidas e formata os números', () => {

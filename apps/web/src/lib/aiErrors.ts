@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
   ai_bad_request: 'O provedor recusou o pedido. Confira o modelo e o endereço.',
   ai_provider_error: 'O provedor de IA está com problema agora. Tente de novo em instantes.',
   ai_unreachable: 'Não foi possível falar com o provedor. Confira o endereço e tente de novo.',
-  ai_timeout: 'O provedor demorou demais para responder. Tente de novo ou use um modelo mais rápido.',
+  ai_timeout: 'O provedor demorou mais de 3 minutos para responder. Tente de novo (as questões já geradas ficam na tela), gere menos por vez ou use um modelo mais rápido.',
   ai_reasoning_cut: 'O modelo gastou todo o limite raciocinando e não respondeu. Escolha outro modelo (de preferência um “instruct” sem raciocínio) em Configurações.',
   ai_bad_response: 'A IA respondeu em um formato inesperado. Tente de novo (às vezes outro modelo ajuda).',
   ai_invalid_endpoint: 'Esse endereço não é permitido. Use o endereço HTTPS público do provedor.',

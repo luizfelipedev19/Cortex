@@ -14,7 +14,8 @@ import { saveQueue } from '../lib/trainQueue';
 type Draft = CreateQuestion & { _on: boolean; _show: boolean };
 
 /** Cada pedido à IA gera até 10 questões (cabe no tempo e no limite do modelo); quantidades maiores viram vários pedidos. */
-const BATCH = 10;
+// Lotes pequenos: cada chamada termina antes do prazo do provedor, mesmo com modelos lentos ou de raciocínio.
+const BATCH = 5;
 const MAX_AI = 50;
 const QUICK = [5, 10, 20, 30] as const;
 

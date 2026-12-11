@@ -1,5 +1,5 @@
 /** Quantas questões a IA gera por chamada (o limite do servidor). */
-export const QUESTIONS_PER_CALL = 10;
+export const QUESTIONS_PER_CALL = 5;
 /** Tokens aproximados: enunciado + 4 alternativas + explicação por alternativa. */
 const OUT_PER_QUESTION = 420;
 /** Instruções + pedido + lista de enunciados já gerados, por chamada. */
