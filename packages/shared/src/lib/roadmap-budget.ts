@@ -39,7 +39,7 @@ export function planBudget(i: BudgetInput): BudgetPlan {
   const overhead =
     REVIEW_MINUTES * contentWeeks + // revisão da semana
     (prefs.weeklyDeliverable ? DELIVERABLE_MINUTES * contentWeeks : 0) +
-    MOCK_MINUTES * 2 * Math.max(1, i.mainThemes); // ~2 etapas por tema, uma prova cada
+    (reviewEvery ? 0 : MOCK_MINUTES * 2 * Math.max(1, i.mainThemes)); // ~2 etapas por tema, uma prova cada (sem semanas de revisão)
   return {
     laneMinutesPerDay: laneMin,
     laneMinutes: laneMin * days * i.weeks,

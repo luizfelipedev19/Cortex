@@ -5,7 +5,8 @@ import type { Harness, TestUser } from './helpers/session.js';
 let h: Harness;
 let b: TestUser;
 
-const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+// O servidor usa o dia local da conta (padrão America/Sao_Paulo): o teste usa o mesmo, senão erra perto da meia-noite UTC.
+const day = (offset: number) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(Date.now() + offset * 86_400_000));
 const mk = async (u: TestUser, trackId: string, date: string, title: string, minutes = 30) =>
   h.prisma.planItem.create({ data: { userId: u.id, trackId, date: new Date(`${date}T00:00:00.000Z`), kind: 'study', title, minutes } });
 const plan = async (u: { api: Harness['api'] }, from: string, to: string) =>

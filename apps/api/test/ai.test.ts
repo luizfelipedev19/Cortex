@@ -356,8 +356,11 @@ describe('roadmap com IA', () => {
     const php = prompts.find((p) => p.includes('Assuntos que a pessoa quer estudar: Back-end PHP'))!;
     expect(php).not.toContain('BLOCO DIÁRIO');
     const m = /cerca de (\d+) minutos/.exec(php)!;
-    // 70 min × 5 dias × 12 semanas − (30 + 45) × 12 − 45 × 2 × 2 = 3120 → 1560 por tema (cada tema é ajustado a ±20%)
-    expect(Number(m[1])).toBe(1560);
+    // 70 min × 5 dias × 12 semanas − (30 + 45) × 12 = 3300 → 1650 por tema (sem provas de etapa: as semanas de revisão as substituem)
+    expect(Number(m[1])).toBe(1650);
+    expect(php).toContain('no máximo 36 tópicos'); // 1650 ÷ 45
+    expect(php).toContain('de 1 a 2 etapas');
+    expect(eng).toContain('no máximo 22 tópicos'); // 1600 ÷ 70
   });
 
   it('prefs enviadas pela tela valem como estão, sem chamar a IA para entender o texto', async () => {

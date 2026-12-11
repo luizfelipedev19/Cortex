@@ -116,6 +116,16 @@ describe('entregável semanal', () => {
   });
 });
 
+describe('provas de etapa', () => {
+  const stages = [stage('A', 'Etapa A', [['A1', 60], ['A2', 60]]), stage('B', 'Etapa B', [['B1', 60]])];
+  it('existem sem semanas de revisão e saem quando há semanas de revisão', () => {
+    const plain = scheduleRoadmap({ ...base, stages });
+    expect(plain.items.filter((i) => i.title.startsWith('Prova da etapa'))).toHaveLength(2);
+    const withReview = scheduleRoadmap({ ...base, stages, prefs: { reviewEveryWeeks: 4 } });
+    expect(withReview.items.some((i) => i.title.startsWith('Prova da etapa'))).toBe(false);
+  });
+});
+
 describe('todas as preferências juntas', () => {
   it('respeita o limite diário em todos os dias e termina tudo', () => {
     const stages = [
@@ -145,7 +155,10 @@ describe('planBudget', () => {
     expect(all.reviewWeeks).toBe(4);
     expect(all.contentWeeks).toBe(12);
     expect(all.mainMinutes).toBeLessThan(none.mainMinutes);
-    // 70 min × 5 dias × 12 semanas − (30 + 45) × 12 − 45 × 2 × 6
-    expect(all.mainMinutes).toBe(70 * 5 * 12 - 75 * 12 - 540);
+    // 70 min × 5 dias × 12 semanas − (30 + 45) × 12; sem provas de etapa, porque o simulado das semanas de revisão as substitui
+    expect(all.mainMinutes).toBe(70 * 5 * 12 - 75 * 12);
+    // sem semanas de revisão, cada tema reserva 2 provas de etapa
+    const withMocks = planBudget({ weeks: 16, studyDays: 5, dailyMinutes: 90, mainThemes: 6, prefs: { weeklyDeliverable: true } });
+    expect(withMocks.mainMinutes).toBe(90 * 5 * 16 - 75 * 16 - 45 * 2 * 6);
   });
 });

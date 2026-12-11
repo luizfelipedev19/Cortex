@@ -136,7 +136,9 @@ export function scheduleRoadmap(input: ScheduleInput): RoadmapSchedule {
   const laneQ = build(true);
   // Marca o último tópico de cada etapa do fluxo principal: depois dele entra a prova da etapa.
   const lastOfStage = new Map<number, string>();
-  for (const q of mainQ) lastOfStage.set(q.stage, q.key);
+  const reviewEveryPref = prefs.reviewEveryWeeks && prefs.reviewEveryWeeks >= 2 ? Math.floor(prefs.reviewEveryWeeks) : null;
+  // Com semanas de revisão, o simulado delas substitui a prova de cada etapa (que custaria 45 min por etapa).
+  if (reviewEveryPref === null) for (const q of mainQ) lastOfStage.set(q.stage, q.key);
 
   const maxThemes = prefs.maxThemesPerWeek && prefs.maxThemesPerWeek > 0 ? Math.floor(prefs.maxThemesPerWeek) : null;
   const reviewEvery = prefs.reviewEveryWeeks && prefs.reviewEveryWeeks >= 2 ? Math.floor(prefs.reviewEveryWeeks) : null;

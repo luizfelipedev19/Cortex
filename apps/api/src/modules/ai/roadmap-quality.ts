@@ -55,12 +55,37 @@ export function themeLabel(line: string): string {
   return (head || line).slice(0, 40).trim();
 }
 
+/** Rótulo curto para prefixar etapas e montar o título: até ~28 caracteres, cortando em palavra inteira. */
+export function shortLabel(line: string): string {
+  const base = themeLabel(line).replace(/\s+(n[ií]vel|avan[cç]ad[oa]|pleno|j[uú]nior|s[eê]nior)\b.*$/i, '').trim() || themeLabel(line);
+  if (base.length <= 28) return base;
+  const cut = base.slice(0, 28);
+  return cut.slice(0, Math.max(1, cut.lastIndexOf(' '))).trim();
+}
+
+/** Tira "Etapa 1 — " do começo e encurta títulos enormes sem cortar palavra no meio. */
+export function tidyTitle(title: string, max = 100): string {
+  const t = title.replace(/^\s*etapa\s*\d+\s*[—–:-]\s*/i, '').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(1, cut.lastIndexOf(' ')))}…`;
+}
+
+/** Título do roadmap com os primeiros temas e "e mais N". */
+export function roadmapTitle(labels: string[]): string {
+  const shown = labels.slice(0, 3).join(', ');
+  return `Roadmap: ${shown}${labels.length > 3 ? ` e mais ${labels.length - 3}` : ''}`.slice(0, 120);
+}
+
 /** Junta os roadmaps por tema, na ordem em que a pessoa listou; cada etapa leva o nome do tema. */
 export function mergeRoadmaps(title: string, parts: { label: string; roadmap: Roadmap }[]): Roadmap {
   return {
     title: title.slice(0, 120),
     stages: parts.flatMap(({ label, roadmap }) =>
-      roadmap.stages.map((s) => ({ ...s, theme: label.slice(0, 60), title: (s.title.toLowerCase().includes(label.toLowerCase()) ? s.title : `${label}: ${s.title}`).slice(0, 120) })),
+      roadmap.stages.map((s) => {
+        const clean = tidyTitle(s.title, 90);
+        return { ...s, theme: label.slice(0, 60), title: (clean.toLowerCase().includes(label.toLowerCase()) ? clean : `${label}: ${clean}`).slice(0, 120) };
+      }),
     ),
   };
 }

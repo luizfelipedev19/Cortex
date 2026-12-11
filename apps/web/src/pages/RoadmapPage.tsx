@@ -25,8 +25,7 @@ function PrefsPanel({ roadmap, onChange }: { roadmap: Roadmap; onChange: (r: Roa
   const set = (p: Partial<NonNullable<Roadmap['prefs']>>) => onChange({ ...roadmap, prefs: { ...prefs, ...p } });
   const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.floor(Number(v)) || 0) || null);
   return (
-    <section className="panel stack" aria-labelledby="prefs-h">
-      <h2 id="prefs-h">Como o cronograma será montado</h2>
+    <div className="stack" role="group" aria-label="Preferências do cronograma">
       <p className="muted">É o que o Cortexo entendeu do seu texto. Ajuste se preferir; a prévia abaixo muda na hora.</p>
       <div className="mw-fields">
         <div>
@@ -71,7 +70,7 @@ function PrefsPanel({ roadmap, onChange }: { roadmap: Roadmap; onChange: (r: Roa
         <input type="checkbox" checked={Boolean(prefs.weeklyDeliverable)} onChange={(e) => set({ weeklyDeliverable: e.target.checked })} />
         Entregável prático no último dia de estudo de cada semana
       </label>
-    </section>
+    </div>
   );
 }
 
@@ -87,6 +86,7 @@ export function RoadmapPage() {
   const [skipHolidays, setSkipHolidays] = useState(true);
   const [roadmap, setRoadmap] = useState<Roadmap | null>(null);
   const [created, setCreated] = useState<ApplyRoadmapResponse | null>(null);
+  const [themeFilter, setThemeFilter] = useState('');
   const [busy, setBusy] = useState<'gen' | 'apply' | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,6 +105,19 @@ export function RoadmapPage() {
     [roadmap, minutes, days, examDate, skipHolidays],
   );
 
+  // Resumo por tema, filtro e aviso de prazo estourado.
+  const themeStats = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const st of roadmap?.stages ?? []) {
+      const min = st.subjects.reduce((n, su) => n + su.topics.reduce((k, tp) => k + tp.minutes, 0), 0);
+      const key = st.theme ?? 'Geral';
+      m.set(key, (m.get(key) ?? 0) + min);
+    }
+    return [...m].map(([theme, minutes]) => ({ theme, minutes }));
+  }, [roadmap]);
+  const firstShown = roadmap ? roadmap.stages.findIndex((s) => !themeFilter || (s.theme ?? 'Geral') === themeFilter) : -1;
+  const overrun = Boolean(schedule?.endDate) && schedule!.endDate! > dayKey(new Date(Date.now() + weeks * 7 * 86_400_000));
+
   if (ai.loading && !ai.data) return <Loading />;
 
   async function generate() {
@@ -112,6 +125,7 @@ export function RoadmapPage() {
     setError(null);
     setRoadmap(null);
     setCreated(null);
+    setThemeFilter('');
     try {
       setRoadmap(await generateRoadmap({ subjects, level, weeks, dailyMinutes: minutes, weekdays: days, ...(context.trim() ? { context: context.trim() } : {}) }));
     } catch (err) {
@@ -349,84 +363,152 @@ export function RoadmapPage() {
 
       {busy === 'gen' && <Thinking text="Montando o seu roadmap…" />}
       {roadmap && schedule && (
-        <section className="stack" aria-labelledby="rm-result">
-          <h2 id="rm-result">{roadmap.title}</h2>
-          <p className="muted" role="status">
-            {schedule.items.length} tarefas em {schedule.studyDays} dias de estudo ({formatMinutes(schedule.totalMinutes)})
-            {schedule.endDate ? `, terminando em ${dayLabel(schedule.endDate)}` : ''}.
-            {schedule.truncated && ' Nem tudo cabe antes da data limite: aumente os minutos por dia ou a data.'}
-          </p>
-          {roadmap.notes?.map((n, i) => (
-            <p key={i} className="field-warn" role="note">
-              {n}
-            </p>
-          ))}
-          <PrefsPanel roadmap={roadmap} onChange={edit} />
-          <p className="muted">Ajuste o que quiser antes de criar: renomeie, mude o tempo, reordene, remova ou adicione tópicos.</p>
-          <ol className="roadmap-stages">
-            {roadmap.stages.map((st, i) => (
-              <li key={i} className="panel stack">
-                <div className="rm-row">
-                  <span className="roadmap-num">{i + 1}</span>
-                  <input aria-label={`Nome da etapa ${i + 1}`} className="rm-title" maxLength={120} value={st.title} onChange={(e) => edit(renameStage(roadmap, i, e.target.value))} />
-                  <button type="button" aria-label="Subir etapa" disabled={i === 0} onClick={() => edit(moveStage(roadmap, i, -1))}>
-                    <ArrowUp size={16} aria-hidden="true" />
-                  </button>
-                  <button type="button" aria-label="Descer etapa" disabled={i === roadmap.stages.length - 1} onClick={() => edit(moveStage(roadmap, i, 1))}>
-                    <ArrowDown size={16} aria-hidden="true" />
-                  </button>
-                  <button type="button" className="danger" aria-label={`Remover etapa ${st.title}`} onClick={() => edit(removeStage(roadmap, i))}>
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
-                </div>
-                {st.summary && <p className="muted">{st.summary}</p>}
-                {st.subjects.map((su, j) => (
-                  <div key={j} className="stack">
-                    <div className="rm-row">
-                      <input aria-label={`Nome do assunto ${su.name}`} className="rm-subject" maxLength={120} value={su.name} onChange={(e) => edit(renameSubject(roadmap, i, j, e.target.value))} />
-                      <button type="button" className="danger" aria-label={`Remover assunto ${su.name}`} onClick={() => edit(removeSubject(roadmap, i, j))}>
-                        <Trash2 size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                    <ul className="roadmap-topics">
-                      {su.topics.map((t, k) => (
-                        <li key={k}>
-                          <input aria-label={`Tópico ${k + 1} de ${su.name}`} className="rm-topic" maxLength={160} value={t.name} onChange={(e) => edit(renameTopic(roadmap, i, j, k, e.target.value))} />
-                          <input
-                            aria-label={`Minutos do tópico ${t.name}`}
-                            className="rm-min"
-                            type="number"
-                            min={15}
-                            max={600}
-                            step={15}
-                            value={t.minutes}
-                            onChange={(e) => edit(setTopicMinutes(roadmap, i, j, k, Number(e.target.value)))}
-                          />
-                          <span className="muted">min</span>
-                          <button type="button" aria-label="Subir tópico" disabled={k === 0} onClick={() => edit(moveTopic(roadmap, i, j, k, -1))}>
-                            <ArrowUp size={16} aria-hidden="true" />
-                          </button>
-                          <button type="button" aria-label="Descer tópico" disabled={k === su.topics.length - 1} onClick={() => edit(moveTopic(roadmap, i, j, k, 1))}>
-                            <ArrowDown size={16} aria-hidden="true" />
-                          </button>
-                          <button type="button" className="danger" aria-label={`Remover tópico ${t.name}`} onClick={() => edit(removeTopic(roadmap, i, j, k))}>
-                            <Trash2 size={16} aria-hidden="true" />
-                          </button>
-                          {t.goal && <small className="muted rm-goal">{t.goal}</small>}
-                        </li>
+        <section className="stack rm-result" aria-labelledby="rm-result">
+          <header className="panel stack rm-sum">
+            <h2 id="rm-result">{roadmap.title}</h2>
+            <dl className="rm-stats" role="status">
+              <div>
+                <dt>Tarefas</dt>
+                <dd>{schedule.items.length}</dd>
+              </div>
+              <div>
+                <dt>Dias de estudo</dt>
+                <dd>{schedule.studyDays}</dd>
+              </div>
+              <div>
+                <dt>Carga total</dt>
+                <dd>{formatMinutes(schedule.totalMinutes)}</dd>
+              </div>
+              <div data-warn={overrun}>
+                <dt>Termina em</dt>
+                <dd>{schedule.endDate ? dayLabel(schedule.endDate) : '—'}</dd>
+              </div>
+            </dl>
+            {overrun && (
+              <p className="field-warn" role="alert">
+                Passa do prazo de {weeks} semanas. Para caber, aumente os minutos por dia ou as semanas, ou remova tópicos e temas abaixo.
+              </p>
+            )}
+            {schedule.truncated && (
+              <p className="field-warn" role="alert">
+                Nem tudo cabe antes da data limite: aumente os minutos por dia ou a data.
+              </p>
+            )}
+            {roadmap.notes && roadmap.notes.length > 0 && (
+              <details className="rm-notes" open={roadmap.notes.length <= 2}>
+                <summary>Avisos ({roadmap.notes.length})</summary>
+                <ul>
+                  {roadmap.notes.map((n, i) => (
+                    <li key={i}>{n}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </header>
+
+          <details className="panel rm-prefs">
+            <summary>Como o cronograma será montado</summary>
+            <PrefsPanel roadmap={roadmap} onChange={edit} />
+          </details>
+
+          {themeStats.length > 1 && (
+            <div className="opts" role="group" aria-label="Filtrar por tema">
+              <button type="button" className="opt-btn" aria-pressed={themeFilter === ''} onClick={() => setThemeFilter('')}>
+                Todos ({roadmap.stages.length} etapas)
+              </button>
+              {themeStats.map((s) => (
+                <button key={s.theme} type="button" className="opt-btn" aria-pressed={themeFilter === s.theme} onClick={() => setThemeFilter(s.theme)}>
+                  {s.theme} · {formatMinutes(s.minutes)}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <ol className="rm-stages">
+            {roadmap.stages.map((st, i) => {
+              if (themeFilter && (st.theme ?? 'Geral') !== themeFilter) return null;
+              const stMin = st.subjects.reduce((n, su) => n + su.topics.reduce((m, tp) => m + tp.minutes, 0), 0);
+              const stCount = st.subjects.reduce((n, su) => n + su.topics.length, 0);
+              return (
+                <li key={i}>
+                  <details className="rm-stage" open={i === firstShown}>
+                    <summary>
+                      <span className="roadmap-num">{i + 1}</span>
+                      <span className="rm-stage-title" title={st.title}>
+                        {st.title}
+                      </span>
+                      {st.theme && <span className="pill">{st.theme}</span>}
+                      <span className="muted rm-stage-meta">
+                        {stCount} {stCount === 1 ? 'tópico' : 'tópicos'} · {formatMinutes(stMin)}
+                      </span>
+                    </summary>
+                    <div className="rm-stage-body stack">
+                      <div className="rm-row">
+                        <input aria-label={`Nome da etapa ${i + 1}`} className="rm-title" maxLength={120} value={st.title} onChange={(e) => edit(renameStage(roadmap, i, e.target.value))} />
+                        <button type="button" className="icon-btn" aria-label="Subir etapa" disabled={i === 0} onClick={() => edit(moveStage(roadmap, i, -1))}>
+                          <ArrowUp size={16} aria-hidden="true" />
+                        </button>
+                        <button type="button" className="icon-btn" aria-label="Descer etapa" disabled={i === roadmap.stages.length - 1} onClick={() => edit(moveStage(roadmap, i, 1))}>
+                          <ArrowDown size={16} aria-hidden="true" />
+                        </button>
+                        <button type="button" className="icon-btn danger" aria-label={`Remover etapa ${st.title}`} onClick={() => edit(removeStage(roadmap, i))}>
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </div>
+                      {st.summary && <p className="muted">{st.summary}</p>}
+                      {st.subjects.map((su, j) => (
+                        <div key={j} className="stack rm-subject-block">
+                          <div className="rm-row">
+                            <input aria-label={`Nome do assunto ${su.name}`} className="rm-subject" maxLength={120} value={su.name} onChange={(e) => edit(renameSubject(roadmap, i, j, e.target.value))} />
+                            <button type="button" className="icon-btn danger" aria-label={`Remover assunto ${su.name}`} onClick={() => edit(removeSubject(roadmap, i, j))}>
+                              <Trash2 size={16} aria-hidden="true" />
+                            </button>
+                          </div>
+                          <ul className="rm-trows">
+                            {su.topics.map((tp, k) => (
+                              <li key={k} className="rm-trow">
+                                <div className="rm-trow-main">
+                                  <input aria-label={`Tópico ${k + 1} de ${su.name}`} className="rm-topic" maxLength={160} value={tp.name} onChange={(e) => edit(renameTopic(roadmap, i, j, k, e.target.value))} />
+                                  <input
+                                    aria-label={`Minutos do tópico ${tp.name}`}
+                                    className="rm-min"
+                                    type="number"
+                                    min={15}
+                                    max={600}
+                                    step={15}
+                                    value={tp.minutes}
+                                    onChange={(e) => edit(setTopicMinutes(roadmap, i, j, k, Number(e.target.value)))}
+                                  />
+                                  <span className="muted">min</span>
+                                  <button type="button" className="icon-btn" aria-label="Subir tópico" disabled={k === 0} onClick={() => edit(moveTopic(roadmap, i, j, k, -1))}>
+                                    <ArrowUp size={14} aria-hidden="true" />
+                                  </button>
+                                  <button type="button" className="icon-btn" aria-label="Descer tópico" disabled={k === su.topics.length - 1} onClick={() => edit(moveTopic(roadmap, i, j, k, 1))}>
+                                    <ArrowDown size={14} aria-hidden="true" />
+                                  </button>
+                                  <button type="button" className="icon-btn danger" aria-label={`Remover tópico ${tp.name}`} onClick={() => edit(removeTopic(roadmap, i, j, k))}>
+                                    <Trash2 size={14} aria-hidden="true" />
+                                  </button>
+                                </div>
+                                {tp.goal && <small className="muted rm-goal">{tp.goal}</small>}
+                              </li>
+                            ))}
+                          </ul>
+                          <div>
+                            <button type="button" className="sm" disabled={su.topics.length >= LIMITS.topicsPerSubject} onClick={() => edit(addTopic(roadmap, i, j))}>
+                              <Plus size={14} aria-hidden="true" /> Adicionar tópico
+                            </button>
+                          </div>
+                        </div>
                       ))}
-                    </ul>
-                    <div>
-                      <button type="button" disabled={su.topics.length >= LIMITS.topicsPerSubject} onClick={() => edit(addTopic(roadmap, i, j))}>
-                        <Plus size={16} aria-hidden="true" /> Adicionar tópico
-                      </button>
                     </div>
-                  </div>
-                ))}
-              </li>
-            ))}
+                  </details>
+                </li>
+              );
+            })}
           </ol>
-          <div className="actions">
+
+          <div className="rm-bar">
             <button type="button" className="primary lg" disabled={busy !== null || schedule.items.length === 0} onClick={() => void apply()}>
               {busy === 'apply' ? 'Criando…' : 'Criar trilha e cronograma'}
             </button>
